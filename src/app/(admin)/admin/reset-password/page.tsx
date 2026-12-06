@@ -1,0 +1,124 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+
+function ResetPasswordForm() {
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token") ?? "";
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setErrorMessage(null);
+    if (!token) {
+      setErrorMessage("Link de redefinição inválido ou incompleto.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMessage("A confirmação de senha não confere.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, newPassword }),
+      });
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+      if (!res.ok) {
+        setErrorMessage(body?.error?.message ?? "Não foi possível redefinir a senha.");
+        return;
+      }
+      setDone(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#241F21] p-6">
+      <div className="w-full max-w-md space-y-5 rounded-lg border border-[#3E3739] bg-white p-8 shadow-2xl">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#A34C00]">
+            Redefinição de Senha
+          </p>
+          <h1 className="font-display text-2xl font-bold uppercase text-[#241F21]">
+            Definir nova senha
+          </h1>
+        </div>
+
+        {done ? (
+          <div className="space-y-4">
+            <p className="rounded border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+              Senha redefinida com sucesso! Faça login com sua nova senha.
+            </p>
+            <Link
+              href="/admin/login"
+              className="block w-full rounded-md bg-[#F58321] py-2.5 text-center text-xs font-bold uppercase text-[#241F21]"
+            >
+              Ir para o login
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {errorMessage ? (
+              <p className="rounded border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+                {errorMessage}
+              </p>
+            ) : null}
+            <div>
+              <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                Nova senha (mínimo 8 caracteres) *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                Confirmar nova senha *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-md bg-[#F58321] py-2.5 text-xs font-bold uppercase text-[#241F21] hover:opacity-90 disabled:opacity-60"
+            >
+              {loading ? "Salvando..." : "Redefinir senha"}
+            </button>
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm text-white">Carregando...</div>}>
+      <ResetPasswordForm />
+    </Suspense>
+  );
+}

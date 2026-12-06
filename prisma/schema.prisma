@@ -1,0 +1,656 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum DomainStatus {
+  PENDING
+  ACTIVE
+  DISABLED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum ContentStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL_SENT
+  WON
+  LOST
+  ARCHIVED
+}
+
+enum AIGenerationStatus {
+  PENDING_REVIEW
+  ACCEPTED
+  DISCARDED
+  FAILED
+}
+
+model Tenant {
+  id        String       @id @default(cuid())
+  name      String
+  slug      String       @unique
+  status    TenantStatus @default(ACTIVE)
+  timezone  String       @default("America/Sao_Paulo")
+  locale    String       @default("pt-BR")
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  domains          Domain[]
+  roles            Role[]
+  memberships      Membership[]
+  sessions         Session[]
+  auditLogs        AuditLog[]
+  pages            Page[]
+  pageRevisions    PageRevision[]
+  mediaAssets      MediaAsset[]
+  menus            Menu[]
+  menuItems        MenuItem[]
+  articleCategories ArticleCategory[]
+  articles         Article[]
+  siteSetting      SiteSetting?
+  pageSections     PageSection[]
+  productCategories ProductCategory[]
+  products         Product[]
+  productImages    ProductImage[]
+  productDocuments ProductDocument[]
+  banners          Banner[]
+  promotions       Promotion[]
+  projectCases     ProjectCase[]
+  leads            Lead[]
+  redirects        Redirect[]
+  aiProviderConfig AIProviderConfig?
+  aiGenerations    AIGeneration[]
+}
+
+model Domain {
+  id         String       @id @default(cuid())
+  tenantId   String
+  hostname   String       @unique
+  isPrimary  Boolean      @default(false)
+  status     DomainStatus @default(PENDING)
+  verifiedAt DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([hostname, status])
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String
+  passwordHash    String
+  isActive        Boolean   @default(true)
+  isPlatformAdmin Boolean   @default(false)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  memberships         Membership[]
+  sessions            Session[]
+  auditLogs           AuditLog[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  tenantId    String
+  key         String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rolePermissions RolePermission[]
+  memberships     Membership[]
+
+  @@unique([tenantId, key])
+  @@index([tenantId])
+}
+
+model Permission {
+  id          String @id @default(cuid())
+  key         String @unique
+  description String
+
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Membership {
+  id        String           @id @default(cuid())
+  userId    String
+  tenantId  String
+  roleId    String
+  status    MembershipStatus @default(ACTIVE)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, tenantId])
+  @@index([tenantId, status])
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  userId           String
+  activeTenantId   String?
+  refreshTokenHash String    @unique
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  ipAddress        String?
+  userAgent        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeTenant Tenant? @relation(fields: [activeTenantId], references: [id], onDelete: SetNull)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  actorUserId String?
+  action      String
+  resource    String
+  resourceId  String?
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  tenant    Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  actorUser User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([action])
+}
+
+model Page {
+  id              String        @id @default(cuid())
+  tenantId        String
+  title           String
+  slug            String
+  summary         String?
+  templateKey     String        @default("default")
+  status                ContentStatus @default(DRAFT)
+  publishedAt           DateTime?
+  scheduledFor          DateTime?
+  publishedRevisionId   String?       @unique
+  hasUnpublishedChanges Boolean       @default(false)
+  seoTitle              String?
+  seoDescription        String?
+  canonicalUrl          String?
+  robotsIndex           Boolean       @default(true)
+  robotsFollow          Boolean       @default(true)
+  ogImageUrl            String?
+  createdByUserId       String?
+  updatedByUserId       String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  tenant            Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  revisions         PageRevision[] @relation("PageRevisions")
+  publishedRevision PageRevision?  @relation("PublishedPageRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
+  sections          PageSection[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status, publishedAt])
+}
+
+model PageSection {
+  id            String   @id @default(cuid())
+  tenantId      String
+  pageId        String
+  type          String
+  schemaVersion Int      @default(1)
+  position      Int      @default(0)
+  variant       String   @default("default")
+  isVisible     Boolean  @default(true)
+  data          Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  page   Page   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, position])
+  @@index([tenantId, pageId])
+}
+
+model PageRevision {
+  id              String        @id @default(cuid())
+  tenantId        String
+  pageId          String
+  version         Int
+  title           String
+  slug            String
+  summary         String?
+  templateKey     String
+  status          ContentStatus
+  snapshot        Json
+  createdByUserId String?
+  createdAt       DateTime      @default(now())
+
+  tenant          Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  page            Page   @relation("PageRevisions", fields: [pageId], references: [id], onDelete: Cascade)
+  publishedByPage Page?  @relation("PublishedPageRevision")
+
+  @@unique([pageId, version])
+  @@index([tenantId, pageId, createdAt])
+}
+
+model MediaAsset {
+  id               String          @id @default(cuid())
+  tenantId         String
+  storageKey       String          @unique
+  originalFilename String
+  mimeType         String
+  sizeBytes        Int
+  width            Int?
+  height           Int?
+  altText          String?
+  visibility       MediaVisibility @default(PUBLIC)
+  uploadedByUserId String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  articles Article[]
+  productImages    ProductImage[]
+  productDocuments ProductDocument[]
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, visibility])
+}
+
+model Menu {
+  id        String   @id @default(cuid())
+  tenantId  String
+  key       String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  items  MenuItem[]
+
+  @@unique([tenantId, key])
+}
+
+model MenuItem {
+  id           String   @id @default(cuid())
+  tenantId     String
+  menuId       String
+  parentId     String?
+  label        String
+  href         String
+  position     Int      @default(0)
+  openInNewTab Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  menu   Menu   @relation(fields: [menuId], references: [id], onDelete: Cascade)
+
+  @@index([menuId, position])
+  @@index([tenantId])
+}
+
+model ArticleCategory {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  slug        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  articles Article[]
+
+  @@unique([tenantId, slug])
+}
+
+model Article {
+  id             String        @id @default(cuid())
+  tenantId       String
+  categoryId     String?
+  title          String
+  slug           String
+  excerpt        String?
+  bodySanitized  String
+  coverImageId   String?
+  status         ContentStatus @default(DRAFT)
+  publishedAt    DateTime?
+  scheduledFor   DateTime?
+  seoTitle       String?
+  seoDescription String?
+  robotsIndex    Boolean       @default(true)
+  robotsFollow   Boolean       @default(true)
+  authorUserId   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tenant     Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category   ArticleCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  coverImage MediaAsset?      @relation(fields: [coverImageId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status, publishedAt])
+}
+
+model SiteSetting {
+  id                     String   @id @default(cuid())
+  tenantId               String   @unique
+  brandName              String?
+  tagline                String?
+  contactEmail           String?
+  contactPhone           String?
+  whatsappNumber         String?
+  logoMediaId            String?
+  leadNotificationEmail  String?
+  address                String?
+  socialLinks            Json?
+  allowSearchIndexing    Boolean  @default(true)
+  allowOaiSearchBot      Boolean  @default(true)
+  allowGptBot            Boolean  @default(false)
+  googleSiteVerification String?
+  ga4MeasurementId       String?
+  gtmContainerId         String?
+  themeKey               String   @default("industrial-default")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model Redirect {
+  id         String   @id @default(cuid())
+  tenantId   String
+  fromPath   String
+  toPath     String
+  statusCode Int      @default(301)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, fromPath])
+  @@index([tenantId, isActive])
+}
+
+model AIProviderConfig {
+  id                String   @id @default(cuid())
+  tenantId          String   @unique
+  provider          String   @default("editorial_assist")
+  model             String   @default("editorial-v1")
+  encryptedApiKey   String?
+  monthlyTokenQuota Int      @default(250000)
+  isEnabled         Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model AIGeneration {
+  id               String             @id @default(cuid())
+  tenantId         String
+  actorUserId      String?
+  taskType         String
+  promptVersion    String
+  provider         String
+  model            String
+  inputContext     Json
+  outputData       Json?
+  warnings         Json?
+  status           AIGenerationStatus @default(PENDING_REVIEW)
+  promptTokens     Int                @default(0)
+  completionTokens Int                @default(0)
+  reviewedByUserId String?
+  reviewedAt       DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+}
+
+model ProductCategory {
+  id             String   @id @default(cuid())
+  tenantId       String
+  parentId       String?
+  name           String
+  slug           String
+  description    String?
+  position       Int      @default(0)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent   ProductCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children ProductCategory[] @relation("CategoryHierarchy")
+  products Product[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, position])
+}
+
+model Product {
+  id                   String        @id @default(cuid())
+  tenantId             String
+  categoryId           String?
+  name                 String
+  slug                 String
+  summary              String?
+  descriptionSanitized String?
+  application          String?
+  highlights           Json?
+  specifications       Json?
+  status               ContentStatus @default(DRAFT)
+  publishedAt          DateTime?
+  seoTitle             String?
+  seoDescription       String?
+  robotsIndex          Boolean       @default(true)
+  robotsFollow         Boolean       @default(true)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category  ProductCategory?  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images    ProductImage[]
+  documents ProductDocument[]
+  leads     Lead[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status, publishedAt])
+  @@index([tenantId, categoryId])
+}
+
+model ProductImage {
+  id           String   @id @default(cuid())
+  tenantId     String
+  productId    String
+  mediaAssetId String
+  position     Int      @default(0)
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+}
+
+model ProductDocument {
+  id           String   @id @default(cuid())
+  tenantId     String
+  productId    String
+  mediaAssetId String
+  title        String
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+}
+
+model Banner {
+  id             String        @id @default(cuid())
+  tenantId       String
+  title          String
+  placement      String        @default("home-top")
+  ctaLabel       String?
+  ctaHref        String?
+  desktopImageId String?
+  mobileImageId  String?
+  status         ContentStatus @default(DRAFT)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  position       Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, placement, status])
+}
+
+model Promotion {
+  id          String        @id @default(cuid())
+  tenantId    String
+  title       String
+  slug        String
+  description String?
+  rules       String?
+  ctaLabel    String?
+  ctaHref     String?
+  status      ContentStatus @default(DRAFT)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status])
+}
+
+model ProjectCase {
+  id            String        @id @default(cuid())
+  tenantId      String
+  title         String
+  slug          String
+  clientSector  String?
+  summary       String?
+  bodySanitized String?
+  coverImageId  String?
+  status        ContentStatus @default(DRAFT)
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, status, publishedAt])
+}
+
+model Lead {
+  id              String     @id @default(cuid())
+  tenantId        String
+  productId       String?
+  name            String
+  email           String
+  phone           String?
+  company         String?
+  message         String
+  source          String     @default("contact-form")
+  originPath      String?
+  consentAccepted Boolean    @default(false)
+  consentAt       DateTime?
+  consentVersion  String?
+  status          LeadStatus @default(NEW)
+  notes           String?
+  ipAddress       String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, productId])
+}

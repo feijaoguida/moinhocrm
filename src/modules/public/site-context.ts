@@ -1,0 +1,76 @@
+import { getMenuByKey } from "@/modules/menus/service";
+import { buildBaseOrigin } from "@/modules/seo/metadata";
+import { getTenantSiteSettings } from "@/modules/seo/service";
+import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
+
+export function buildWhatsappHref(
+  whatsappNumber?: string | null,
+  contactPhone?: string | null,
+): string | null {
+  const raw = (whatsappNumber || contactPhone || "").replace(/\D+/g, "");
+  if (raw.length < 10) return null;
+  const normalized = raw.length <= 11 ? `55${raw}` : raw;
+  return `https://wa.me/${normalized}`;
+}
+
+function extractSafeSocialLinks(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const result: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value === "string" && /^https?:\/\//i.test(value.trim())) {
+      result[key] = value.trim();
+    }
+  }
+  return result;
+}
+
+export async function loadPublicSiteContext() {
+  const tenant = await getPublicTenantContext();
+  if (!tenant) {
+    return null;
+  }
+
+  const [settings, headerMenu, footerMenu] = await Promise.all([
+    getTenantSiteSettings(tenant.tenantId),
+    getMenuByKey(tenant.tenantId, "header"),
+    getMenuByKey(tenant.tenantId, "footer"),
+  ]);
+
+  const baseOrigin = buildBaseOrigin(tenant.hostname);
+  const brandName = settings.brandName?.trim() || tenant.name;
+  const whatsappHref = buildWhatsappHref(settings.whatsappNumber, settings.contactPhone);
+  const logoUrl = settings.logoMediaId
+    ? `/api/media/${settings.logoMediaId}`
+    : "/images/moinho/logo-moinho.webp";
+  const socialLinks = extractSafeSocialLinks(settings.socialLinks);
+
+  return {
+    tenant,
+    settings,
+    brandName,
+    baseOrigin,
+    whatsappHref,
+    logoUrl,
+    socialLinks,
+    menuItems: headerMenu?.items ?? [],
+    footerMenuItems: footerMenu?.items ?? [],
+  };
+}
+
+export type PublicSiteContext = NonNullable<Awaited<ReturnType<typeof loadPublicSiteContext>>>;
+
+export function shellPropsFromContext(ctx: PublicSiteContext) {
+  return {
+    brandName: ctx.brandName,
+    baseOrigin: ctx.baseOrigin,
+    contactEmail: ctx.settings.contactEmail,
+    contactPhone: ctx.settings.contactPhone,
+    whatsappHref: ctx.whatsappHref,
+    logoUrl: ctx.logoUrl,
+    address: ctx.settings.address,
+    tagline: ctx.settings.tagline,
+    socialLinks: ctx.socialLinks,
+    menuItems: ctx.menuItems,
+    footerMenuItems: ctx.footerMenuItems,
+  };
+}

@@ -1,0 +1,95 @@
+# PROGRESS.md . Controle de fases e tarefas
+
+**Status geral:** Fases 00–12 concluídas (Ondas 1, 2, 3 e 4 100% implementadas, testadas e verificadas).
+**Fase ativa:** Nenhuma (Fases 11 e 12 concluídas).
+**Tarefa ativa:** Nenhuma.
+
+## Regras de progresso
+- Uma tarefa ativa por vez.
+- Marcar concluída somente após implementar, testar e atualizar o harness.
+- Não antecipar tarefas de fases futuras.
+- Ao retomar, conferir o estado real do repositório antes de confiar neste arquivo.
+
+## Fases
+
+| Fase | Nome | Status | Objetivo |
+|---|---|---|---|
+| 00 | Foundation | Concluída | Inicializar Next.js, qualidade, ambiente e estrutura modular |
+| 01 | Tenancy & Auth | Concluída | Tenant, domínios, usuários, sessões JWT, RBAC e auditoria |
+| 02 | CMS Core | Concluída | Páginas, conteúdo, mídia, publicação e histórico |
+| 03 | Page Builder | Concluída | Seções tipadas, editor, ordenação, preview e templates |
+| 04 | Catalog & Campaigns | Concluída | Produtos, categorias, banners, promoções e leads |
+| 05 | SEO & Discovery | Concluída | SEO técnico, dados estruturados e rastreabilidade para buscadores/IA |
+| 06 | AI Assistant | Concluída | Geração assistida com validação, revisão e controle de uso |
+| 07 | Moinho Website | Concluída | Tema Moinho, páginas públicas e conteúdo real |
+| 08 | Quality & Release | Concluída | Segurança, performance, SEO, acessibilidade e publicação |
+| 09 | Usability & Backend-UI Alignment (Onda 1) | Concluída | MediaPicker, Rich Text, CRUDs completos, SEO por entidade, Home dinâmica, Menus e Leads operacionais |
+| 10 | Editorial Governance & Productivity (Onda 2) | Concluída | Rascunho vs. Publicado, UX Page Builder, Users/Audit/Settings RBAC, Redirects/Dependências, Dashboard, IA e Cron |
+| 11 | Front↔Back Parity (Onda 3) | Concluída | Social links, Promoções no público, `/projetos/[slug]`, paridade editorial, categorias/submenus/visibilidade e paginação |
+| 12 | Production Readiness (Onda 4) | Concluída | Auth self-service, `/admin/domains` + multi-tenant UI, S3/R2 + Sharp + Cron ops e E2E Playwright |
+
+## Concluído
+- Definição inicial do produto e do escopo.
+- Harness inicial criado.
+- Diagnóstico funcional e plano das Ondas 1 e 2 documentados (`docs/plano-evolucao-cms.md`, `docs/plano-execucao-ondas-1-2.md`), estrutura Spec Kit criada (`.specify/memory/constitution.md`, `specs/001-cms-usability-governance/`) e tarefas `09-01`..`10-07` registradas no Harness.
+- 00-01 . Inspecionar ambiente e inicializar aplicação.
+- 00-02 . Configurar tooling de qualidade.
+- 00-03 . Estrutura modular e variáveis de ambiente.
+- 01-01 . Configurar PostgreSQL, Prisma e schema base de tenancy e auth.
+- 01-02 . Resolução de tenant/domínio e seed idempotente.
+- 01-03 . Autenticação JWT/sessões, RBAC, CSRF, rate limit, auditoria e shell admin.
+- 02-01 . Schema CMS Core, páginas, revisões, slugs e sanitização.
+- 02-02 . Biblioteca de mídia, storage adapter desacoplado e validação por magic bytes.
+- 02-03 . Menus de navegação, artigos editoriais, seed e UIs administrativas.
+- 03-01 . Schema de seções, catálogo tipado de 14 blocos, templates e preview token.
+- 03-02 . Serviço de Page Builder, Route Handlers protegidos e renderizadores SSR.
+- 03-03 . Editor administrativo `/admin/pages/[id]` e preview seguro `/preview/[pageId]`.
+- 04-01 . Schema de catálogo industrial, categorias protegidas e produtos.
+- 04-02 . Banners com vigência, promoções e projetos/cases sanitizados.
+- 04-03 . Captação pública de leads por host, triagem e UIs administrativas.
+- 05-01 . Schema de redirects, configurações SEO/analytics e metadata helpers.
+- 05-02 . JSON-LD factual, sitemap.xml dinâmico e robots.txt por tenant.
+- 05-03 . Rotas e painel administrativo de SEO, crawlers e redirects (`/admin/seo`).
+- 06-01 . Schema de IA, criptografia AES-256-GCM e adapters agnósticos.
+- 06-02 . Prompts versionados v1.0, guardrails factuais, cota mensal e revisão.
+- 06-03 . Rotas `/api/admin/ai/**` com rate limit e Copiloto `/admin/ai`.
+- 07-01 . Layout público industrial, JSON-LD e página inicial `/`.
+- 07-02 . Catálogo `/equipamentos`, conteúdos `/conteudos` e formulário de orçamento `/contato`.
+- 07-03 . Catch-all CMS `/[slug]`, redirects 301/308 e seed neutro.
+- 08-01 . Auditoria final de segurança (CSP, error boundaries), build, E2E ao vivo e documentação.
+- Stitch Redesign (`docs/stitch_redesign_moinho.zip`) . Integração completa do layout Google Stitch nas 10 rotas públicas (`/`, `/empresa`, `/solucoes`, `/fabricas`, `/equipamentos`, `/equipamentos/[slug]`, `/projetos`, `/conteudos`, `/conteudos/[slug]`, `/contato`), criação de `/projetos`, atualização do `PublicSiteShell` + `MobileNav`, 14 renderizadores SSR (`src/components/page-builder/section-renderer.tsx`), tokens Tailwind v4 (`Barlow Condensed` + `Inter`, `#241F21`, `#F58321`, `#F2F3F4`), assets em `public/images/moinho/` e `prisma/seed.ts` idempotente.
+
+- 09-01 . Biblioteca de Mídia Visual e `MediaPickerModal` unificado (grade/lista, thumbnails, drag-and-drop, altText inline, copiar URL).
+- 09-02 . Rich Text Tiptap (`RichTextEditor`) + CRUD completo de Artigos, `ArticleCategory`, categorias de produto, galeria/PDFs de produtos e `duplicatePage` clonando `PageSection`.
+- 09-03 . `SeoFieldsPanel` com contadores, preview SERP/social, canonical/OG image e alertas em Páginas, Page Builder, Produtos e Artigos.
+- 09-04 . Migration 1 (`add_site_contact_and_lead_lgpd`), bloco `articles_grid` (15 tipos), Home 100% dinâmica via `PageSectionsRenderer`, `AnalyticsScripts` (GA4/GTM + CSP), WhatsApp dinâmico e slots de banners.
+- 09-05 . Menus `header` e `footer` com drag-and-drop, `↑`/`↓`, `openInNewTab` e seletor de páginas/rotas internas.
+- 09-06 . Leads com data, drawer de notas, atalhos WhatsApp/e-mail, exportação CSV com neutralização de fórmulas + `AuditLog`, honeypot, LGPD e notificação SMTP (`nodemailer`).
+- 10-01 . Migration 2 (`add_page_published_revision`), separação Rascunho vs. Publicado com snapshot congelado no público, botão "Publicar alterações" e drawer "Histórico de Versões" com restauração.
+- 10-02 . Ergonomia do Page Builder: `isDirty` + `beforeunload`, Undo/Redo (`Ctrl+Z`/`Ctrl+Shift+Z`), viewport (`Desktop`/`Tablet`/`Mobile`) e restrição da aba JSON a `settings.manage`.
+- 10-03 . Gestão de Usuários (`/admin/users` com proteção do último `TENANT_ADMIN`), Auditoria (`/admin/audit`), Configurações Gerais (`/admin/settings`) e Sidebar filtrada por RBAC.
+- 10-04 . Redirect 301 automático em troca de slug, prevenção de ciclos indiretos, `resolveActiveRedirect` em `/[slug]`, `/equipamentos/[slug]` e `/conteudos/[slug]`, e alertas de uso antes de excluir mídia/página.
+- 10-05 . Dashboard operacional com Pendências Operacionais, Atividades Recentes e filtros RBAC.
+- 10-06 . Copiloto IA legível por campo com botão copiar e `AiAssistButton` contextual integrado ao `SeoFieldsPanel`.
+- 10-07 . Agendamento (`SCHEDULED` + `scheduledFor`) em páginas/artigos, `publishDueScheduledContent` idempotente e endpoint `/api/internal/cron/publish-scheduled` com `CRON_SECRET` (`timingSafeEqual`).
+- Relatório pós-Ondas 1 e 2 com auditoria Front ↔ Back documentado em `docs/relatorio-pos-ondas-1-2.md`.
+- 11-01 . Redes sociais no rodapé de todas as páginas públicas (`shellPropsFromContext`), promoções ativas em `/equipamentos` e detalhe `/projetos/[slug]` com SEO, JSON-LD, `resolveActiveRedirect` e `sitemap.xml`.
+- 11-02 . Paridade editorial Front → Back: `scheduledFor` pré-preenchido em artigos, `AiAssistButton` em Produtos (`product_description`) e Artigos (`article_draft`), checkbox `createRedirectOnSlugChange` em Páginas, Page Builder, Produtos e Artigos.
+- 11-03 . Exposição total do schema: `ProductCategory` completa (`parentId`, `position`, `description`, `seoTitle`, `seoDescription`), submenus de 2 níveis (`MenuItem.parentId`) no Admin e Header/MobileNav público, e visibilidade `PUBLIC`/`PRIVATE` de mídias.
+- 11-04 . Paginação real cursor-based (`cursor`, `limit`, `nextCursor`) em Páginas, Produtos, Artigos, Mídia, Leads e Auditoria + "Carregar mais" no Admin.
+- 12-01 . Auth Self-Service: migration `PasswordResetToken`, `/admin/account` (alterar senha), `/admin/forgot-password` e `/admin/reset-password` via SMTP + testes de integração.
+- 12-02 . Gestão de Domínios (`/admin/domains` com proteção do último domínio ativo), troca de tenant (`POST /api/auth/switch-tenant`) e painel Platform Admin (`/admin/tenants`) + testes de integração.
+- 12-03 . Storage S3/R2 (`src/lib/storage/s3.ts`), otimização/EXIF stripping com `sharp` (`src/modules/media/optimize.ts`) e guia de produção/cron (`docs/operacao-producao.md`).
+- 12-04 . Suíte E2E Playwright (`playwright.config.ts`, `pnpm test:e2e`, 5 specs em `e2e/`).
+
+## Em andamento
+- Nenhuma tarefa técnica pendente.
+
+## Próximas tarefas
+- Onda 3 (opcional / evolução futura): ver recomendações em `docs/relatorio-pos-ondas-1-2.md` (renderizar `socialLinks` no rodapé público, exibir `Promotion` no público, `/projetos/[slug]`, `/admin/domains`, troca de senha self-service, storage S3/R2, E2E Playwright).
+- Validar e substituir os textos, especificações e imagens do protótipo Google Stitch pelos dados definitivos da Moinho Máquinas via painel `/admin`, quando confirmados pela engenharia/negócio.
+
+## Bloqueios e pendências de negócio
+- Confirmação final pela equipe da Moinho Máquinas dos textos institucionais, modelos/capacidades, métricas e fotografias definitivas (atualmente usando o conteúdo de protótipo extraído de `docs/stitch_redesign_moinho.zip`).
+- Definição posterior do provedor e orçamento de IA.
+- Definição posterior do storage de produção e hospedagem.

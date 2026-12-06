@@ -1,0 +1,307 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { MobileNav } from "@/components/public/mobile-nav";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/modules/seo/json-ld";
+
+export interface PublicMenuItem {
+  id: string;
+  parentId?: string | null;
+  label: string;
+  href: string;
+  openInNewTab: boolean;
+}
+
+const FALLBACK_NAV: readonly { label: string; href: string }[] = [
+  { label: "Início", href: "/" },
+  { label: "Empresa", href: "/empresa" },
+  { label: "Soluções", href: "/solucoes" },
+  { label: "Fábricas", href: "/fabricas" },
+  { label: "Equipamentos", href: "/equipamentos" },
+  { label: "Projetos", href: "/projetos" },
+  { label: "Conteúdos", href: "/conteudos" },
+  { label: "Contato", href: "/contato" },
+];
+
+export function PublicSiteShell({
+  brandName,
+  baseOrigin,
+  contactEmail,
+  contactPhone,
+  whatsappHref: explicitWhatsappHref,
+  logoUrl,
+  address,
+  tagline,
+  socialLinks,
+  menuItems,
+  footerMenuItems,
+  children,
+}: {
+  brandName: string;
+  baseOrigin: string;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  whatsappHref?: string | null;
+  logoUrl?: string | null;
+  address?: string | null;
+  tagline?: string | null;
+  socialLinks?: Record<string, string>;
+  menuItems: readonly PublicMenuItem[];
+  footerMenuItems?: readonly PublicMenuItem[];
+  children: ReactNode;
+}) {
+  const rawNavItems =
+    menuItems.length > 0
+      ? menuItems
+      : FALLBACK_NAV.map((m, i) => ({
+          id: `fallback-${i}`,
+          parentId: null,
+          label: m.label,
+          href: m.href,
+          openInNewTab: false,
+        }));
+
+  const childrenByParent = new Map<string, PublicMenuItem[]>();
+  const rootNavItems: PublicMenuItem[] = [];
+  for (const item of rawNavItems) {
+    if (item.parentId) {
+      const list = childrenByParent.get(item.parentId) ?? [];
+      list.push(item);
+      childrenByParent.set(item.parentId, list);
+    } else {
+      rootNavItems.push(item);
+    }
+  }
+
+  const navLinks = rootNavItems.map((m) => ({
+    label: m.label,
+    href: m.href,
+    openInNewTab: m.openInNewTab,
+    children: (childrenByParent.get(m.id) ?? []).map((c) => ({
+      label: c.label,
+      href: c.href,
+      openInNewTab: c.openInNewTab,
+    })),
+  }));
+
+  const footerLinks =
+    footerMenuItems && footerMenuItems.length > 0
+      ? footerMenuItems.map((m) => ({
+          label: m.label,
+          href: m.href,
+          openInNewTab: m.openInNewTab,
+        }))
+      : navLinks.slice(0, 6);
+
+  const phoneDigits = contactPhone?.replace(/\D+/g, "") ?? "";
+  const whatsappHref =
+    explicitWhatsappHref ??
+    (phoneDigits.length >= 10
+      ? `https://wa.me/${phoneDigits.length <= 11 ? `55${phoneDigits}` : phoneDigits}`
+      : "/contato");
+  const resolvedLogo = logoUrl || "/images/moinho/logo-moinho.webp";
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-[#241F21]">
+      <JsonLdScript
+        data={buildOrganizationJsonLd({
+          name: brandName,
+          url: baseOrigin,
+          email: contactEmail,
+          phone: contactPhone,
+        })}
+      />
+      <JsonLdScript data={buildWebSiteJsonLd({ name: brandName, url: baseOrigin })} />
+
+      <header className="sticky top-0 z-40 border-b border-[#D4D6D9] bg-white">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
+          <Link href="/" className="flex shrink-0 items-center" aria-label={brandName}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={resolvedLogo}
+              alt={brandName}
+              className="h-10 w-auto object-contain md:h-11"
+            />
+          </Link>
+
+          <nav aria-label="Navegação principal" className="hidden items-center gap-6 lg:flex">
+            {navLinks.map((item, idx) =>
+              item.children.length > 0 ? (
+                <div key={`${item.href}-${idx}`} className="group relative">
+                  {item.openInNewTab ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-[10px]" aria-hidden="true">
+                        ▾
+                      </span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                    >
+                      <span>{item.label}</span>
+                      <span className="text-[10px]" aria-hidden="true">
+                        ▾
+                      </span>
+                    </Link>
+                  )}
+                  <div className="invisible absolute left-0 top-full z-50 min-w-[200px] pt-2 opacity-0 transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                    <div className="rounded-md border border-[#D4D6D9] bg-white py-1.5 shadow-lg">
+                      {item.children.map((child, cIdx) =>
+                        child.openInNewTab ? (
+                          <a
+                            key={`${child.href}-${cIdx}`}
+                            href={child.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block px-4 py-2 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] hover:text-[#A34C00]"
+                          >
+                            {child.label}
+                          </a>
+                        ) : (
+                          <Link
+                            key={`${child.href}-${cIdx}`}
+                            href={child.href}
+                            className="block px-4 py-2 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] hover:text-[#A34C00]"
+                          >
+                            {child.label}
+                          </Link>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : item.openInNewTab ? (
+                <a
+                  key={`${item.href}-${idx}`}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={`${item.href}-${idx}`}
+                  href={item.href}
+                  className="py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+          </nav>
+
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            {whatsappHref.startsWith("https://") ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center rounded border border-[#D4D6D9] bg-white px-4 py-2 text-sm font-semibold text-[#241F21] transition-colors hover:bg-[#F2F3F4]"
+              >
+                WhatsApp
+              </a>
+            ) : null}
+            <Link
+              href="/contato"
+              className="inline-flex items-center justify-center rounded border border-[#F58321] bg-[#F58321] px-5 py-2 text-sm font-semibold text-[#241F21] transition-opacity hover:opacity-90"
+            >
+              Solicitar Orçamento
+            </Link>
+          </div>
+
+          <MobileNav items={navLinks} />
+        </div>
+      </header>
+
+      <main className="flex-1">{children}</main>
+
+      <footer className="border-t border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
+        <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-12">
+          <div className="space-y-3 md:col-span-5">
+            <p className="font-display text-2xl font-bold uppercase tracking-tight text-white">
+              {brandName}
+            </p>
+            <p className="max-w-md text-sm leading-relaxed text-[#B8B5B7]">
+              {tagline ||
+                "Engenharia, fabricação de equipamentos industriais e sistemas completos sob medida."}
+            </p>
+            {socialLinks && Object.keys(socialLinks).length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                {(
+                  [
+                    { key: "instagram", label: "Instagram" },
+                    { key: "linkedin", label: "LinkedIn" },
+                    { key: "youtube", label: "YouTube" },
+                    { key: "facebook", label: "Facebook" },
+                  ] as const
+                )
+                  .filter((item) => Boolean(socialLinks[item.key]))
+                  .map((item) => (
+                    <a
+                      key={item.key}
+                      href={socialLinks[item.key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded border border-[#3E3739] px-2.5 py-1 text-xs font-semibold text-[#D4D6D9] transition-colors hover:border-[#F58321] hover:text-white"
+                    >
+                      {item.label} ↗
+                    </a>
+                  ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="space-y-2 text-sm md:col-span-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#F58321]">
+              Navegação
+            </p>
+            <ul className="space-y-1.5 text-[#B8B5B7]">
+              {footerLinks.map((item, idx) => (
+                <li key={`${item.href}-foot-${idx}`}>
+                  {item.openInNewTab ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link href={item.href} className="hover:text-white">
+                      {item.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-2 text-sm text-[#B8B5B7] md:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#F58321]">
+              Atendimento Técnico
+            </p>
+            <p>E-mail: {contactEmail || "Pendente de definição no painel"}</p>
+            <p>Telefone: {contactPhone || "Pendente de definição no painel"}</p>
+            <p>Endereço: {address || "Pendente de definição no painel"}</p>
+            <Link
+              href="/contato"
+              className="mt-3 inline-block rounded bg-[#F58321] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#241F21] hover:opacity-90"
+            >
+              Falar com Engenharia
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

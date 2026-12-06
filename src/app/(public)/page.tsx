@@ -1,0 +1,185 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { PageSectionsRenderer } from "@/components/page-builder/section-renderer";
+import { PublicSiteShell } from "@/components/public/site-shell";
+import { getActiveBanners, getPublishedProjectCases } from "@/modules/campaigns/service";
+import { getPublishedArticles } from "@/modules/content/service";
+import { listPageSections } from "@/modules/page-builder/service";
+import {
+  extractPublishedSectionsFromRevision,
+  getPublishedPageBySlug,
+} from "@/modules/pages/service";
+import { getPublishedProducts, listCategories } from "@/modules/products/service";
+import { loadPublicSiteContext } from "@/modules/public/site-context";
+import { buildPageMetadata } from "@/modules/seo/metadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await loadPublicSiteContext();
+  if (!ctx) {
+    return { title: "Moinho Máquinas" };
+  }
+
+  const homePage = await getPublishedPageBySlug(ctx.tenant.tenantId, "home");
+
+  return buildPageMetadata({
+    baseOrigin: ctx.baseOrigin,
+    path: "/",
+    title: homePage?.seoTitle || homePage?.title || ctx.brandName,
+    description: homePage?.seoDescription || homePage?.summary || ctx.settings.tagline,
+    canonicalUrl: homePage?.canonicalUrl,
+    ogImageUrl: homePage?.ogImageUrl,
+    robotsIndex: ctx.settings.allowSearchIndexing && (homePage?.robotsIndex ?? true),
+    robotsFollow: homePage?.robotsFollow ?? true,
+    brandName: ctx.brandName,
+    googleSiteVerification: ctx.settings.googleSiteVerification,
+  });
+}
+
+async function PublicHomeContent() {
+  const ctx = await loadPublicSiteContext();
+  if (!ctx) {
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-20 text-center">
+        <h1 className="text-2xl font-semibold">Site não configurado para este domínio</h1>
+        <p className="mt-2 text-sm text-[#5C5C5C]">
+          Verifique o domínio cadastrado e ativo no painel administrativo.
+        </p>
+      </main>
+    );
+  }
+
+  const [homePage, topBanners, midBanners, products, categories, projects, articles] =
+    await Promise.all([
+      getPublishedPageBySlug(ctx.tenant.tenantId, "home"),
+      getActiveBanners(ctx.tenant.tenantId, "home-top"),
+      getActiveBanners(ctx.tenant.tenantId, "home-mid"),
+      getPublishedProducts(ctx.tenant.tenantId, { limit: 12 }),
+      listCategories(ctx.tenant.tenantId),
+      getPublishedProjectCases(ctx.tenant.tenantId, 6),
+      getPublishedArticles(ctx.tenant.tenantId, 6),
+    ]);
+
+  const publishedSections = homePage
+    ? extractPublishedSectionsFromRevision(homePage.publishedRevision?.snapshot)
+    : null;
+
+  const sections = homePage
+    ? (publishedSections ??
+      (await listPageSections(ctx.tenant.tenantId, homePage.id, { onlyVisible: true })))
+    : [];
+
+  const dynamicData = {
+    products,
+    categories,
+    projects,
+    articles,
+    whatsappHref: ctx.whatsappHref,
+  };
+
+  const midIndex = Math.max(1, Math.floor(sections.length / 2));
+  const firstHalf = sections.slice(0, midIndex);
+  const secondHalf = sections.slice(midIndex);
+
+  return (
+    <PublicSiteShell
+      brandName={ctx.brandName}
+      baseOrigin={ctx.baseOrigin}
+      contactEmail={ctx.settings.contactEmail}
+      contactPhone={ctx.settings.contactPhone}
+      whatsappHref={ctx.whatsappHref}
+      logoUrl={ctx.logoUrl}
+      address={ctx.settings.address}
+      tagline={ctx.settings.tagline}
+      socialLinks={ctx.socialLinks}
+      menuItems={ctx.menuItems}
+      footerMenuItems={ctx.footerMenuItems}
+    >
+      {topBanners.length > 0 ? (
+        <div className="bg-[#F58321] px-4 py-2.5 text-center text-sm font-semibold text-[#241F21]">
+          {topBanners[0].title}
+          {topBanners[0].ctaLabel && topBanners[0].ctaHref ? (
+            <>
+              {" · "}
+              <Link href={topBanners[0].ctaHref} className="underline">
+                {topBanners[0].ctaLabel}
+              </Link>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+
+      {sections.length > 0 ? (
+        <>
+          <PageSectionsRenderer sections={firstHalf} dynamicData={dynamicData} />
+          {midBanners.length > 0 ? (
+            <section className="border-b border-[#D4D6D9] bg-[#241F21] px-4 py-8 text-white lg:px-6">
+              <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
+                <div className="flex items-center gap-4">
+                  {midBanners[0].desktopImageId || midBanners[0].mobileImageId ? (
+                    <picture>
+                      {midBanners[0].mobileImageId ? (
+                        <source
+                          media="(max-width: 767px)"
+                          srcSet={`/api/media/${midBanners[0].mobileImageId}`}
+                        />
+                      ) : null}
+                      <img
+                        src={`/api/media/${midBanners[0].desktopImageId ?? midBanners[0].mobileImageId}`}
+                        alt={midBanners[0].title}
+                        className="h-16 w-28 rounded object-cover"
+                      />
+                    </picture>
+                  ) : null}
+                  <p className="font-display text-2xl font-bold uppercase">{midBanners[0].title}</p>
+                </div>
+                {midBanners[0].ctaLabel && midBanners[0].ctaHref ? (
+                  <Link
+                    href={midBanners[0].ctaHref}
+                    className="rounded bg-[#F58321] px-5 py-2.5 text-sm font-semibold text-[#241F21] hover:opacity-90"
+                  >
+                    {midBanners[0].ctaLabel}
+                  </Link>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+          <PageSectionsRenderer sections={secondHalf} dynamicData={dynamicData} />
+        </>
+      ) : (
+        <section className="mx-auto max-w-4xl space-y-4 px-6 py-20 text-center">
+          <h1 className="font-display text-4xl font-bold uppercase text-[#241F21]">
+            {ctx.brandName}
+          </h1>
+          <p className="text-base text-[#5C5C5C]">
+            Configure os blocos da página inicial no Page Builder em /admin/pages.
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
+            <Link
+              href="/equipamentos"
+              className="rounded bg-[#F58321] px-5 py-2.5 text-sm font-semibold text-[#241F21]"
+            >
+              Ver Equipamentos
+            </Link>
+            <Link
+              href="/contato"
+              className="rounded border border-[#241F21] px-5 py-2.5 text-sm font-semibold text-[#241F21]"
+            >
+              Solicitar Orçamento
+            </Link>
+          </div>
+        </section>
+      )}
+    </PublicSiteShell>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={<div className="px-6 py-16 text-center text-sm text-[#5C5C5C]">Carregando...</div>}
+    >
+      <PublicHomeContent />
+    </Suspense>
+  );
+}

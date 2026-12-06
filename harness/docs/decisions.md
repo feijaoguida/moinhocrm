@@ -1,0 +1,117 @@
+# Decisões de Arquitetura (ADRs)
+
+## ADR-001 — Gerenciador de pacotes (`pnpm`)
+- **Contexto:** O ambiente possui `npm` `11.9.0`, `pnpm` `12.5.1` e `yarn` `1.22.22`.
+- **Decisão:** Adotar `pnpm` (`packageManager: "pnpm@12.5.1"`) como gerenciador de pacotes padrão do projeto.
+- **Alternativas:** `npm` ou `yarn`.
+- **Consequências:** Lockfile `pnpm-lock.yaml` versionado; todos os scripts e instruções do harness utilizam `pnpm`.
+
+## ADR-002 — Base Next.js App Router e TypeScript `strict`
+- **Contexto:** A especificação em `docs/AGENTS.md` e `docs/architecture.md` exige Next.js App Router com TypeScript em modo `strict`, preferência por Server Components e Tailwind CSS.
+- **Decisão:** Inicializar a aplicação com `create-next-app@16.5.0` (`next@16.5.0`, `react@19.3.1`, `react-dom@19.3.1`, `typescript@5.9.3`, `tailwindcss@4.3.3`, `@tailwindcss/turbopack@4.3.3`, `eslint@10.16.0`, `eslint-config-next@16.5.0`, `babel-plugin-react-compiler@1.0.0`), diretório `src/`, alias `@/*`, `strict: true` e script `typecheck` (`tsc --noEmit`).
+- **Alternativas:** Configuração manual do zero ou fixar versão anterior do Next.js.
+- **Consequências:** Mantém suporte atualizado para React 19, Turbopack e `cacheComponents: true` (que exigirá atenção explícita a isolamento por tenant/cookie nas fases seguintes).
+
+## ADR-003 — Reconciliação da estrutura do harness e documentação
+- **Contexto:** Na inspeção inicial (`00-01`), o repositório continha apenas `docs/`, sem `README.md`, `MEMORY.md` ou diretório `harness/` (`decisions.md` e arquivos de tarefas).
+- **Decisão:** Preservar os documentos existentes em `docs/` (incluindo `docs/PROGRESS.md` e `docs/AGENTS.md`), criar `README.md` na raiz, `docs/MEMORY.md`, `harness/docs/decisions.md` e os arquivos de tarefa em `harness/tasks/phase-XX-.../`. Manter o `AGENTS.md` gerado pelo Next.js na raiz como referência do framework, preservando `docs/AGENTS.md` como fonte principal de regras do projeto.
+- **Alternativas:** Mover toda a pasta `docs/` ou duplicar arquivos.
+- **Consequências:** Mantém rastreabilidade alinhada ao harness sem quebrar referências existentes.
+
+## ADR-004 — Tooling de qualidade (`Prettier` + `Vitest`)
+- **Contexto:** A tarefa `00-02` exige padronização de formatação e suite de testes automatizados compatível com TypeScript e alias `@/*` do App Router.
+- **Decisão:** Adotar `prettier@3.10.2` (`.prettierrc` e `.prettierignore`) e `vitest@5.1.2` (`vitest.config.ts` com `environment: "node"` e alias `@` -> `./src`), além do script unificado `pnpm check` (`lint`, `typecheck`, `format:check`, `test`).
+- **Alternativas:** Jest + ESLint formatting rules.
+- **Consequências:** Execução rápida de testes unitários e de integração em Node sem configuração complexa de transpilação; suites React/DOM futuras poderão usar diretivas/ambientes específicos quando necessário.
+
+## ADR-005 — Estrutura modular, validação de ambiente com Zod e headers base
+- **Contexto:** A tarefa `00-03` estabelece a organização modular de `docs/architecture.md`, validação de ambiente e base de segurança HTTP antes da Fase 01.
+- **Decisão:** Organizar rotas públicas em `src/app/(public)/`, reservar `src/components/`, `src/modules/` e `src/server/{dal,policies,services}`, validar variáveis server-side com `zod@4.6.7` em `src/lib/env/index.ts`, padronizar respostas JSON em `src/lib/http/responses.ts`, aplicar `BASE_SECURITY_HEADERS` via `next.config.ts` e expor `GET /api/health` com `Cache-Control: no-store`.
+- **Alternativas:** Ler `process.env` diretamente nos módulos ou configurar middleware antes de existir autenticação/tenancy.
+- **Consequências:** Falhas de configuração são detectadas de forma tipada na fronteira server-side; quando rotas forem movidas no App Router, `next typegen` deve atualizar `.next/types` antes de `tsc --noEmit`.
+
+## ADR-006 — PostgreSQL 16 (porta 5438) e Prisma 6
+- **Contexto:** O host possui outros containers ocupando as portas `5432`–`5437`. A arquitetura define PostgreSQL + Prisma como persistência principal.
+- **Decisão:** Provisionar `postgres:16-alpine` via `docker-compose.yml` mapeado na porta `5438:5432` e utilizar `prisma@^6` + `@prisma/client@^6` (`6.19.3`) com `pnpm` (`allowBuilds` configurado em `pnpm-workspace.yaml` para Prisma e `esbuild`).
+- **Alternativas:** Prisma 7 (maior superfície de mudanças recentes) ou alterar portas de serviços externos no host.
+- **Consequências:** Banco isolado para desenvolvimento e testes de integração locais; migrations ficam versionadas em `prisma/migrations/`.
+
+## ADR-007 — Hash de senha Argon2id nativo do Node 24
+- **Contexto:** `docs/security.md` exige Argon2id com parâmetros recomendados para senhas. O ambiente utiliza Node.js `v24.14.0`, que possui suporte nativo a `crypto.argon2Sync("argon2id", ...)`.
+- **Decisão:** Utilizar `node:crypto` nativo (`argon2Sync` com `memory=19456`, `passes=2`, `parallelism=1`, `tagLength=32`, nonce aleatório de 16 bytes e `timingSafeEqual`) em `src/lib/security/password.ts`, atualizando `@types/node` para `^24`.
+- **Alternativas:** Instalar bindings nativos externos (`argon2` / `@node-rs/argon2`).
+- **Consequências:** Zero dependência nativa externa para compilar no container/CI mantendo conformidade com OWASP Argon2id.
+
+## ADR-008 — JWT curto (`jose`) + Sessões persistidas com Refresh Token rotativo
+- **Contexto:** `docs/security.md` exige JWT assinado curto com `iss`/`aud`/`sub`/`sid`/`iat`/`exp`, cookies `HttpOnly`, sessões revogáveis e rotação com detecção de reuso.
+- **Decisão:** Emitir JWT HS256 de 15 minutos via `jose@6.2.19` vinculado a `Session` no PostgreSQL e refresh token randômico de 7 dias armazenado apenas como hash SHA-256; detectar reuso de refresh token revogado invalidando todas as sessões ativas do usuário e registrando evento de auditoria.
+- **Alternativas:** Sessão stateless apenas em JWT (impossibilita revogação imediata) ou session ID opaco sem JWT.
+- **Consequências:** Revogação imediata em logout/comprometimento e compatibilidade com cookies `HttpOnly` no App Router.
+
+## ADR-009 — Páginas autenticadas com `<Suspense>` sob `cacheComponents: true`
+- **Contexto:** Next.js `16.5.0` está configurado com `cacheComponents: true`, no qual leituras dinâmicas de `cookies()`/`headers()` exigem boundary `<Suspense>` (em vez de `dynamic = "force-dynamic"`).
+- **Decisão:** Envolver componentes server-side que leem `cookies()`/`headers()` (como `/admin` e `/admin/login`) em `<Suspense>` explícito.
+- **Alternativas:** Desativar `cacheComponents` no `next.config.ts`.
+- **Consequências:** Mantém o modelo padrão do Next.js 16.5 ativo e garante renderização dinâmica segura por requisição para rotas autenticadas e multi-tenant.
+
+## ADR-010 — Storage adapter desacoplado e validação por magic bytes (SVG bloqueado)
+- **Contexto:** `docs/AGENTS.md` e `docs/security.md` proíbem armazenar binários no PostgreSQL e exigem validação real de MIME, nomes aleatórios e bloqueio/sanitização de SVG.
+- **Decisão:** Definir interface `StorageAdapter` em `src/lib/storage/types.ts` com implementação inicial `LocalDiskStorageAdapter` gravando em `.storage/` com checagem de path traversal; validar uploads por assinatura binária (JPEG, PNG, WebP, PDF) e bloquear SVG na v1.
+- **Alternativas:** Integrar S3/R2 ou `sharp` já na primeira versão.
+- **Consequências:** Atende os requisitos sem serviços externos prematuros; futura migração para object storage exige apenas novo adapter implementando `StorageAdapter`.
+
+## ADR-011 — Sanitização HTML por allowlist no servidor
+- **Contexto:** Campos editoriais de texto rico (como corpo de artigos) exigem proteção contra XSS sem depender de DOM pesado ou sanitização apenas no cliente.
+- **Decisão:** Implementar `sanitizeRichHtml` e `isSafeHref` em `src/lib/security/sanitize.ts` aplicando allowlist estrita de tags semânticas, removendo scripts/iframes/eventos e validando esquemas de URL antes de persistir no banco.
+- **Alternativas:** Armazenar HTML bruto ou instalar biblioteca com `jsdom` no servidor.
+- **Consequências:** Conteúdo persistido em `bodySanitized` já é seguro e determinístico para renderização SSR.
+
+## ADR-012 — Catálogo controlado do Page Builder e preview com token temporário
+- **Contexto:** O construtor de páginas não pode armazenar nem executar JSX, CSS ou scripts vindos do banco (`docs/AGENTS.md` e `docs/architecture.md`), e previews não podem vazar rascunhos nem ser indexados.
+- **Decisão:** Registrar 14 tipos de seção em `src/modules/page-builder/catalog.ts` com schemas Zod versionados, variantes permitidas e placeholders neutros; separar metadados client-safe em `src/modules/page-builder/metadata.ts`; e proteger `/preview/[pageId]` com `robots: noindex, nofollow` e JWT HS256 curto (`10m`) validando `tenantId` e `pageId`.
+- **Alternativas:** Persistir templates HTML livres ou usar flag booleana na URL de preview.
+- **Consequências:** Garantia estrita de contratos na gravação e na renderização SSR, sem exposição de rascunhos a crawlers ou visitantes não autorizados. Under Next.js 16.5 `cacheComponents: true`, `params` e `searchParams` de rotas dinâmicas devem ser aguardados dentro do boundary `<Suspense>`.
+
+## ADR-013 — Catálogo industrial sem preço/checkout, bloqueio de exclusão de categoria em uso e leads por Host
+- **Contexto:** A especificação define catálogo B2B industrial sem e-commerce/checkout na v1 (`docs/SPEC.md`), integridade de categorias em uso (`docs/database.md`) e captação pública segura de orçamentos (`docs/security.md`).
+- **Decisão:** Modelar `Product` com ficha técnica estruturada (`specifications` JSON validado) e solicitação de orçamento via `Lead`; bloquear `deleteCategory` com HTTP 409 quando houver produtos ou subcategorias vinculados; e resolver o tenant de `POST /api/public/leads` exclusivamente pelo `Host` com CSRF e rate limit.
+- **Alternativas:** Permitir exclusão em cascata de categorias ou aceitar `tenantId` no payload do formulário público.
+- **Consequências:** Previne perda acidental de classificação do catálogo e elimina risco de spoofing/IDOR no envio de leads públicos.
+
+## ADR-014 — Sitemap/robots dinâmicos por tenant com controle independente de OAI-SearchBot e GPTBot
+- **Contexto:** `docs/seo-and-ai-discovery.md` exige `sitemap.xml` e `robots.txt` dinâmicos por tenant/domínio, separação entre busca (`OAI-SearchBot`) e treinamento (`GPTBot`), e JSON-LD estritamente factual.
+- **Decisão:** Implementar Route Handlers dinâmicos em `src/app/robots.txt/route.ts` e `src/app/sitemap.xml/route.ts` resolvendo o tenant pelo `Host`; gerar JSON-LD via builders tipados sem `offers`/`aggregateRating` fictícios e escapando `<` com `\u003c`; gerenciar 301/308 em `Redirect` sem loops.
+- **Alternativas:** Arquivos estáticos `robots.txt` / `sitemap.xml` em `public/`.
+- **Consequências:** Suporta múltiplos domínios e tenants mantendo isolamento completo de URLs e políticas de rastreamento.
+
+## ADR-015 — Copiloto de IA agnóstico, chaves AES-256-GCM e revisão humana obrigatória
+- **Contexto:** `docs/ai-assistant.md` e `docs/security.md` exigem provedor desacoplado, chaves criptografadas no banco, cotas por tenant, guardrails contra invenção de dados técnicos e proibição de publicação automática pela IA.
+- **Decisão:** Armazenar chaves por tenant criptografadas com AES-256-GCM (`src/lib/security/crypto.ts`), implementar interface `AIProviderAdapter` com adapters `editorial_assist` (rascunho local baseado em fatos confirmados) e `openai_compatible` (HTTP com timeout e Zod), verificar cota mensal antes da chamada externa e persistir toda geração como `PENDING_REVIEW`.
+- **Alternativas:** Acoplar o CMS diretamente ao SDK de um fornecedor ou usar chave global única sem cota por tenant.
+- **Consequências:** Permite operação segura sem dependência obrigatória de chave externa paga em desenvolvimento e garante revisão humana explícita.
+
+## ADR-016 — Editor Rich Text Tiptap alinhado à allowlist server-side (`09-02`)
+- **Contexto:** Campos editoriais (`Article`, descrição técnica de `Product`, `ProjectCase` e bloco `rich_text`) exigem HTML cru em `<textarea>`, prejudicando a usabilidade de editores não técnicos.
+- **Decisão:** Adotar `@tiptap/react` (`@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-link`, `@tiptap/extension-underline`) com `immediatelyRender: false` (compatibilidade SSR no React 19 / Next.js 16.5) e toolbar restrita às tags já aceitas por `sanitizeRichHtml` (`src/lib/security/sanitize.ts`).
+- **Alternativas:** Manter `<textarea>` HTML cru ou instalar editor com saída em Markdown/JSON proprietário exigindo reescrita do renderizador.
+- **Consequências:** Experiência WYSIWYG simples e segura mantendo a sanitização HTML no servidor como barreira única contra XSS.
+
+## ADR-017 — Notificação de leads via SMTP agnóstico (`nodemailer`) com degradação graciosa (`09-06`)
+- **Contexto:** Leads gravados no banco sem aviso imediato atrasam o atendimento comercial, enquanto acoplar a aplicação a um SDK proprietário restringe hospedagens.
+- **Decisão:** Integrar `nodemailer` via variáveis opcionais `SMTP_*` em `src/lib/env/index.ts`, disparando o e-mail após a gravação do `Lead` em bloco isolado para que falhas de SMTP não impeçam o retorno `201` ao visitante.
+- **Alternativas:** SDK específico (Resend/Postmark) ou fila Redis/worker separado (proibido nesta arquitetura pelo `docs/AGENTS.md`).
+- **Consequências:** Funciona com qualquer servidor SMTP e degrada com segurança em ambiente local sem credenciais configuradas.
+
+## ADR-018 — Separação entre rascunho (`PageSection`) e revisão publicada (`Page.publishedRevisionId`) (`10-01`)
+- **Contexto:** Editar blocos de uma página `PUBLISHED` atualmente altera diretamente o site no ar, e `PageRevision.snapshot` não inclui as `PageSection`.
+- **Decisão:** Armazenar o snapshot completo (`{ meta, sections }`) em `PageRevision`, adicionar `publishedRevisionId` e `hasUnpublishedChanges` em `Page`, servir páginas públicas a partir da revisão publicada (com fallback para `PageSection` quando `publishedRevisionId` for nulo) e manter `/preview/[pageId]` lendo o rascunho.
+- **Alternativas:** Duplicar linhas inteiras de `Page` como rascunho paralelo (aumentaria conflitos de `slug` e relacionamentos).
+- **Consequências:** Publicação segura e restauração fiel de seções sem migração destrutiva para páginas já existentes.
+
+## ADR-019 — Adoção do Spec Kit integrado ao Harness para Fases 09 e 10
+- **Contexto:** A avaliação contra `ESPECIFICACAO_FUNCIONAL_CMS.md` gerou 13 entregas estruturadas em duas ondas (Usabilidade e Governança).
+- **Decisão:** Instanciar a estrutura Spec Kit em `.specify/memory/constitution.md` e `specs/001-cms-usability-governance/` (`spec.md`, `plan.md`, `data-model.md`, `contracts/admin-api.md`, `tasks.md`) espelhada 1:1 com as tarefas `09-01`..`09-06` e `10-01`..`10-07` em `harness/tasks/`.
+- **Alternativas:** Manter apenas notas avulsas em `docs/`.
+- **Consequências:** Rastreabilidade completa entre requisitos funcionais, contratos de API, migrations e checklist executável do harness.
+
+

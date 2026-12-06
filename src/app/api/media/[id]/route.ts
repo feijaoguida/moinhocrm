@@ -1,0 +1,64 @@
+import { MediaVisibility } from "@prisma/client";
+import { NextResponse } from "next/server";
+import { errorJson } from "@/lib/http/responses";
+import { prisma } from "@/lib/prisma";
+import { getStorageAdapter } from "@/lib/storage";
+import { getCurrentAuthContext } from "@/modules/auth/service";
+import { resolveTenantByHost } from "@/modules/tenants/resolve-tenant";
+import { hasPermission } from "@/server/policies/rbac";
+
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  const { id } = await context.params;
+
+  const asset = await prisma.mediaAsset.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      tenantId: true,
+      storageKey: true,
+      mimeType: true,
+      visibility: true,
+    },
+  });
+
+  if (!asset) {
+    return errorJson("NOT_FOUND", "Arquivo não encontrado.", 404);
+  }
+
+  if (asset.visibility === MediaVisibility.PRIVATE) {
+    const auth = await getCurrentAuthContext();
+    if (!auth || auth.tenantId !== asset.tenantId || !hasPermission(auth, "media.read")) {
+      return errorJson("FORBIDDEN", "Acesso negado.", 403);
+    }
+  } else {
+    // Public media must also belong to the tenant resolved from the request host
+    const host = request.headers.get("host") ?? request.headers.get("x-forwarded-host");
+    const publicTenant = await resolveTenantByHost(host);
+    if (!publicTenant || publicTenant.tenantId !== asset.tenantId) {
+      return errorJson("NOT_FOUND", "Arquivo não encontrado.", 404);
+    }
+  }
+
+  const buffer = await getStorageAdapter().get(asset.storageKey);
+  if (!buffer) {
+    return errorJson("NOT_FOUND", "Arquivo não encontrado.", 404);
+  }
+
+  const headers: Record<string, string> = {
+    "Content-Type": asset.mimeType,
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control":
+      asset.visibility === MediaVisibility.PRIVATE
+        ? "private, no-store"
+        : "public, max-age=31536000, immutable",
+  };
+
+  if (asset.mimeType === "application/pdf") {
+    headers["Content-Disposition"] = "inline";
+  }
+
+  return new NextResponse(new Uint8Array(buffer), {
+    status: 200,
+    headers,
+  });
+}
