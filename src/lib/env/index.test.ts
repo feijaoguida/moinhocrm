@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getServerEnv, parseServerEnv } from "@/lib/env";
+import {
+  getServerEnv,
+  parseServerEnv,
+  resolveDatabaseUrl,
+  resolveDirectDatabaseUrl,
+} from "@/lib/env";
 
 describe("parseServerEnv", () => {
   it("applies safe defaults when optional variables are omitted", () => {
@@ -64,5 +69,46 @@ describe("getServerEnv", () => {
   it("reads and validates process.env in test mode", () => {
     const env = getServerEnv();
     expect(env.NODE_ENV).toBe("test");
+  });
+});
+
+describe("resolveDatabaseUrl & resolveDirectDatabaseUrl", () => {
+  const localUrl = "postgresql://postgres:postgres@localhost:5438/moinhocms?schema=public";
+  const prodDirectUrl = "postgres://user:pass@db.prisma.io:5432/postgres?sslmode=require";
+  const prodPooledUrl = "postgres://user:pass@pooled.db.prisma.io:5432/postgres?sslmode=require";
+
+  it("prefers local DATABASE_URL in development even when STORAGE_* vars exist", () => {
+    const env = parseServerEnv({
+      NODE_ENV: "development",
+      DATABASE_URL: localUrl,
+      STORAGE_DATABASE_URL: prodDirectUrl,
+      STORAGE_DATABASE_URL_POOLED: prodPooledUrl,
+    });
+
+    expect(resolveDatabaseUrl(env)).toBe(localUrl);
+    expect(resolveDirectDatabaseUrl(env)).toBe(localUrl);
+  });
+
+  it("prefers pooled STORAGE_DATABASE_URL_POOLED at runtime in production", () => {
+    const env = parseServerEnv({
+      NODE_ENV: "production",
+      STORAGE_PRISMA_DATABASE_URL: prodDirectUrl,
+      STORAGE_POSTGRES_URL: prodDirectUrl,
+      STORAGE_DATABASE_URL: prodDirectUrl,
+      STORAGE_DATABASE_URL_POOLED: prodPooledUrl,
+    });
+
+    expect(resolveDatabaseUrl(env)).toBe(prodPooledUrl);
+    expect(resolveDirectDatabaseUrl(env)).toBe(prodDirectUrl);
+  });
+
+  it("falls back to STORAGE_PRISMA_DATABASE_URL when pooled URL is absent in production", () => {
+    const env = parseServerEnv({
+      NODE_ENV: "production",
+      STORAGE_PRISMA_DATABASE_URL: prodDirectUrl,
+    });
+
+    expect(resolveDatabaseUrl(env)).toBe(prodDirectUrl);
+    expect(resolveDirectDatabaseUrl(env)).toBe(prodDirectUrl);
   });
 });

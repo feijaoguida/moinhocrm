@@ -11,6 +11,10 @@ export const serverEnvSchema = z.object({
   APP_URL: z.string().url().default("http://localhost:3000"),
   DEFAULT_TENANT_HOST: z.string().min(1).default("localhost"),
   DATABASE_URL: optionalUrl,
+  STORAGE_PRISMA_DATABASE_URL: optionalUrl,
+  STORAGE_POSTGRES_URL: optionalUrl,
+  STORAGE_DATABASE_URL: optionalUrl,
+  STORAGE_DATABASE_URL_POOLED: optionalUrl,
   JWT_SECRET: optionalSecret,
   AI_ENCRYPTION_KEY: optionalSecret,
   CRON_SECRET: optionalSecret,
@@ -38,6 +42,71 @@ let cachedEnv: ServerEnv | null = null;
  */
 export function parseServerEnv(input: Record<string, string | undefined>): ServerEnv {
   return serverEnvSchema.parse(input);
+}
+
+export type DatabaseUrlEnv = Pick<
+  ServerEnv,
+  | "NODE_ENV"
+  | "DATABASE_URL"
+  | "STORAGE_PRISMA_DATABASE_URL"
+  | "STORAGE_POSTGRES_URL"
+  | "STORAGE_DATABASE_URL"
+  | "STORAGE_DATABASE_URL_POOLED"
+>;
+
+/**
+ * Resolves the runtime database URL for Prisma Client.
+ *
+ * - In production (Vercel), prefers the pooled/storage URLs provisioned by Vercel Storage
+ *   (`STORAGE_DATABASE_URL_POOLED`, `STORAGE_PRISMA_DATABASE_URL`, `STORAGE_DATABASE_URL`,
+ *   `STORAGE_POSTGRES_URL`) before falling back to `DATABASE_URL`.
+ * - Outside production (local development / tests), prefers `DATABASE_URL` first so local
+ *   runs never accidentally connect to production `STORAGE_*` URLs when present in `.env`.
+ */
+export function resolveDatabaseUrl(env: DatabaseUrlEnv = getServerEnv()): string | undefined {
+  if (env.NODE_ENV === "production") {
+    return (
+      env.STORAGE_DATABASE_URL_POOLED ??
+      env.STORAGE_PRISMA_DATABASE_URL ??
+      env.STORAGE_DATABASE_URL ??
+      env.STORAGE_POSTGRES_URL ??
+      env.DATABASE_URL
+    );
+  }
+
+  return (
+    env.DATABASE_URL ??
+    env.STORAGE_DATABASE_URL_POOLED ??
+    env.STORAGE_PRISMA_DATABASE_URL ??
+    env.STORAGE_DATABASE_URL ??
+    env.STORAGE_POSTGRES_URL
+  );
+}
+
+/**
+ * Resolves a direct (non-pooled) database URL for migrations and seed scripts.
+ *
+ * Outside production, prefers local `DATABASE_URL` first.
+ * In production, prefers direct `STORAGE_*` URLs before `DATABASE_URL` or pooled URLs.
+ */
+export function resolveDirectDatabaseUrl(env: DatabaseUrlEnv = getServerEnv()): string | undefined {
+  if (env.NODE_ENV === "production") {
+    return (
+      env.STORAGE_DATABASE_URL ??
+      env.STORAGE_POSTGRES_URL ??
+      env.STORAGE_PRISMA_DATABASE_URL ??
+      env.DATABASE_URL ??
+      env.STORAGE_DATABASE_URL_POOLED
+    );
+  }
+
+  return (
+    env.DATABASE_URL ??
+    env.STORAGE_DATABASE_URL ??
+    env.STORAGE_POSTGRES_URL ??
+    env.STORAGE_PRISMA_DATABASE_URL ??
+    env.STORAGE_DATABASE_URL_POOLED
+  );
 }
 
 /**

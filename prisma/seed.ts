@@ -1,8 +1,14 @@
 import { PrismaClient } from "@prisma/client";
+import { parseServerEnv, resolveDirectDatabaseUrl } from "../src/lib/env";
 import { hashPassword } from "../src/lib/security/password";
 import { PERMISSIONS, SYSTEM_ROLE_DEFINITIONS } from "../src/modules/auth/permissions";
 
-const prisma = new PrismaClient();
+const seedEnv = parseServerEnv(process.env);
+const datasourceUrl = resolveDirectDatabaseUrl(seedEnv);
+
+const prisma = new PrismaClient({
+  ...(datasourceUrl ? { datasourceUrl } : {}),
+});
 
 async function main() {
   const permissionRecords = new Map<string, string>();
