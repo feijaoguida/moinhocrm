@@ -1,10 +1,11 @@
-import { ContentStatus, LeadStatus } from "@prisma/client";
+import { ContentStatus, ErrorLogLevel, LeadStatus } from "@prisma/client";
 import { z } from "zod";
 import { AppDomainError } from "@/lib/http/route-errors";
 import { sendLeadNotificationEmail } from "@/lib/mail/smtp";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/modules/audit/service";
 import type { AuthContext } from "@/modules/auth/types";
+import { recordSystemError } from "@/modules/error-logs/service";
 
 export const submitPublicLeadSchema = z.object({
   productId: z.string().trim().min(1).nullable().optional(),
@@ -189,6 +190,14 @@ export async function submitPublicLead(
       "[SMTP] Failed to send lead notification:",
       err instanceof Error ? err.message : err,
     );
+    void recordSystemError({
+      level: ErrorLogLevel.WARN,
+      source: "smtp",
+      code: "SMTP_SEND_FAILED",
+      tenantId,
+      path: data.originPath ?? null,
+      error: err,
+    });
   }
 
   return lead;

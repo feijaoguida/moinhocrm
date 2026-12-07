@@ -139,4 +139,12 @@ Ao publicar em **Homologação** (`staging`) e depois em **Produção** (`main`)
    - `https://moinhocrm.vercel.app/moinho` → redireciona com HTTP `308` para `/moinhomaquinas`.
    - `https://moinhocrm.vercel.app/robots.txt` e `/sitemap.xml` → retornam SEO da raiz SaaS; `/moinhomaquinas/robots.txt` e `/moinhomaquinas/sitemap.xml` retornam SEO do tenant.
 
+---
+
+## 7. Fase 16 — Temas Globais/Por Site, Planos, Landing CMS, Logs de Erros e Importador `.zip`
+
+- **Migration (`20261207163000_add_platform_settings_plans_error_logs`):** adiciona `PlatformSetting`, `PlatformPlan`, `enum ErrorLogLevel`, `SystemErrorLog`, `SiteSetting.themeTokens` e `SiteSetting.faviconMediaId`. Aplicar em Homologação e Produção com `npx prisma migrate deploy` e garantir seed inicial dos planos com `pnpm db:seed`.
+- **Dependência `fflate` (ADR-026):** biblioteca pure-JS sem acesso nativo para parsing seguro em memória de pacotes `.zip` no importador controlado (`/backoffice/importer`). Não exige variáveis de ambiente extras.
+- **Cron de Reciclagem Automática de Logs:** agendar `POST /api/internal/cron/recycle-error-logs` (ou `GET` para Vercel Cron) com header `Authorization: Bearer <CRON_SECRET>`, respeitando `errorLogAutoRecycleEnabled`, `errorLogRetentionDays` e `errorLogMaxRows` configurados em `/backoffice/settings`.
+
 

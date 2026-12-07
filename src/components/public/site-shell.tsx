@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { FloatingWhatsappButton } from "@/components/public/floating-whatsapp-button";
 import { MobileNav } from "@/components/public/mobile-nav";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
@@ -28,6 +28,7 @@ const FALLBACK_NAV: readonly { label: string; href: string }[] = [
 
 export function PublicSiteShell({
   themeKey = "industrial-default",
+  themeCssVars,
   brandName,
   baseOrigin,
   basePath = "",
@@ -44,6 +45,7 @@ export function PublicSiteShell({
   children,
 }: {
   themeKey?: ThemeKey;
+  themeCssVars?: Record<string, string>;
   brandName: string;
   baseOrigin: string;
   basePath?: string;
@@ -117,11 +119,14 @@ export function PublicSiteShell({
   const resolvedLogo = logoUrl || null;
   const resolvedDarkLogo = darkLogoUrl || resolvedLogo;
 
+  const cssVarStyle = themeCssVars as CSSProperties | undefined;
+
   if (isAqua) {
     return (
       <div
         data-theme="aqua-clean"
-        className="flex min-h-screen flex-col bg-white text-[#0B2D6B] font-sans selection:bg-[#E6F4FF] selection:text-[#0B2D6B]"
+        style={cssVarStyle}
+        className="flex min-h-screen flex-col bg-[var(--theme-surface,#FFFFFF)] text-[var(--theme-on-surface,#0B2D6B)] font-sans selection:bg-[var(--theme-primary-container,#E6F4FF)] selection:text-[var(--theme-on-primary-container,#0B2D6B)]"
       >
         <JsonLdScript
           data={buildOrganizationJsonLd({
@@ -133,18 +138,20 @@ export function PublicSiteShell({
         />
         <JsonLdScript data={buildWebSiteJsonLd({ name: brandName, url: siteUrl })} />
 
-        <header className="sticky top-0 z-30 border-b border-[#DCE2F3] bg-white">
+        <header className="sticky top-0 z-30 border-b border-[var(--theme-outline-subtle,#DCE2F3)] bg-[var(--theme-surface,#FFFFFF)]">
           <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
             <Link
               href={homeHref}
-              className="flex shrink-0 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF]"
+              className="flex shrink-0 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-action,#005BC0)]"
               aria-label={`${brandName} — Página inicial`}
             >
               {resolvedLogo ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={resolvedLogo} alt={brandName} className="h-11 w-auto object-contain" />
               ) : (
-                <span className="font-display text-xl font-bold text-[#0B2D6B]">{brandName}</span>
+                <span className="font-display text-xl font-bold text-[var(--theme-on-surface,#0B2D6B)]">
+                  {brandName}
+                </span>
               )}
             </Link>
 
@@ -156,7 +163,7 @@ export function PublicSiteShell({
                     href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[15px] font-semibold text-[#404754] transition-colors duration-150 hover:text-[#005BC0]"
+                    className="text-[15px] font-semibold text-[var(--theme-text-secondary,#404754)] transition-colors duration-150 hover:text-[var(--theme-action,#005BC0)]"
                   >
                     {item.label}
                   </a>
@@ -164,8 +171,10 @@ export function PublicSiteShell({
                   <Link
                     key={`${item.href}-${idx}`}
                     href={item.href}
-                    className={`text-[15px] font-semibold transition-colors duration-150 hover:text-[#005BC0] ${
-                      idx === 0 ? "text-[#0B2D6B]" : "text-[#404754]"
+                    className={`text-[15px] font-semibold transition-colors duration-150 hover:text-[var(--theme-action,#005BC0)] ${
+                      idx === 0
+                        ? "text-[var(--theme-on-surface,#0B2D6B)]"
+                        : "text-[var(--theme-text-secondary,#404754)]"
                     }`}
                   >
                     {item.label}
@@ -177,7 +186,7 @@ export function PublicSiteShell({
             <div className="flex items-center gap-2">
               <Link
                 href={contactHref}
-                className="hidden items-center justify-center rounded-lg bg-[#005BC0] px-6 py-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B2D6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] focus-visible:ring-offset-2 sm:inline-flex"
+                className="hidden items-center justify-center rounded-lg bg-[var(--theme-action,#005BC0)] px-6 py-3 text-[15px] font-semibold text-[var(--theme-on-action,#FFFFFF)] transition-colors duration-150 hover:bg-[var(--theme-primary,#0B2D6B)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-action,#005BC0)] focus-visible:ring-offset-2 sm:inline-flex"
               >
                 Solicitar orçamento
               </Link>
@@ -188,7 +197,7 @@ export function PublicSiteShell({
 
         <main className="flex-1">{children}</main>
 
-        <footer className="bg-[#0B2D6B] pb-24 pt-12 text-white">
+        <footer className="bg-[var(--theme-primary,#0B2D6B)] pb-24 pt-12 text-[var(--theme-on-primary,#FFFFFF)]">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 md:grid-cols-12 md:px-6">
             <div className="flex flex-col gap-4 md:col-span-5">
               <div className="flex items-center gap-2">
@@ -263,7 +272,11 @@ export function PublicSiteShell({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#241F21]">
+    <div
+      data-theme={themeKey}
+      style={cssVarStyle}
+      className="flex min-h-screen flex-col bg-[var(--theme-surface,#FFFFFF)] text-[var(--theme-on-surface,#241F21)] font-sans"
+    >
       <JsonLdScript
         data={buildOrganizationJsonLd({
           name: brandName,
@@ -274,7 +287,7 @@ export function PublicSiteShell({
       />
       <JsonLdScript data={buildWebSiteJsonLd({ name: brandName, url: siteUrl })} />
 
-      <header className="sticky top-0 z-40 border-b border-[#D4D6D9] bg-white">
+      <header className="sticky top-0 z-40 border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)]">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
           <Link href={homeHref} className="flex shrink-0 items-center" aria-label={brandName}>
             {resolvedLogo ? (
@@ -379,7 +392,7 @@ export function PublicSiteShell({
             ) : null}
             <Link
               href={contactHref}
-              className="inline-flex items-center justify-center rounded border border-[#F58321] bg-[#F58321] px-5 py-2 text-sm font-semibold text-[#241F21] transition-opacity hover:opacity-90"
+              className="inline-flex items-center justify-center rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)] px-5 py-2 text-sm font-semibold text-[var(--theme-on-action,#241F21)] transition-opacity hover:opacity-90"
             >
               Solicitar Orçamento
             </Link>
@@ -391,7 +404,7 @@ export function PublicSiteShell({
 
       <main className="flex-1">{children}</main>
 
-      <footer className="border-t border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
+      <footer className="border-t border-[#3E3739] bg-[var(--theme-primary,#241F21)] px-4 py-14 text-[var(--theme-on-primary,#FFFFFF)] lg:px-6">
         <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-12">
           <div className="space-y-3 md:col-span-5">
             <p className="font-display text-2xl font-bold uppercase tracking-tight text-white">

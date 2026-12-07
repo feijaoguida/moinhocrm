@@ -8,6 +8,10 @@ import type {
   DomainVerificationPayload,
   TenantAccessUrlsView,
 } from "@/components/admin/domains-manager";
+import { ThemeTokensEditor } from "@/components/shared/theme-tokens-editor";
+import { getDefaultPlatformPlans, type PlatformPlanView } from "@/modules/plans/service";
+import { THEME_DEFINITIONS, type ThemeKey } from "@/modules/themes/registry";
+import type { ThemeTokensInput } from "@/modules/themes/tokens";
 
 export interface BackofficeTenantDetailData {
   id: string;
@@ -18,6 +22,8 @@ export interface BackofficeTenantDetailData {
   allowCustomDomains: boolean;
   locale: string;
   timezone: string;
+  themeKey: ThemeKey;
+  themeTokens: ThemeTokensInput | null;
   vercelMode: "mock" | "live";
   accessUrls: TenantAccessUrlsView;
   domains: DomainRow[];
@@ -50,11 +56,15 @@ export interface BackofficeTenantDetailData {
 
 export function BackofficeTenantDetail({
   initialTenant,
+  plans,
   activeTenantId = null,
 }: {
   initialTenant: BackofficeTenantDetailData;
+  plans?: PlatformPlanView[];
   activeTenantId?: string | null;
 }) {
+  const effectivePlans = plans && plans.length > 0 ? plans : getDefaultPlatformPlans();
+  const hasCurrentPlan = effectivePlans.some((p) => p.key === initialTenant.planKey);
   const router = useRouter();
   const [tenant, setTenant] = useState<BackofficeTenantDetailData>(initialTenant);
   const [name, setName] = useState(initialTenant.name);
@@ -64,6 +74,10 @@ export function BackofficeTenantDetail({
   const [locale, setLocale] = useState(initialTenant.locale);
   const [timezone, setTimezone] = useState(initialTenant.timezone);
   const [allowCustomDomains, setAllowCustomDomains] = useState(initialTenant.allowCustomDomains);
+  const [themeKey, setThemeKey] = useState<ThemeKey>(
+    initialTenant.themeKey ?? "industrial-default",
+  );
+  const [themeTokens, setThemeTokens] = useState<ThemeTokensInput>(initialTenant.themeTokens ?? {});
 
   const [newHostname, setNewHostname] = useState("");
   const [isPrimaryDomain, setIsPrimaryDomain] = useState(true);
@@ -98,6 +112,8 @@ export function BackofficeTenantDetail({
       setLocale(body.tenant.locale);
       setTimezone(body.tenant.timezone);
       setAllowCustomDomains(body.tenant.allowCustomDomains);
+      setThemeKey(body.tenant.themeKey ?? "industrial-default");
+      setThemeTokens(body.tenant.themeTokens ?? {});
       if (!body.tenant.roles.some((r) => r.id === newUserRoleId)) {
         setNewUserRoleId(body.tenant.roles[0]?.id ?? "");
       }
@@ -122,6 +138,8 @@ export function BackofficeTenantDetail({
           allowCustomDomains,
           locale,
           timezone,
+          themeKey,
+          themeTokens: Object.keys(themeTokens).length > 0 ? themeTokens : null,
         }),
       });
       const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
@@ -416,13 +434,20 @@ export function BackofficeTenantDetail({
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
-              Plano (preparatório)
+              Plano SaaS
             </label>
-            <input
+            <select
               value={planKey}
               onChange={(e) => setPlanKey(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
-            />
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+            >
+              {!hasCurrentPlan ? <option value={planKey}>{planKey} (atual)</option> : null}
+              {effectivePlans.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.name} ({p.key})
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Locale</label>
@@ -442,7 +467,24 @@ export function BackofficeTenantDetail({
               className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
             />
           </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+              Tema Base do Site
+            </label>
+            <select
+              value={themeKey}
+              onChange={(e) => setThemeKey(e.target.value as ThemeKey)}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+            >
+              {Object.values(THEME_DEFINITIONS).map((def) => (
+                <option key={def.key} value={def.key}>
+                  {def.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+        <ThemeTokensEditor themeKey={themeKey} tokens={themeTokens} onChange={setThemeTokens} />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#241F21]">
             <input

@@ -138,30 +138,35 @@ function renderSectionBlock(
           <section
             key={section.id}
             id={d.sectionId || "inicio"}
-            className="bg-white py-12 md:py-16"
+            className="bg-[var(--theme-surface,#FFFFFF)] py-12 md:py-16"
           >
             <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 md:px-6 lg:grid-cols-12">
               <div className="flex flex-col gap-6 lg:col-span-6">
                 {d.eyebrow ? (
-                  <div className="inline-flex items-center gap-2 self-start rounded-full bg-[#E6F4FF] px-3 py-1.5 text-[#0B2D6B]">
-                    <ThemeIcon name="water_drop" className="h-4 w-4 text-[#007BFF]" />
+                  <div className="inline-flex items-center gap-2 self-start rounded-full bg-[var(--theme-primary-container,#E6F4FF)] px-3 py-1.5 text-[var(--theme-on-primary-container,#0B2D6B)]">
+                    <ThemeIcon
+                      name="water_drop"
+                      className="h-4 w-4 text-[var(--theme-accent,#007BFF)]"
+                    />
                     <span className="text-[13px] font-semibold">{d.eyebrow}</span>
                   </div>
                 ) : null}
 
-                <h1 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.5px] text-[#0B2D6B] md:text-[48px] md:leading-[56px] md:tracking-[-0.75px]">
+                <h1 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.5px] text-[var(--theme-on-surface,#0B2D6B)] md:text-[48px] md:leading-[56px] md:tracking-[-0.75px]">
                   {d.headline}
                 </h1>
 
                 {d.subheadline ? (
-                  <p className="max-w-prose text-lg leading-7 text-[#404754]">{d.subheadline}</p>
+                  <p className="max-w-prose text-lg leading-7 text-[var(--theme-text-secondary,#404754)]">
+                    {d.subheadline}
+                  </p>
                 ) : null}
 
                 <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center">
                   {d.primaryCta ? (
                     <Link
                       href={withBasePath(basePath, d.primaryCta.href)}
-                      className="inline-flex items-center justify-center rounded-lg bg-[#005BC0] px-6 py-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B2D6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center rounded-lg bg-[var(--theme-action,#005BC0)] px-6 py-3 text-[15px] font-semibold text-[var(--theme-on-action,#FFFFFF)] transition-colors duration-150 hover:bg-[var(--theme-primary,#0B2D6B)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-action,#005BC0)] focus-visible:ring-offset-2"
                     >
                       {d.primaryCta.label}
                     </Link>
@@ -169,7 +174,7 @@ function renderSectionBlock(
                   {d.secondaryCta ? (
                     <Link
                       href={withBasePath(basePath, d.secondaryCta.href)}
-                      className="inline-flex items-center justify-center rounded-lg border border-[#C0C7D6] bg-white px-6 py-3.5 text-[15px] font-semibold text-[#0B2D6B] transition-colors duration-150 hover:bg-[#E6F4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center rounded-lg border border-[var(--theme-outline,#C0C7D6)] bg-[var(--theme-surface,#FFFFFF)] px-6 py-3.5 text-[15px] font-semibold text-[var(--theme-on-surface,#0B2D6B)] transition-colors duration-150 hover:bg-[var(--theme-primary-container,#E6F4FF)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-action,#005BC0)] focus-visible:ring-offset-2"
                     >
                       {d.secondaryCta.label}
                     </Link>
@@ -430,15 +435,17 @@ function renderSectionBlock(
           <section
             key={section.id}
             id={d.sectionId || "diferenciais"}
-            className="bg-[#E6F4FF] py-12 md:py-16"
+            className="bg-[var(--theme-primary-container,#E6F4FF)] py-12 md:py-16"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-6">
               <div className="flex max-w-2xl flex-col gap-2">
-                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[var(--theme-on-primary-container,#0B2D6B)] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
                   {d.heading}
                 </h2>
                 {d.subheading ? (
-                  <p className="text-base leading-6 text-[#404754]">{d.subheading}</p>
+                  <p className="text-base leading-6 text-[var(--theme-text-secondary,#404754)]">
+                    {d.subheading}
+                  </p>
                 ) : null}
               </div>
 
@@ -446,15 +453,19 @@ function renderSectionBlock(
                 {d.items.map((item, idx) => (
                   <article
                     key={`${item.title}-${idx}`}
-                    className="flex flex-col gap-2 rounded-xl border border-[#DCE2F3] bg-white p-6"
+                    className="flex flex-col gap-2 rounded-xl border border-[var(--theme-outline-subtle,#DCE2F3)] bg-[var(--theme-surface,#FFFFFF)] p-6"
                   >
                     <header className="flex items-center gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#E6F4FF] text-[#0B2D6B]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--theme-primary-container,#E6F4FF)] text-[var(--theme-on-primary-container,#0B2D6B)]">
                         <ThemeIcon name={item.icon || "verified"} className="h-6 w-6" />
                       </div>
-                      <h3 className="text-xl font-semibold text-[#0B2D6B]">{item.title}</h3>
+                      <h3 className="text-xl font-semibold text-[var(--theme-on-surface,#0B2D6B)]">
+                        {item.title}
+                      </h3>
                     </header>
-                    <p className="text-base leading-6 text-[#404754]">{item.description}</p>
+                    <p className="text-base leading-6 text-[var(--theme-text-secondary,#404754)]">
+                      {item.description}
+                    </p>
                   </article>
                 ))}
               </div>
@@ -856,7 +867,7 @@ function renderSectionBlock(
           return (
             <section
               key={section.id}
-              className="bg-[#0B2D6B] py-6 text-white"
+              className="bg-[var(--theme-primary,#0B2D6B)] py-6 text-[var(--theme-on-primary,#FFFFFF)]"
               aria-label={d.heading}
             >
               <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
@@ -865,12 +876,14 @@ function renderSectionBlock(
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10">
                       <ThemeIcon
                         name={item.icon || "workspace_premium"}
-                        className="h-6 w-6 text-[#25B8E8]"
+                        className="h-6 w-6 text-[var(--theme-accent,#25B8E8)]"
                       />
                     </div>
                     <div>
-                      <p className="text-base font-semibold text-white">{item.value}</p>
-                      <p className="text-sm text-white/80">{item.label}</p>
+                      <p className="text-base font-semibold text-[var(--theme-on-primary,#FFFFFF)]">
+                        {item.value}
+                      </p>
+                      <p className="text-sm opacity-80">{item.label}</p>
                     </div>
                   </div>
                 ))}

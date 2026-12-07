@@ -4,6 +4,7 @@ import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
 import { BackofficeTenantsManager } from "@/components/backoffice/backoffice-tenants-manager";
 import { requireBackofficePageAuth } from "@/modules/backoffice/page-guard";
 import { listBackofficeTenants } from "@/modules/backoffice/service";
+import { listActivePublicPlans } from "@/modules/plans/service";
 import { getPlatformLeadById } from "@/modules/saas/leads-service";
 
 async function BackofficeTenantsContent({
@@ -34,9 +35,10 @@ async function BackofficeTenantsContent({
   }
   const { auth } = gate;
 
-  const [tenants, sourceLead] = await Promise.all([
+  const [tenants, sourceLead, plans] = await Promise.all([
     listBackofficeTenants(),
     params.fromLead ? getPlatformLeadById(params.fromLead) : Promise.resolve(null),
+    listActivePublicPlans(),
   ]);
 
   return (
@@ -48,6 +50,7 @@ async function BackofficeTenantsContent({
     >
       <BackofficeTenantsManager
         initialTenants={tenants}
+        plans={plans}
         activeTenantId={auth.impersonatedTenantId}
         prefillFromLead={
           sourceLead

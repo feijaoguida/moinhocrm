@@ -1,10 +1,11 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { AppDomainError } from "@/lib/http/route-errors";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/modules/audit/service";
 import type { AuthContext } from "@/modules/auth/types";
 import { THEME_KEYS } from "@/modules/themes/registry";
+import { themeTokensSchema } from "@/modules/themes/tokens";
 
 export const updateSiteSettingsSchema = z.object({
   brandName: z.string().trim().max(120).nullable().optional(),
@@ -52,6 +53,8 @@ export const updateSiteSettingsSchema = z.object({
     .optional()
     .or(z.literal("").transform(() => null)),
   themeKey: z.enum(THEME_KEYS).optional(),
+  themeTokens: themeTokensSchema.nullable().optional(),
+  faviconMediaId: z.string().trim().min(1).nullable().optional(),
 });
 
 export const createRedirectSchema = z.object({
@@ -125,6 +128,8 @@ export async function getTenantSiteSettings(tenantId: string) {
       ga4MeasurementId: true,
       gtmContainerId: true,
       themeKey: true,
+      themeTokens: true,
+      faviconMediaId: true,
     },
   });
 
@@ -149,6 +154,8 @@ export async function getTenantSiteSettings(tenantId: string) {
     ga4MeasurementId: null,
     gtmContainerId: null,
     themeKey: "industrial-default",
+    themeTokens: null,
+    faviconMediaId: null,
   };
 }
 
@@ -179,6 +186,15 @@ export async function updateTenantSiteSettings(
       throw new AppDomainError("INVALID_MEDIA", "Logotipo não encontrado neste tenant.", 400);
     }
   }
+  if (data.faviconMediaId) {
+    const asset = await prisma.mediaAsset.findFirst({
+      where: { id: data.faviconMediaId, tenantId: ctx.tenantId },
+      select: { id: true },
+    });
+    if (!asset) {
+      throw new AppDomainError("INVALID_MEDIA", "Favicon não encontrado neste tenant.", 400);
+    }
+  }
   const current = await getTenantSiteSettings(ctx.tenantId);
 
   const updated = await prisma.siteSetting.upsert({
@@ -191,6 +207,8 @@ export async function updateTenantSiteSettings(
       whatsappNumber:
         data.whatsappNumber !== undefined ? data.whatsappNumber : current.whatsappNumber,
       logoMediaId: data.logoMediaId !== undefined ? data.logoMediaId : current.logoMediaId,
+      faviconMediaId:
+        data.faviconMediaId !== undefined ? data.faviconMediaId : current.faviconMediaId,
       leadNotificationEmail:
         data.leadNotificationEmail !== undefined
           ? data.leadNotificationEmail
@@ -209,6 +227,14 @@ export async function updateTenantSiteSettings(
       gtmContainerId:
         data.gtmContainerId !== undefined ? data.gtmContainerId : current.gtmContainerId,
       themeKey: data.themeKey ?? current.themeKey,
+      ...(data.themeTokens !== undefined
+        ? {
+            themeTokens:
+              data.themeTokens === null
+                ? Prisma.JsonNull
+                : (data.themeTokens as Prisma.InputJsonValue),
+          }
+        : {}),
     },
     create: {
       tenantId: ctx.tenantId,
@@ -218,6 +244,7 @@ export async function updateTenantSiteSettings(
       contactPhone: data.contactPhone ?? null,
       whatsappNumber: data.whatsappNumber ?? null,
       logoMediaId: data.logoMediaId ?? null,
+      faviconMediaId: data.faviconMediaId ?? null,
       leadNotificationEmail: data.leadNotificationEmail ?? null,
       address: data.address ?? null,
       ...(data.socialLinks ? { socialLinks: data.socialLinks } : {}),
@@ -228,6 +255,7 @@ export async function updateTenantSiteSettings(
       ga4MeasurementId: data.ga4MeasurementId ?? null,
       gtmContainerId: data.gtmContainerId ?? null,
       themeKey: data.themeKey ?? "industrial-default",
+      ...(data.themeTokens ? { themeTokens: data.themeTokens as Prisma.InputJsonValue } : {}),
     },
     select: {
       brandName: true,
@@ -236,6 +264,7 @@ export async function updateTenantSiteSettings(
       contactPhone: true,
       whatsappNumber: true,
       logoMediaId: true,
+      faviconMediaId: true,
       leadNotificationEmail: true,
       address: true,
       socialLinks: true,
@@ -246,6 +275,7 @@ export async function updateTenantSiteSettings(
       ga4MeasurementId: true,
       gtmContainerId: true,
       themeKey: true,
+      themeTokens: true,
     },
   });
 

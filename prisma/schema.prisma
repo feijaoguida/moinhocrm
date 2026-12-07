@@ -53,6 +53,12 @@ enum AIGenerationStatus {
   FAILED
 }
 
+enum ErrorLogLevel {
+  WARN
+  ERROR
+  FATAL
+}
+
 model Tenant {
   id                 String       @id @default(cuid())
   name               String
@@ -91,6 +97,7 @@ model Tenant {
   aiProviderConfig   AIProviderConfig?
   aiGenerations      AIGeneration[]
   convertedFromLeads PlatformLead[]
+  errorLogs          SystemErrorLog[]
 }
 
 model Domain {
@@ -434,6 +441,8 @@ model SiteSetting {
   ga4MeasurementId       String?
   gtmContainerId         String?
   themeKey               String   @default("industrial-default")
+  themeTokens            Json?
+  faviconMediaId         String?
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
 
@@ -694,4 +703,73 @@ model PlatformLead {
 
   @@index([status, createdAt])
   @@index([email])
+}
+
+model PlatformSetting {
+  id                         String   @id @default("default")
+  brandName                  String   @default("MoinhoCMS")
+  tagline                    String?
+  themeKey                   String   @default("industrial-default")
+  themeTokens                Json?
+  logoUrl                    String?
+  darkLogoUrl                String?
+  faviconUrl                 String?
+  landingContentJson         Json?
+  errorLogRetentionDays      Int      @default(30)
+  errorLogAutoRecycleEnabled Boolean  @default(true)
+  errorLogMaxRows            Int      @default(5000)
+  updatedByUserId            String?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+}
+
+model PlatformPlan {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  name         String
+  badge        String?
+  subtitle     String
+  priceLabel   String   @default("Sob consulta")
+  billingCycle String   @default("custom")
+  ctaLabel     String   @default("Solicitar demonstração")
+  features     Json
+  limits       Json?
+  isFeatured   Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, position])
+}
+
+model SystemErrorLog {
+  id               String        @id @default(cuid())
+  level            ErrorLogLevel @default(ERROR)
+  source           String
+  code             String?
+  message          String
+  stack            String?
+  path             String?
+  method           String?
+  statusCode       Int?
+  tenantId         String?
+  userId           String?
+  requestId        String?
+  fingerprint      String
+  occurrences      Int           @default(1)
+  metadata         Json?
+  resolvedAt       DateTime?
+  resolvedByUserId String?
+  firstSeenAt      DateTime      @default(now())
+  lastSeenAt       DateTime      @default(now())
+  createdAt        DateTime      @default(now())
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([resolvedAt, createdAt])
+  @@index([level, createdAt])
+  @@index([tenantId, createdAt])
+  @@index([fingerprint, resolvedAt])
+  @@index([lastSeenAt])
 }

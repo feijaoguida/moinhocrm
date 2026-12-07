@@ -1,7 +1,7 @@
 # Task 16-03 — Controle de Logs de Erros com Reciclagem Manual e Automática
 
 - **Fase:** Phase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/006-platform-themes-plans-logs-and-site-importer/spec.md` (FR-04)
 - **Tasks SpecKit:** T134–T137
 

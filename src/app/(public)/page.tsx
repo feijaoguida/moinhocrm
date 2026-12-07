@@ -11,8 +11,10 @@ import {
   extractPublishedSectionsFromRevision,
   getPublishedPageBySlug,
 } from "@/modules/pages/service";
+import { getPlatformSettings } from "@/modules/platform/service";
 import { getPublishedProducts, listCategories } from "@/modules/products/service";
 import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
+import { getPublicSaasLandingData } from "@/modules/saas/landing-service";
 import { buildSaasRootMetadata } from "@/modules/saas/seo";
 import { buildBaseOrigin, buildPageMetadata } from "@/modules/seo/metadata";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
@@ -23,8 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!ctx) {
     const platformRoot = await getPlatformRootContext();
     if (platformRoot.isRoot) {
-      const baseOrigin = buildBaseOrigin(platformRoot.rawHost || "localhost:3000");
-      return buildSaasRootMetadata(baseOrigin);
+      const [baseOrigin, platform] = await Promise.all([
+        Promise.resolve(buildBaseOrigin(platformRoot.rawHost || "localhost:3000")),
+        getPlatformSettings(),
+      ]);
+      return buildSaasRootMetadata(baseOrigin, {
+        brandName: platform.brandName,
+        tagline: platform.tagline,
+      });
     }
     return { title: "Domínio não configurado" };
   }
@@ -51,7 +59,14 @@ async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ pla
     const [platformRoot, params] = await Promise.all([getPlatformRootContext(), searchParams]);
     if (platformRoot.isRoot) {
       const baseOrigin = buildBaseOrigin(platformRoot.rawHost || "localhost:3000");
-      return <SaasLandingPage baseOrigin={baseOrigin} initialPlan={params.plano} />;
+      const landingData = await getPublicSaasLandingData();
+      return (
+        <SaasLandingPage
+          baseOrigin={baseOrigin}
+          initialPlan={params.plano}
+          landingData={landingData}
+        />
+      );
     }
 
     return (

@@ -1,23 +1,38 @@
 "use client";
 
 import { useState } from "react";
+import { getDefaultPlatformPlans, type PlatformPlanView } from "@/modules/plans/service";
+import { SAAS_BRAND_NAME } from "@/modules/saas/seo";
 
-type PlanOption = "" | "starter" | "professional" | "enterprise";
-
-function parsePlanParam(raw: string | null | undefined): PlanOption {
-  if (raw === "starter" || raw === "professional" || raw === "enterprise") {
-    return raw;
+function parsePlanParam(raw: string | null | undefined, allowedKeys: string[]): string {
+  const trimmed = raw?.trim();
+  if (trimmed && allowedKeys.includes(trimmed)) {
+    return trimmed;
   }
   return "";
 }
 
-export function SaasLeadForm({ initialPlan }: { initialPlan?: string | null }) {
+export function SaasLeadForm({
+  initialPlan,
+  plans,
+  brandName,
+}: {
+  initialPlan?: string | null;
+  plans?: PlatformPlanView[];
+  brandName?: string;
+}) {
+  const effectiveBrand = brandName?.trim() || SAAS_BRAND_NAME;
+  const effectivePlans = plans && plans.length > 0 ? plans : getDefaultPlatformPlans();
+  const allowedKeys = effectivePlans.map((p) => p.key);
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [company, setCompany] = useState("");
   const [segment, setSegment] = useState("");
-  const [desiredPlan, setDesiredPlan] = useState<PlanOption>(() => parsePlanParam(initialPlan));
+  const [desiredPlan, setDesiredPlan] = useState<string>(() =>
+    parsePlanParam(initialPlan, allowedKeys),
+  );
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [consentAccepted, setConsentAccepted] = useState(false);
@@ -80,8 +95,8 @@ export function SaasLeadForm({ initialPlan }: { initialPlan?: string | null }) {
       className="space-y-4 rounded-lg border border-[#3E3739] bg-white p-6 text-[#241F21] shadow-xl"
     >
       <div className="border-b border-[#D4D6D9] pb-3">
-        <h3 className="font-display text-2xl font-bold uppercase text-[#241F21]">
-          Solicitar Demonstração do MoinhoCMS
+        <h3 className="font-display text-2xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
+          Solicitar Demonstração do {effectiveBrand}
         </h3>
         <p className="mt-1 text-xs text-[#5C5C5C]">
           Preencha os campos abaixo e nossa equipe entrará em contato para agendar a apresentação.
@@ -172,13 +187,15 @@ export function SaasLeadForm({ initialPlan }: { initialPlan?: string | null }) {
             id="saas-lead-plan"
             name="desiredPlan"
             value={desiredPlan}
-            onChange={(e) => setDesiredPlan(parsePlanParam(e.target.value))}
-            className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+            onChange={(e) => setDesiredPlan(parsePlanParam(e.target.value, allowedKeys))}
+            className="mt-1 w-full rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] px-3 py-2.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]"
           >
             <option value="">Ainda avaliando</option>
-            <option value="starter">Starter</option>
-            <option value="professional">Profissional (Domínio próprio + IA)</option>
-            <option value="enterprise">Enterprise (Multi-unidades)</option>
+            {effectivePlans.map((plan) => (
+              <option key={plan.key} value={plan.key}>
+                {plan.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -245,7 +262,7 @@ export function SaasLeadForm({ initialPlan }: { initialPlan?: string | null }) {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="w-full rounded bg-[#F58321] px-5 py-3 text-sm font-bold uppercase tracking-wide text-[#241F21] transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="w-full rounded bg-[var(--theme-action,#F58321)] px-5 py-3 text-sm font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {status === "submitting" ? "Enviando solicitação..." : "Quero agendar minha demonstração"}
       </button>

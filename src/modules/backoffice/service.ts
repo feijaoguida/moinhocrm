@@ -20,6 +20,8 @@ import type { AuthContext, PlatformAuthContext } from "@/modules/auth/types";
 import { normalizeHostname } from "@/modules/domains/hostname";
 import { createTenantDomain } from "@/modules/domains/service";
 import { buildTenantAccessUrls, isReservedTenantSlug } from "@/modules/tenants/reserved-slugs";
+import { normalizeThemeKey, THEME_KEYS } from "@/modules/themes/registry";
+import { parseThemeTokens, themeTokensSchema } from "@/modules/themes/tokens";
 
 const emptyToUndefined = (value: unknown) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
@@ -57,6 +59,8 @@ export const updateBackofficeTenantSchema = z.object({
   allowCustomDomains: z.boolean().optional(),
   locale: z.string().trim().min(2).max(20).optional(),
   timezone: z.string().trim().min(2).max(60).optional(),
+  themeKey: z.enum(THEME_KEYS).optional(),
+  themeTokens: themeTokensSchema.nullable().optional(),
 });
 
 export const deleteBackofficeTenantSchema = z.object({
@@ -259,6 +263,12 @@ export async function getBackofficeTenantDetail(tenantId: string) {
       timezone: true,
       createdAt: true,
       updatedAt: true,
+      siteSetting: {
+        select: {
+          themeKey: true,
+          themeTokens: true,
+        },
+      },
       domains: {
         orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
         select: {
@@ -310,6 +320,8 @@ export async function getBackofficeTenantDetail(tenantId: string) {
   const env = getServerEnv();
   return {
     ...tenant,
+    themeKey: normalizeThemeKey(tenant.siteSetting?.themeKey),
+    themeTokens: parseThemeTokens(tenant.siteSetting?.themeTokens),
     vercelMode: env.VERCEL_DOMAINS_MODE,
     accessUrls: computeAccessUrlsForTenant(tenant.slug, tenant.domains),
   };
@@ -663,6 +675,29 @@ export async function updateTenantFromBackoffice(
         timezone: true,
       },
     });
+
+    if (parsed.data.themeKey !== undefined || parsed.data.themeTokens !== undefined) {
+      const tokensValue =
+        parsed.data.themeTokens === undefined
+          ? undefined
+          : parsed.data.themeTokens === null || Object.keys(parsed.data.themeTokens).length === 0
+            ? Prisma.DbNull
+            : (parsed.data.themeTokens as unknown as Prisma.InputJsonValue);
+
+      await tx.siteSetting.upsert({
+        where: { tenantId: current.id },
+        update: {
+          ...(parsed.data.themeKey !== undefined ? { themeKey: parsed.data.themeKey } : {}),
+          ...(tokensValue !== undefined ? { themeTokens: tokensValue } : {}),
+        },
+        create: {
+          tenantId: current.id,
+          brandName: next.name,
+          themeKey: parsed.data.themeKey ?? "industrial-default",
+          ...(tokensValue !== undefined ? { themeTokens: tokensValue } : {}),
+        },
+      });
+    }
 
     if (parsed.data.status === TenantStatus.SUSPENDED) {
       await tx.session.updateMany({

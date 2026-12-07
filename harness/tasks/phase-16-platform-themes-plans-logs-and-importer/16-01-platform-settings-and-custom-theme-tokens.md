@@ -1,7 +1,7 @@
 # Task 16-01 — Schema, Temas Dinâmicos por Site e Tema Global da Plataforma
 
 - **Fase:** Phase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/006-platform-themes-plans-logs-and-site-importer/spec.md` (FR-01)
 - **Tasks SpecKit:** T126–T129
 

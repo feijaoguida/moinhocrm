@@ -74,4 +74,14 @@ A raiz da plataforma (`https://moinhocrm.vercel.app/` ou `APP_ROOT_DOMAIN`) é r
 - **Painel `/admin` preso ao domínio/slug:** o acesso administrativo de clientes ocorre apenas via `/<slug>/admin`, `<slug>.<APP_ROOT_DOMAIN>/admin` ou `<dominio-proprio>/admin`. A rota `/admin` na raiz da plataforma não permite login nem exibe dados de tenants.
 - **Modo Suporte auditado (`SessionScope.PLATFORM_IMPERSONATION`):** o Super Admin entra no painel de um tenant pelo botão **"Acessar Admin em Modo Suporte →"** em `/backoffice/tenants/[id]` e encerra pelo banner laranja via `POST /api/backoffice/impersonation/exit`, sem gravar `Membership` na base do cliente.
 
+---
+
+## 6. Temas, Planos SaaS, Landing CMS, Logs de Erros e Importador `.zip` (`/backoffice`)
+
+- **Tema Global & Temas por Tenant:** configure a identidade visual do `/backoffice/**` e da raiz SaaS (`/`) em `/backoffice/settings` (`PlatformSetting`). Cada cliente mantém seu tema independente (`themeKey` + `themeTokens` hex/fontes/bordas) editável em `/<slug>/admin/settings` ou em `/backoffice/tenants/[id]`.
+- **Planos SaaS (`/backoffice/plans`):** crie, edite, reordene e desative planos (`PlatformPlan`). Planos vinculados a tenants não podem ser excluídos (`409 PLAN_IN_USE`) — desative-os (`isActive = false`) ou migre os clientes antes.
+- **Landing Page da Plataforma (`/backoffice/landing`):** edite textos do Hero, módulos, vitrine, passos, planos e FAQ publicados na raiz `/` com botão **"Restaurar Padrões"** quando necessário.
+- **Logs de Erros & Reciclagem (`/backoffice/logs`):** visualize falhas sanitizadas (com deduplicação 24h por `fingerprint`), marque como resolvidas ou execute reciclagem manual (`Limpar resolvidos`, `Aplicar retenção`, `Reciclar tudo`). Para limpeza automática em produção, configure um cron chamando `POST /api/internal/cron/recycle-error-logs` com `Authorization: Bearer <CRON_SECRET>`.
+- **Importador Controlado de Sites (`/backoffice/importer`):** importe pacotes `.zip` estruturados (`site.json` + `assets/`) com Dry-Run obrigatório (Cenário 1), converta pacotes HTML estáticos para manifesto revisável sem executar JS (Cenário 2), ou consulte a aba **"Guia do ZIP & Prompt para IA"** (`docs/importador-sites-especificacao.md` e `docs/prompt-ia-geracao-sites-moinhocms.md`).
+
 

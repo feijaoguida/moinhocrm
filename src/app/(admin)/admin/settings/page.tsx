@@ -5,6 +5,7 @@ import { SettingsManager } from "@/components/admin/settings-manager";
 import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { getTenantSiteSettings } from "@/modules/seo/service";
 import { normalizeThemeKey } from "@/modules/themes/registry";
+import { parseThemeTokens } from "@/modules/themes/tokens";
 
 async function AdminSettingsContent() {
   const gate = await requireAdminPageContext(["settings.manage", "seo.manage"]);
@@ -40,6 +41,7 @@ async function AdminSettingsContent() {
           brandName: settings?.brandName ?? auth.tenantName,
           tagline: settings?.tagline ?? "",
           themeKey: normalizeThemeKey(settings?.themeKey),
+          themeTokens: parseThemeTokens(settings?.themeTokens) ?? {},
           contactEmail: settings?.contactEmail ?? "",
           contactPhone: settings?.contactPhone ?? "",
           whatsappNumber: settings?.whatsappNumber ?? "",

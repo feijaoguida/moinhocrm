@@ -4,6 +4,7 @@ import { getTenantSiteSettings } from "@/modules/seo/service";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
 import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
 import { normalizeThemeKey, resolveTenantDefaultLogos } from "@/modules/themes/registry";
+import { buildThemeCssVars, resolveThemeTokens } from "@/modules/themes/tokens";
 
 export function buildWhatsappHref(
   whatsappNumber?: string | null,
@@ -43,6 +44,8 @@ export async function loadPublicSiteContext() {
   const siteUrl = `${baseOrigin}${basePath}`;
   const brandName = settings.brandName?.trim() || tenant.name;
   const themeKey = normalizeThemeKey(settings.themeKey);
+  const resolvedThemeTokens = resolveThemeTokens(themeKey, settings.themeTokens);
+  const themeCssVars = buildThemeCssVars(themeKey, settings.themeTokens);
   const defaultLogos = resolveTenantDefaultLogos(themeKey, tenant.slug);
   const whatsappHref = buildWhatsappHref(settings.whatsappNumber, settings.contactPhone);
   const logoUrl = settings.logoMediaId
@@ -57,6 +60,8 @@ export async function loadPublicSiteContext() {
     tenant,
     settings,
     themeKey,
+    resolvedThemeTokens,
+    themeCssVars,
     brandName,
     baseOrigin,
     basePath,
@@ -75,6 +80,7 @@ export type PublicSiteContext = NonNullable<Awaited<ReturnType<typeof loadPublic
 export function shellPropsFromContext(ctx: PublicSiteContext) {
   return {
     themeKey: ctx.themeKey,
+    themeCssVars: ctx.themeCssVars,
     brandName: ctx.brandName,
     baseOrigin: ctx.baseOrigin,
     basePath: ctx.basePath,

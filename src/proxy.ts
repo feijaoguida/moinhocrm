@@ -1,6 +1,8 @@
+import { ErrorLogLevel } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { getServerEnv } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
+import { recordSystemError } from "@/modules/error-logs/service";
 import {
   decideProxyRouting,
   extractPrimaryHostHeader,
@@ -33,6 +35,14 @@ export async function proxy(request: NextRequest) {
         return Boolean(tenant);
       } catch (error) {
         console.error("[proxy] tenant lookup error:", error);
+        void recordSystemError({
+          level: ErrorLogLevel.ERROR,
+          source: "proxy",
+          code: "TENANT_LOOKUP_ERROR",
+          path: request.nextUrl.pathname,
+          method: request.method,
+          error,
+        });
         return false;
       }
     },

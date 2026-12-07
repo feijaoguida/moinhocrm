@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { TenantAccessUrlsView } from "@/components/admin/domains-manager";
+import { getDefaultPlatformPlans, type PlatformPlanView } from "@/modules/plans/service";
 
 export interface BackofficeTenantRow {
   id: string;
@@ -35,13 +36,16 @@ export interface TenantPrefillFromLead {
 
 export function BackofficeTenantsManager({
   initialTenants,
+  plans,
   activeTenantId = null,
   prefillFromLead = null,
 }: {
   initialTenants: BackofficeTenantRow[];
+  plans?: PlatformPlanView[];
   activeTenantId?: string | null;
   prefillFromLead?: TenantPrefillFromLead | null;
 }) {
+  const effectivePlans = plans && plans.length > 0 ? plans : getDefaultPlatformPlans();
   const router = useRouter();
   const [tenants, setTenants] = useState<BackofficeTenantRow[]>(initialTenants);
   const [search, setSearch] = useState("");
@@ -58,7 +62,9 @@ export function BackofficeTenantsManager({
   const [sourcePlatformLeadId, setSourcePlatformLeadId] = useState<string | null>(
     prefillFromLead?.leadId ?? null,
   );
-  const planKey = prefillFromLead?.planKey || "starter";
+  const [planKey, setPlanKey] = useState(
+    prefillFromLead?.planKey || effectivePlans[0]?.key || "starter",
+  );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [busyTenantId, setBusyTenantId] = useState<string | null>(null);
@@ -319,6 +325,23 @@ export function BackofficeTenantsManager({
               placeholder="Vazio = gera senha temporária"
               className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
             />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+              Plano SaaS *
+            </label>
+            <select
+              name="planKey"
+              value={planKey}
+              onChange={(e) => setPlanKey(e.target.value)}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+            >
+              {effectivePlans.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.name} ({p.key})
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

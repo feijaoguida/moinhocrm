@@ -1,7 +1,7 @@
 # Task 16-02 — CRUD de Planos e Landing Page SaaS Administrável no Backoffice
 
 - **Fase:** Phase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/006-platform-themes-plans-logs-and-site-importer/spec.md` (FR-02, FR-03)
 - **Tasks SpecKit:** T130–T133
 

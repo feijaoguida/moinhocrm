@@ -2,7 +2,7 @@
 
 **Feature Branch**: `006-platform-themes-plans-logs-and-site-importer`  
 **Created**: 2026-12-07  
-**Status**: Planned  
+**Status**: Implemented  
 **Reference**: `.specify/memory/constitution.md`, `harness/docs/decisions.md` (ADR-021..ADR-026), `docs/plano-acao-fase-16-temas-planos-logs-importador.md`, `docs/importador-sites-especificacao.md`, `docs/prompt-ia-geracao-sites-moinhocms.md`
 
 ---

@@ -6,6 +6,7 @@ import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
 import { BackofficeTenantDetail } from "@/components/backoffice/backoffice-tenant-detail";
 import { requireBackofficePageAuth } from "@/modules/backoffice/page-guard";
 import { getBackofficeTenantDetail } from "@/modules/backoffice/service";
+import { listPlatformPlans } from "@/modules/plans/service";
 
 async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const [gate, { id }] = await Promise.all([requireBackofficePageAuth(), params]);
@@ -31,7 +32,7 @@ async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id:
   }
   const { auth } = gate;
 
-  const detail = await getBackofficeTenantDetail(id);
+  const [detail, plans] = await Promise.all([getBackofficeTenantDetail(id), listPlatformPlans()]);
   if (!detail) {
     notFound();
   }
@@ -45,6 +46,7 @@ async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id:
     >
       <BackofficeTenantDetail
         activeTenantId={auth.impersonatedTenantId}
+        plans={plans}
         initialTenant={{
           ...detail,
           memberships: detail.memberships.map((m) => ({

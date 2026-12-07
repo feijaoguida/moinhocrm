@@ -9,15 +9,24 @@ export const SAAS_DEFAULT_TITLE =
 export const SAAS_DEFAULT_DESCRIPTION =
   "Crie, gerencie e publique sites institucionais e catálogos técnicos B2B com Page Builder visual, Copiloto IA, SEO técnico, leads LGPD e domínio próprio com SSL automático.";
 
-export function buildSaasRootMetadata(baseOrigin: string): Metadata {
+export function buildSaasRootMetadata(
+  baseOrigin: string,
+  overrides?: { brandName?: string; tagline?: string | null },
+): Metadata {
+  const brandName = overrides?.brandName?.trim() || SAAS_BRAND_NAME;
+  const title =
+    brandName === SAAS_BRAND_NAME
+      ? SAAS_DEFAULT_TITLE
+      : `${brandName} — Plataforma SaaS CMS Multi-Tenant B2B`;
+  const description = overrides?.tagline?.trim() || SAAS_DEFAULT_DESCRIPTION;
   return buildPageMetadata({
     baseOrigin,
     path: "/",
-    title: SAAS_DEFAULT_TITLE,
-    description: SAAS_DEFAULT_DESCRIPTION,
+    title,
+    description,
     robotsIndex: true,
     robotsFollow: true,
-    brandName: SAAS_BRAND_NAME,
+    brandName,
     type: "website",
   });
 }

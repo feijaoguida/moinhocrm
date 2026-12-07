@@ -1,7 +1,7 @@
 # Task 16-06 — Documentação Operacional, Testes E2E e Gate Final da Fase 16
 
 - **Fase:** Phase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/006-platform-themes-plans-logs-and-site-importer/spec.md`
 - **Tasks SpecKit:** T146–T148
 

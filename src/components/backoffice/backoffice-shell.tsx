@@ -17,6 +17,11 @@ const BACKOFFICE_LINKS = [
   { href: "/backoffice", label: "Visão Geral SaaS", exact: true },
   { href: "/backoffice/tenants", label: "Tenants (Clientes)", exact: false },
   { href: "/backoffice/leads", label: "Leads SaaS", exact: false },
+  { href: "/backoffice/plans", label: "Planos SaaS", exact: false },
+  { href: "/backoffice/landing", label: "Landing Page (/)", exact: false },
+  { href: "/backoffice/importer", label: "Importar Site (.zip)", exact: false },
+  { href: "/backoffice/logs", label: "Logs de Erros", exact: false },
+  { href: "/backoffice/settings", label: "Tema & Plataforma", exact: false },
 ];
 
 export function BackofficeShell({
@@ -35,28 +40,28 @@ export function BackofficeShell({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#181416] text-white">
+    <div className="flex h-full flex-col justify-between bg-[var(--platform-primary,#181416)] text-[var(--platform-on-primary,#FFFFFF)]">
       <div className="space-y-6 p-4">
-        <div className="flex items-center justify-between border-b border-[#342D30] pb-4">
+        <div className="flex items-center justify-between border-b border-white/15 pb-4">
           <Link href="/backoffice" className="space-y-0.5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#F58321]">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--platform-accent,#F58321)]">
               Super Admin
             </p>
-            <p className="font-display text-lg font-bold uppercase tracking-tight text-white">
+            <p className="font-display text-lg font-bold uppercase tracking-tight text-[var(--platform-on-primary,#FFFFFF)]">
               Backoffice SaaS
             </p>
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded border border-[#342D30] px-2 py-1 text-xs text-[#B8B5B7] lg:hidden"
+            className="rounded border border-white/20 px-2 py-1 text-xs text-white/80 lg:hidden"
             aria-label="Fechar menu"
           >
             ✕
           </button>
         </div>
 
-        <nav aria-label="Navegação do Backoffice" className="space-y-1.5">
+        <nav aria-label="Navegação do Backoffice" className="space-y-1">
           {BACKOFFICE_LINKS.map((item) => {
             const active = isActive(item.href, item.exact);
             return (
@@ -64,10 +69,10 @@ export function BackofficeShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block rounded-md border-l-4 px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`block rounded-md border-l-4 px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "border-[#F58321] bg-[#272124] text-white"
-                    : "border-transparent text-[#D4D6D9] hover:bg-[#272124]/70 hover:text-white"
+                    ? "border-[var(--platform-accent,#F58321)] bg-white/10 text-[var(--platform-on-primary,#FFFFFF)]"
+                    : "border-transparent text-white/80 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 {item.label}
@@ -76,20 +81,19 @@ export function BackofficeShell({
           })}
         </nav>
 
-        <div className="rounded-lg border border-[#342D30] bg-[#211C1E] p-3 text-xs text-[#B8B5B7]">
-          <p className="font-semibold text-white">Planos & Cobrança</p>
+        <div className="rounded-lg border border-white/15 bg-black/20 p-3 text-xs text-white/75">
+          <p className="font-semibold text-white">Governança & Operação</p>
           <p className="mt-1 leading-relaxed">
-            Estrutura pronta (<code className="font-mono text-[#F58321]">planKey</code> /{" "}
-            <code className="font-mono text-[#F58321]">allowCustomDomains</code>) para futura
-            ativação de assinaturas.
+            Gerencie planos, tema global, landing SaaS, logs e importação de novos sites via{" "}
+            <code className="font-mono text-[var(--platform-accent,#F58321)]">.zip</code>.
           </p>
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-[#342D30] p-4">
+      <div className="space-y-3 border-t border-white/15 p-4">
         <Link
           href="/"
-          className="flex w-full items-center justify-between rounded-md border border-[#342D30] bg-[#272124] px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[#F58321]"
+          className="flex w-full items-center justify-between rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[var(--platform-accent,#F58321)]"
         >
           <span>Página do SaaS (/)</span>
           <span aria-hidden="true">↗</span>
@@ -98,7 +102,7 @@ export function BackofficeShell({
         <div className="flex items-center justify-between gap-2 pt-1">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-white">{userName}</p>
-            <p className="truncate text-[11px] text-[#B8B5B7]">{userEmail}</p>
+            <p className="truncate text-[11px] text-white/70">{userEmail}</p>
           </div>
           <LogoutButton redirectTo="/backoffice/login" />
         </div>
@@ -107,8 +111,8 @@ export function BackofficeShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F2F3F4] text-[#241F21]">
-      <aside className="hidden w-64 shrink-0 border-r border-[#342D30] bg-[#181416] lg:block">
+    <div className="flex min-h-screen bg-[var(--platform-surface-alt,#F2F3F4)] text-[#241F21]">
+      <aside className="hidden w-64 shrink-0 border-r border-black/15 bg-[var(--platform-primary,#181416)] lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
       </aside>
 
@@ -146,7 +150,7 @@ export function BackofficeShell({
             </div>
           </div>
 
-          <span className="hidden rounded-full bg-[#241F21] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F58321] sm:inline-block">
+          <span className="hidden rounded-full bg-[var(--platform-primary,#241F21)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--platform-accent,#F58321)] sm:inline-block">
             Platform Super Admin
           </span>
         </header>

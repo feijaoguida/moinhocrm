@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { parseServerEnv, resolveDirectDatabaseUrl } from "../src/lib/env";
 import { hashPassword } from "../src/lib/security/password";
 import { PERMISSIONS, SYSTEM_ROLE_DEFINITIONS } from "../src/modules/auth/permissions";
+import { ensureDefaultPlatformPlans } from "../src/modules/plans/service";
 import {
   isPlatformRootDomainHostname,
   migrateMoinhoTenantSlug,
@@ -912,6 +913,7 @@ async function main() {
     `Seed concluído: tenant=${tenant.slug} (acesso via /${tenant.slug} ou subdomínio), users=[${adminUser.email}, admin@moinhomaquinas.com.br, editor@moinho.local, comercial@moinho.local]`,
   );
 
+  await ensureDefaultPlatformPlans(prisma);
   await seedJcBebedouros(prisma);
 }
 

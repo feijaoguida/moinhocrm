@@ -1,7 +1,7 @@
 # Task 16-04 — Importador de Sites: Engine Estruturada (Cenário 1: `site.json` + `assets/`)
 
 - **Fase:** Phase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/006-platform-themes-plans-logs-and-site-importer/spec.md` (FR-05)
 - **Tasks SpecKit:** T138–T141
 

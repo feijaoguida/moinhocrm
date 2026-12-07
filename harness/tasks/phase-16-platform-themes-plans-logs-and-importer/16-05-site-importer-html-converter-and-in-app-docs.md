@@ -1,7 +1,7 @@
 # Task 16-05 — Importador de Sites: Conversor Assistido HTML (Cenário 2) e Guia na UI
 
 - **Fase:** Phase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/006-platform-themes-plans-logs-and-site-importer/spec.md` (FR-05, FR-06)
 - **Tasks SpecKit:** T142–T145
 

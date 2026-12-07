@@ -285,36 +285,43 @@ export const SAAS_FAQ_ITEMS: SaasFaqItem[] = [
   },
 ];
 
-export function buildSaasOrganizationJsonLd(baseOrigin: string) {
+export function buildSaasOrganizationJsonLd(
+  baseOrigin: string,
+  opts?: { brandName?: string; description?: string },
+) {
   const normalized = baseOrigin.replace(/\/+$/, "");
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: SAAS_BRAND_NAME,
+    name: opts?.brandName?.trim() || SAAS_BRAND_NAME,
     url: `${normalized}/`,
-    description: SAAS_DEFAULT_DESCRIPTION,
+    description: opts?.description?.trim() || SAAS_DEFAULT_DESCRIPTION,
   };
 }
 
-export function buildSaasSoftwareJsonLd(baseOrigin: string) {
+export function buildSaasSoftwareJsonLd(
+  baseOrigin: string,
+  opts?: { brandName?: string; description?: string; pillars?: string[] },
+) {
   const normalized = baseOrigin.replace(/\/+$/, "");
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: SAAS_BRAND_NAME,
+    name: opts?.brandName?.trim() || SAAS_BRAND_NAME,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: `${normalized}/`,
-    description: SAAS_DEFAULT_DESCRIPTION,
-    featureList: SAAS_HERO_PILLARS,
+    description: opts?.description?.trim() || SAAS_DEFAULT_DESCRIPTION,
+    featureList: opts?.pillars && opts.pillars.length > 0 ? opts.pillars : SAAS_HERO_PILLARS,
   };
 }
 
-export function buildSaasFaqJsonLd() {
+export function buildSaasFaqJsonLd(items?: SaasFaqItem[]) {
+  const list = items && items.length > 0 ? items : SAAS_FAQ_ITEMS;
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: SAAS_FAQ_ITEMS.map((item) => ({
+    mainEntity: list.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {

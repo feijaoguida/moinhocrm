@@ -3,13 +3,16 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { MediaPickerModal } from "@/components/admin/media-picker";
+import { ThemeTokensEditor } from "@/components/shared/theme-tokens-editor";
 import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 import { THEME_DEFINITIONS, THEME_KEYS, type ThemeKey } from "@/modules/themes/registry";
+import type { ThemeTokensInput } from "@/modules/themes/tokens";
 
 export interface SiteSettingsFormValues {
   brandName: string;
   tagline: string;
   themeKey: ThemeKey;
+  themeTokens: ThemeTokensInput;
   contactEmail: string;
   contactPhone: string;
   whatsappNumber: string;
@@ -51,6 +54,7 @@ export function SettingsManager({ initialValues }: { initialValues: SiteSettings
           brandName: values.brandName.trim() || null,
           tagline: values.tagline.trim() || null,
           themeKey: values.themeKey,
+          themeTokens: Object.keys(values.themeTokens).length > 0 ? values.themeTokens : null,
           contactEmail: values.contactEmail.trim() || null,
           contactPhone: values.contactPhone.trim() || null,
           whatsappNumber: values.whatsappNumber.trim() || null,
@@ -139,6 +143,13 @@ export function SettingsManager({ initialValues }: { initialValues: SiteSettings
             <p className="mt-1 text-xs text-[#5C5C5C]">
               {THEME_DEFINITIONS[values.themeKey]?.description}
             </p>
+          </div>
+          <div className="md:col-span-2">
+            <ThemeTokensEditor
+              themeKey={values.themeKey}
+              tokens={values.themeTokens}
+              onChange={(next) => setValues({ ...values, themeTokens: next })}
+            />
           </div>
         </div>
 
