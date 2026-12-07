@@ -1,8 +1,8 @@
 # PROGRESS.md . Controle de fases e tarefas
 
-**Status geral:** Fases 00–15 concluídas; plataforma SaaS com raízes independentes, `/backoffice` para governança global de plataforma e `/<slug>/admin` estritamente isolado por tenant/domínio.
-**Fase ativa:** Fase 15 — Strict Tenant Admin & Independent Backoffice Governance (Concluída).
-**Tarefa ativa:** Nenhuma (`15-05` concluída).
+**Status geral:** Fases 00–15 concluídas; Fase 16 planejada (SpecKit `006`, Harness `phase-16-*`, ADRs `024`–`026` e especificação do importador/prompt IA).
+**Fase ativa:** Fase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer (Planejada — aguardando execução).
+**Tarefa ativa:** Próxima a iniciar: `16-01` (Schema, Temas Dinâmicos por Site e Tema Global da Plataforma).
 
 ## Regras de progresso
 - Uma tarefa ativa por vez.
@@ -30,6 +30,7 @@
 | 13 | SaaS Multi-Tenant Domains & Backoffice | Concluída | Roteamento híbrido (path/subdomínio/domínio próprio), Vercel Domains API + DNS Registro.br, `/backoffice` Super Admin e 3 ambientes (Local/Homolog/Prod) |
 | 14 | SaaS Root Landing & `moinhomaquinas` Migration | Concluída | Migrar `moinho` → `moinhomaquinas`, desvincular raiz da plataforma, publicar Página de Venda do SaaS em `/`, captar `PlatformLead` no `/backoffice/leads` e atualizar testes/cutover |
 | 15 | Strict Tenant Admin & Independent Backoffice | Concluída | Desacoplar Super Admin de tenants (`SessionScope`), restringir `/admin` a `/<slug>/admin` ou domínio do tenant com isolamento total de sessão/usuários, e entregar CRUD completo de tenants e usuários no `/backoffice` |
+| 16 | Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer | Planejada | Temas dinâmicos (`themeTokens`) por tenant e plataforma, Landing Page SaaS editável no `/backoffice/landing`, CRUD de planos (`/backoffice/plans`), logs de erros com reciclagem (`/backoffice/logs`) e importador de sites `.zip` (`/backoffice/importer`) |
 
 ## Concluído
 - Definição inicial do produto e do escopo.
@@ -100,12 +101,14 @@
 - 15-03 . Propagação completa de `basePath` (`adminFetch`, `withAdminPath`, páginas e todos os managers do `/admin`), remoção de `/admin/tenants` / `switch-tenant` / logo hardcoded, banner de modo suporte no `AdminShell` e endurecimento de `users/service.ts` contra `isPlatformAdmin` e vazamento entre domínios.
 - 15-04 . CRUD completo no `/backoffice/tenants/[id]`: edição de `slug`/`locale`/`timezone` (`PATCH`), exclusão permanente segura com `confirmSlug` (`DELETE`), CRUD completo de usuários do tenant (`/api/backoffice/tenants/[id]/users/**`) e Modo Suporte via `PLATFORM_IMPERSONATION` + `/api/backoffice/impersonation/exit`.
 - 15-05 . Atualização das specs Playwright existentes para `/<slug>/admin/login`, nova suíte `e2e/strict-tenant-admin-isolation.spec.ts`, documentação operacional e gate final (`pnpm format`, `pnpm check`, `pnpm build`, `pnpm test:e2e`) 100% verde.
+- Planejamento da Fase 16 documentado em `docs/plano-acao-fase-16-temas-planos-logs-importador.md`, `docs/importador-sites-especificacao.md`, `docs/prompt-ia-geracao-sites-moinhocms.md`, SpecKit `specs/006-platform-themes-plans-logs-and-site-importer/` (`spec.md`, `plan.md`, `data-model.md`, `tasks.md`), Harness `harness/tasks/phase-16-platform-themes-plans-logs-and-importer/` (`16-01`..`16-06`) e `ADR-024`–`ADR-026`.
 
 ## Em andamento
 - Nenhuma tarefa em execução.
 
 ## Próximas tarefas
-- Executar em Homologação e Produção na Vercel + Neon os runbooks das Fases 14 e 15.
+- Iniciar execução da Fase 16 (`16-01` até `16-06`) conforme `specs/006-platform-themes-plans-logs-and-site-importer/tasks.md`.
+- Executar em Homologação e Produção na Vercel + Neon os runbooks das Fases 14 e 15 (e seed `pnpm db:seed-jcbebedouros`).
 - Evolução futura (fora do escopo atual): cobrança/planos pagos com gateway de pagamento sobre `Tenant.planKey` e `Tenant.allowCustomDomains`.
 - Validar e substituir os textos, especificações e imagens do protótipo Google Stitch pelos dados definitivos da Moinho Máquinas via painel `/admin`, quando confirmados pela engenharia/negócio.
 

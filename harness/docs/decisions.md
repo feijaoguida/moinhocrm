@@ -138,6 +138,24 @@
 - **Alternativas:** Manter `Membership` fantasma do Super Admin em todo novo tenant ou continuar servindo `/admin` na raiz usando `activeTenantId` apenas do cookie.
 - **Consequências:** Separação real entre governança de plataforma (`/backoffice`) e administração isolada de cada empresa (`/<slug>/admin` ou `<domínio>/admin`), impossibilitando acesso cruzado entre tenants ou descoberta de contas da plataforma pelo cliente.
 
+## ADR-024 — Temas Parametrizados por Tokens (`themeTokens`), Tema Global da Plataforma (`PlatformSetting`), Planos (`PlatformPlan`) e Landing Page SaaS Gerenciável (`16-01`, `16-02`)
+- **Contexto:** Após a entrada do segundo tema (`aqua-clean` para `jcbebedouros`), cada novo tenant tende a exigir paleta, tipografia, bordas e marca próprias sem exigir novo deploy de código. Além disso, o `/backoffice` e a Landing Page SaaS (`/`) não possuíam tema próprio configurável pelo Super Admin, e os planos e textos da Landing Page SaaS estavam hardcoded em `src/modules/saas/landing-content.ts`.
+- **Decisão:** (1) Manter presets estruturais seguros em código (`themeKey`) combinados com `themeTokens` JSON validados estritamente por Zod (cores hex `#RRGGBB` + allowlist de `fontPreset` e `radiusPreset`) convertidos server-side em CSS custom properties; (2) Criar `PlatformSetting` (singleton `"default"`) armazenando tema global da plataforma (aplicado a `/backoffice/**` e `/`) e `landingContentJson` editável em `/backoffice/landing` com fallback para defaults de código; (3) Criar `PlatformPlan` com CRUD completo em `/backoffice/plans` (bloqueando exclusão com `409 PLAN_IN_USE` quando houver tenant vinculado) para alimentar `/` e `/backoffice/tenants`.
+- **Alternativas:** Aceitar arquivos CSS livres no banco (risco de quebra visual/CSS injection) ou manter um componente React dedicado por cliente no repositório (não escala sem deploy).
+- **Consequências:** Onboarding visual de novos tenants e evolução comercial do SaaS passam a ocorrer integralmente via banco e `/backoffice`, preservando segurança e compatibilidade com `cacheComponents: true`.
+
+## ADR-025 — Observabilidade Centralizada (`SystemErrorLog`) com Redação de Segredos, Deduplicação e Reciclagem (`16-03`)
+- **Contexto:** Erros de rotas, proxy, SMTP, IA e futuros fluxos de importação eram registrados apenas em `console.error`, dificultando suporte operacional em produção e sem política de limpeza.
+- **Decisão:** Criar `SystemErrorLog` + logger não bloqueante `recordSystemError()` com redação obrigatória de segredos (`password`, `token`, `secret`, `authorization`, `cookie`, `apiKey`), deduplicação por `fingerprint` (`occurrences`, `lastSeenAt`), tela `/backoffice/logs` para triagem/resolução e reciclagem manual ou automática via política (`errorLogRetentionDays`, `errorLogAutoRecycleEnabled`, `errorLogMaxRows`) e endpoint `POST /api/internal/cron/recycle-error-logs` protegido por `CRON_SECRET`.
+- **Alternativas:** Adotar apenas logs efêmeros da Vercel ou instalar SDK externo de APM nesta etapa.
+- **Consequências:** Histórico de erros persistido, auditável e com crescimento controlado sem adicionar dependências externas obrigatórias.
+
+## ADR-026 — Importador Controlado de Sites no `/backoffice` via `.zip` Estruturado (`site.json` + `assets/`) e Conversor Assistido HTML (`16-04`, `16-05`)
+- **Contexto:** Criar um novo tenant a partir de um `.zip` externo exigia extração manual de assets para `public/` e criação de script seed em código. Ao mesmo tempo, importar HTML/JS arbitrário diretamente para o runtime público violaria a segurança e o modelo controlado de seções do `SECTION_CATALOG`.
+- **Decisão:** (1) Adotar pacote estruturado `.zip` (`site.json` v1.0 + `assets/`) como contrato oficial do importador determinístico (Cenário 1), usando biblioteca pura JS/TS para `.zip` (ex.: `fflate`), bloqueando *zip-slip*/*zip-bomb*, validando magic bytes para subir imagens como `MediaAsset` e exigindo etapa de **Dry-Run** antes da execução transacional; (2) Para pacotes HTML/Tailwind/JS estáticos (Cenário 2), implementar conversor estático assistido (zero execução de JS/HTML) que gera um rascunho de `site.json` + relatório para **revisão humana obrigatória** antes do Dry-Run e da efetivação; (3) Manter documentação oficial (`docs/importador-sites-especificacao.md`, `docs/prompt-ia-geracao-sites-moinhocms.md`) e guia/template integrados em `/backoffice/importer`.
+- **Alternativas:** Renderizar HTML/JS bruto enviado em `.zip` diretamente no domínio do tenant (risco severo de XSS/CSP e quebra de governança do Page Builder).
+- **Consequências:** Criação completa de sites de clientes no Super Admin em segundos, sem deploy, mantendo 100% do conteúdo editável no Page Builder e seguro no armazenamento de mídia.
+
 
 
 
