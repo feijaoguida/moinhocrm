@@ -1,7 +1,7 @@
 # PROGRESS.md . Controle de fases e tarefas
 
-**Status geral:** Fases 00–12 concluídas (Ondas 1, 2, 3 e 4 100% implementadas, testadas e verificadas).
-**Fase ativa:** Nenhuma (Fases 11 e 12 concluídas).
+**Status geral:** Fases 00–13 concluídas (Ondas 1–4 + SaaS Multi-Tenant Domains & `/backoffice` 100% implementadas, testadas e verificadas).
+**Fase ativa:** Nenhuma (Fase 13 concluída).
 **Tarefa ativa:** Nenhuma.
 
 ## Regras de progresso
@@ -27,6 +27,7 @@
 | 10 | Editorial Governance & Productivity (Onda 2) | Concluída | Rascunho vs. Publicado, UX Page Builder, Users/Audit/Settings RBAC, Redirects/Dependências, Dashboard, IA e Cron |
 | 11 | Front↔Back Parity (Onda 3) | Concluída | Social links, Promoções no público, `/projetos/[slug]`, paridade editorial, categorias/submenus/visibilidade e paginação |
 | 12 | Production Readiness (Onda 4) | Concluída | Auth self-service, `/admin/domains` + multi-tenant UI, S3/R2 + Sharp + Cron ops e E2E Playwright |
+| 13 | SaaS Multi-Tenant Domains & Backoffice | Concluída | Roteamento híbrido (path/subdomínio/domínio próprio), Vercel Domains API + DNS Registro.br, `/backoffice` Super Admin e 3 ambientes (Local/Homolog/Prod) |
 
 ## Concluído
 - Definição inicial do produto e do escopo.
@@ -81,12 +82,16 @@
 - 12-02 . Gestão de Domínios (`/admin/domains` com proteção do último domínio ativo), troca de tenant (`POST /api/auth/switch-tenant`) e painel Platform Admin (`/admin/tenants`) + testes de integração.
 - 12-03 . Storage S3/R2 (`src/lib/storage/s3.ts`), otimização/EXIF stripping com `sharp` (`src/modules/media/optimize.ts`) e guia de produção/cron (`docs/operacao-producao.md`).
 - 12-04 . Suíte E2E Playwright (`playwright.config.ts`, `pnpm test:e2e`, 5 specs em `e2e/`).
+- 13-01 . Roteamento multi-tenant híbrido (`src/proxy.ts`, slugs reservados, domínio próprio + subdomínio + path `/<slug>` e propagação de `basePath`).
+- 13-02 . Migration `add_tenant_plan_and_domain_verification`, adapter Vercel Domains API (`live`/`mock`), `POST /api/admin/domains/[id]/verify` e guia DNS Registro.br em `/admin/domains`.
+- 13-03 . Portal `/backoffice` do Super Admin (`requirePlatformAdmin`, `/api/backoffice/**`, provisionamento de tenant com admin inicial + starter home, suspensão com revogação de sessões).
+- 13-04 . Documentação dos 3 ambientes (`docs/ambientes-e-deploy-vercel.md`), spec E2E `e2e/backoffice-and-multitenant.spec.ts` e verificação completa.
 
 ## Em andamento
 - Nenhuma tarefa técnica pendente.
 
 ## Próximas tarefas
-- Onda 3 (opcional / evolução futura): ver recomendações em `docs/relatorio-pos-ondas-1-2.md` (renderizar `socialLinks` no rodapé público, exibir `Promotion` no público, `/projetos/[slug]`, `/admin/domains`, troca de senha self-service, storage S3/R2, E2E Playwright).
+- Evolução futura (fora do escopo atual): cobrança/planos pagos com gateway de pagamento sobre `Tenant.planKey` e `Tenant.allowCustomDomains`.
 - Validar e substituir os textos, especificações e imagens do protótipo Google Stitch pelos dados definitivos da Moinho Máquinas via painel `/admin`, quando confirmados pela engenharia/negócio.
 
 ## Bloqueios e pendências de negócio

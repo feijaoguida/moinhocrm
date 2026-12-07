@@ -34,15 +34,20 @@ export function verifyCsrfOrigin(request: Request): boolean {
     // Ignore malformed APP_URL fallback; Host check still applies
   }
 
-  const hostHeader = request.headers.get("host");
-  if (hostHeader) {
-    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-    const proto =
-      forwardedProto === "https" || forwardedProto === "http"
-        ? forwardedProto
-        : process.env.NODE_ENV === "production"
-          ? "https"
-          : "http";
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const proto =
+    forwardedProto === "https" || forwardedProto === "http"
+      ? forwardedProto
+      : process.env.NODE_ENV === "production"
+        ? "https"
+        : "http";
+
+  const candidateHosts = [
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim(),
+    request.headers.get("host")?.trim(),
+  ].filter((value): value is string => Boolean(value));
+
+  for (const hostHeader of candidateHosts) {
     const hostOrigin = extractOrigin(`${proto}://${hostHeader}`);
     if (hostOrigin) {
       allowedOrigins.add(hostOrigin);

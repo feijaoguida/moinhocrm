@@ -8,8 +8,14 @@ const optionalSecret = z.preprocess(emptyToUndefined, z.string().min(32).optiona
 
 export const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
   APP_URL: z.string().url().default("http://localhost:3000"),
+  APP_ROOT_DOMAIN: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   DEFAULT_TENANT_HOST: z.string().min(1).default("localhost"),
+  VERCEL_DOMAINS_MODE: z.enum(["mock", "live"]).default("mock"),
+  VERCEL_API_TOKEN: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  VERCEL_PROJECT_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  VERCEL_TEAM_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   DATABASE_URL: optionalUrl,
   STORAGE_PRISMA_DATABASE_URL: optionalUrl,
   STORAGE_POSTGRES_URL: optionalUrl,

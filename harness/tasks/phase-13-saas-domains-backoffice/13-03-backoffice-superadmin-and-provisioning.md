@@ -1,7 +1,7 @@
 # Task 13-03 — Portal `/backoffice` do Super Admin e Provisionamento de Tenants
 
 - **Fase:** Phase 13 — SaaS Multi-Tenant Domains & Backoffice
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/003-saas-multitenant-domains-backoffice/spec.md` (FR-03)
 - **Tasks SpecKit:** T080–T083
 

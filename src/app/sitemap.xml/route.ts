@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { buildBaseOrigin } from "@/modules/seo/metadata";
 import { getTenantSiteSettings } from "@/modules/seo/service";
 import { buildTenantSitemapEntries, renderSitemapXml } from "@/modules/seo/sitemap";
-import { resolveTenantByHost } from "@/modules/tenants/resolve-tenant";
+import { extractPrimaryHostHeader } from "@/modules/tenants/proxy-routing";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 export async function GET(request: Request) {
-  const host = request.headers.get("host") ?? request.headers.get("x-forwarded-host");
-  const tenant = await resolveTenantByHost(host);
+  const host = extractPrimaryHostHeader(request.headers);
+  const tenant = await resolveTenantFromHeaders(request.headers);
 
   if (!tenant) {
     return new NextResponse(renderSitemapXml([]), {
@@ -30,7 +31,10 @@ export async function GET(request: Request) {
   }
 
   const baseOrigin = buildBaseOrigin(host?.trim().toLowerCase() || tenant.hostname);
-  const entries = await buildTenantSitemapEntries(tenant.tenantId, baseOrigin);
+  const entries = await buildTenantSitemapEntries(
+    tenant.tenantId,
+    `${baseOrigin}${tenant.basePath}`,
+  );
 
   return new NextResponse(renderSitemapXml(entries), {
     status: 200,

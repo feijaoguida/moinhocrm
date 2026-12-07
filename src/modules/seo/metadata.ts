@@ -9,7 +9,12 @@ export function buildBaseOrigin(hostname: string, protocolOverride?: "http" | "h
     return `${protocolOverride}://${cleanHost}`;
   }
 
-  const isLocal = cleanHost === "localhost" || cleanHost.startsWith("127.0.0.1");
+  const hostWithoutPort = cleanHost.split(":")[0] ?? cleanHost;
+  const isLocal =
+    hostWithoutPort === "localhost" ||
+    hostWithoutPort.endsWith(".localhost") ||
+    hostWithoutPort.endsWith(".local") ||
+    hostWithoutPort.startsWith("127.0.0.1");
   const protocol = isLocal ? "http" : "https";
   return `${protocol}://${cleanHost}`;
 }

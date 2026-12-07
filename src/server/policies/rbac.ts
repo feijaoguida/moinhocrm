@@ -48,3 +48,14 @@ export async function requirePermission(permission: PermissionKey): Promise<Auth
   }
   return ctx;
 }
+
+/**
+ * Requires authentication as a platform-level Super Admin (isPlatformAdmin === true).
+ */
+export async function requirePlatformAdmin(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  if (!ctx.isPlatformAdmin) {
+    throw new ForbiddenError("Acesso restrito ao Super Admin da plataforma.");
+  }
+  return ctx;
+}

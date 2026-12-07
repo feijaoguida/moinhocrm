@@ -11,10 +11,11 @@ import {
   getPublishedProducts,
   type SpecificationItem,
 } from "@/modules/products/service";
-import { loadPublicSiteContext } from "@/modules/public/site-context";
+import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 import { resolveActiveRedirect } from "@/modules/seo/service";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 function resolveProductFallbackImage(slug: string): string {
   if (slug.includes("misturador")) return "/images/moinho/misturador-mh1000.jpg";
@@ -71,7 +72,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: `/equipamentos/${product.slug}`,
+    path: withBasePath(ctx.basePath, `/equipamentos/${product.slug}`),
     title: product.seoTitle || `${product.name} | ${ctx.brandName}`,
     description: product.seoDescription || product.summary,
     robotsIndex: ctx.settings.allowSearchIndexing && product.robotsIndex,
@@ -90,7 +91,7 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
   if (!product) {
     const redirectRule = await resolveActiveRedirect(ctx.tenant.tenantId, `/equipamentos/${slug}`);
     if (redirectRule) {
-      permanentRedirect(redirectRule.toPath);
+      permanentRedirect(withBasePath(ctx.basePath, redirectRule.toPath));
     }
     notFound();
   }
@@ -107,7 +108,7 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
   const galleryImages: ProductGalleryImage[] =
     product.images.length > 0
       ? product.images.map((img) => ({
-          src: `/api/media/${img.mediaAssetId}`,
+          src: withBasePath(ctx.basePath, `/api/media/${img.mediaAssetId}`),
           alt: img.mediaAsset.altText ?? product.name,
         }))
       : buildFallbackGallery(product.name, product.slug);
@@ -117,30 +118,18 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
   );
 
   return (
-    <PublicSiteShell
-      brandName={ctx.brandName}
-      baseOrigin={ctx.baseOrigin}
-      contactEmail={ctx.settings.contactEmail}
-      contactPhone={ctx.settings.contactPhone}
-      whatsappHref={ctx.whatsappHref}
-      logoUrl={ctx.logoUrl}
-      address={ctx.settings.address}
-      tagline={ctx.settings.tagline}
-      socialLinks={ctx.socialLinks}
-      menuItems={ctx.menuItems}
-      footerMenuItems={ctx.footerMenuItems}
-    >
+    <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: "Equipamentos", url: `${ctx.baseOrigin}/equipamentos` },
-          { name: product.name, url: `${ctx.baseOrigin}/equipamentos/${product.slug}` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: "Equipamentos", url: `${ctx.siteUrl}/equipamentos` },
+          { name: product.name, url: `${ctx.siteUrl}/equipamentos/${product.slug}` },
         ])}
       />
       <JsonLdScript
         data={buildProductJsonLd({
           name: product.name,
-          url: `${ctx.baseOrigin}/equipamentos/${product.slug}`,
+          url: `${ctx.siteUrl}/equipamentos/${product.slug}`,
           description: product.summary,
           brandName: ctx.brandName,
           categoryName: product.category?.name ?? null,
@@ -154,11 +143,14 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5C5C5C]"
           >
-            <Link href="/" className="hover:text-[#241F21]">
+            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-[#241F21]">
               Início
             </Link>
             <span aria-hidden="true">›</span>
-            <Link href="/equipamentos" className="hover:text-[#241F21]">
+            <Link
+              href={withBasePath(ctx.basePath, "/equipamentos")}
+              className="hover:text-[#241F21]"
+            >
               Equipamentos
             </Link>
             <span aria-hidden="true">›</span>
@@ -296,7 +288,7 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
                   {product.documents.map((doc) => (
                     <li key={doc.id}>
                       <a
-                        href={`/api/media/${doc.mediaAssetId}`}
+                        href={withBasePath(ctx.basePath, `/api/media/${doc.mediaAssetId}`)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-medium text-[#A34C00] underline hover:text-[#241F21]"
@@ -317,6 +309,7 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
               source="product-page"
               variant="sidebar"
               whatsappHref={ctx.whatsappHref ?? undefined}
+              basePath={ctx.basePath}
             />
           </aside>
         </div>
@@ -332,7 +325,7 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
               {relatedProducts.map((rel) => (
                 <Link
                   key={rel.id}
-                  href={`/equipamentos/${rel.slug}`}
+                  href={withBasePath(ctx.basePath, `/equipamentos/${rel.slug}`)}
                   className="flex flex-col gap-1.5 rounded-md border border-[#D4D6D9] bg-white p-6 transition-colors hover:border-[#F58321]"
                 >
                   {rel.category ? (

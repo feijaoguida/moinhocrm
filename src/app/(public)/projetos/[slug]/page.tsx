@@ -9,6 +9,7 @@ import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/s
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 import { resolveActiveRedirect } from "@/modules/seo/service";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export async function generateMetadata({
   params,
@@ -25,10 +26,12 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: `/projetos/${project.slug}`,
+    path: withBasePath(ctx.basePath, `/projetos/${project.slug}`),
     title: `${project.title} | Projetos | ${ctx.brandName}`,
     description: project.summary || `Case industrial desenvolvido pela ${ctx.brandName}.`,
-    ogImageUrl: project.coverImageId ? `/api/media/${project.coverImageId}` : null,
+    ogImageUrl: project.coverImageId
+      ? withBasePath(ctx.basePath, `/api/media/${project.coverImageId}`)
+      : null,
     robotsIndex: ctx.settings.allowSearchIndexing,
     brandName: ctx.brandName,
   });
@@ -44,28 +47,28 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
   if (!project) {
     const redirectRule = await resolveActiveRedirect(ctx.tenant.tenantId, `/projetos/${slug}`);
     if (redirectRule) {
-      permanentRedirect(redirectRule.toPath);
+      permanentRedirect(withBasePath(ctx.basePath, redirectRule.toPath));
     }
     notFound();
   }
 
   const imageSrc = project.coverImageId
-    ? `/api/media/${project.coverImageId}`
+    ? withBasePath(ctx.basePath, `/api/media/${project.coverImageId}`)
     : "/images/moinho/linha-integrada.jpg";
 
   return (
     <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: "Projetos", url: `${ctx.baseOrigin}/projetos` },
-          { name: project.title, url: `${ctx.baseOrigin}/projetos/${project.slug}` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: "Projetos", url: `${ctx.siteUrl}/projetos` },
+          { name: project.title, url: `${ctx.siteUrl}/projetos/${project.slug}` },
         ])}
       />
       <JsonLdScript
         data={buildWebPageJsonLd({
           name: project.title,
-          url: `${ctx.baseOrigin}/projetos/${project.slug}`,
+          url: `${ctx.siteUrl}/projetos/${project.slug}`,
           description: project.summary,
         })}
       />
@@ -73,11 +76,11 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
       <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-12 text-white lg:px-6">
         <div className="mx-auto max-w-4xl space-y-3">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href="/" className="hover:text-white">
+            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
               Início
             </Link>{" "}
             /{" "}
-            <Link href="/projetos" className="hover:text-white">
+            <Link href={withBasePath(ctx.basePath, "/projetos")} className="hover:text-white">
               Projetos
             </Link>{" "}
             / <span className="text-[#F58321]">{project.title}</span>
@@ -117,7 +120,7 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
             </p>
           </div>
           <Link
-            href="/contato"
+            href={withBasePath(ctx.basePath, "/contato")}
             className="rounded-md bg-[#F58321] px-5 py-2.5 text-sm font-bold uppercase text-[#241F21] hover:opacity-90"
           >
             Solicitar orçamento →

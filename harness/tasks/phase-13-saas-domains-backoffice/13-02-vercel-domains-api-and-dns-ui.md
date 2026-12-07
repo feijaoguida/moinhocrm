@@ -1,7 +1,7 @@
 # Task 13-02 — Automação de Domínios via Vercel API e Guia DNS Registro.br
 
 - **Fase:** Phase 13 — SaaS Multi-Tenant Domains & Backoffice
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/003-saas-multitenant-domains-backoffice/spec.md` (FR-02)
 - **Tasks SpecKit:** T076–T079
 

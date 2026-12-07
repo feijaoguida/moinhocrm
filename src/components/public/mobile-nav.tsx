@@ -10,7 +10,13 @@ export interface MobileNavItem {
   children?: readonly { label: string; href: string; openInNewTab: boolean }[];
 }
 
-export function MobileNav({ items }: { items: readonly MobileNavItem[] }) {
+export function MobileNav({
+  items,
+  contactHref = "/contato",
+}: {
+  items: readonly MobileNavItem[];
+  contactHref?: string;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -79,7 +85,7 @@ export function MobileNav({ items }: { items: readonly MobileNavItem[] }) {
               </div>
             ))}
             <Link
-              href="/contato"
+              href={contactHref}
               onClick={() => setOpen(false)}
               className="mt-2 inline-flex items-center justify-center rounded bg-[#F58321] px-4 py-2.5 text-sm font-semibold text-[#241F21]"
             >

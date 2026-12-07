@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export interface FloatingBannerItem {
   id: string;
@@ -63,7 +64,13 @@ function getServerDismissedSnapshot(): string {
   return "";
 }
 
-export function FloatingBanner({ banners }: { banners: FloatingBannerItem[] }) {
+export function FloatingBanner({
+  banners,
+  basePath = "",
+}: {
+  banners: FloatingBannerItem[];
+  basePath?: string;
+}) {
   const pathname = usePathname();
   const dismissedJoined = useSyncExternalStore(
     subscribeDismissed,
@@ -72,8 +79,17 @@ export function FloatingBanner({ banners }: { banners: FloatingBannerItem[] }) {
   );
   const dismissedIds = dismissedJoined ? dismissedJoined.split(",") : [];
 
-  const currentPath = normalizePath(pathname ?? "/");
-  if (currentPath.startsWith("/preview") || currentPath.startsWith("/admin")) {
+  const rawPath = normalizePath(pathname ?? "/");
+  const cleanBase = basePath ? normalizePath(basePath) : "";
+  const currentPath =
+    cleanBase && (rawPath === cleanBase || rawPath.startsWith(`${cleanBase}/`))
+      ? normalizePath(rawPath.slice(cleanBase.length) || "/")
+      : rawPath;
+  if (
+    currentPath.startsWith("/preview") ||
+    currentPath.startsWith("/admin") ||
+    currentPath.startsWith("/backoffice")
+  ) {
     return null;
   }
 
@@ -94,7 +110,8 @@ export function FloatingBanner({ banners }: { banners: FloatingBannerItem[] }) {
     }
   }
 
-  const ctaHref = activeBanner.ctaHref?.trim() || null;
+  const rawCtaHref = activeBanner.ctaHref?.trim() || null;
+  const ctaHref = rawCtaHref ? withBasePath(basePath, rawCtaHref) : null;
   const isExternalCta = Boolean(ctaHref && /^https?:\/\//i.test(ctaHref));
 
   return (
@@ -115,7 +132,7 @@ export function FloatingBanner({ banners }: { banners: FloatingBannerItem[] }) {
         <div className="border-b border-[#3E3739] bg-[#2E282A]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/media/${activeBanner.desktopImageId}`}
+            src={withBasePath(basePath, `/api/media/${activeBanner.desktopImageId}`)}
             alt={activeBanner.title}
             className="h-36 w-full object-cover"
           />

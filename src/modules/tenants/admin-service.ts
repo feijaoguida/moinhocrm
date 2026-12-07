@@ -8,6 +8,7 @@ import { recordAuditLog } from "@/modules/audit/service";
 import { SYSTEM_ROLE_DEFINITIONS } from "@/modules/auth/permissions";
 import type { AuthContext } from "@/modules/auth/types";
 import { normalizeHostname } from "@/modules/domains/hostname";
+import { isReservedTenantSlug } from "@/modules/tenants/reserved-slugs";
 
 export const createTenantInputSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome do tenant.").max(120),
@@ -140,6 +141,9 @@ export async function createTenantWithBootstrap(
   const hostname = normalizeHostname(parsed.data.primaryHostname);
   if (!slug || !hostname) {
     throw new AppDomainError("INVALID_INPUT", "Slug ou domínio principal inválido.", 400);
+  }
+  if (isReservedTenantSlug(slug)) {
+    throw new AppDomainError("RESERVED_SLUG", "Este slug é reservado pelo sistema.", 400);
   }
 
   const [existingSlug, existingHost] = await Promise.all([

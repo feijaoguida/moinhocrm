@@ -10,6 +10,8 @@ interface AdminShellProps {
 }
 
 export function AdminShell({ auth, title, description, children }: AdminShellProps) {
+  const siteHref = auth.tenantSlug === "moinho" ? "/" : `/${auth.tenantSlug}`;
+
   return (
     <div className="flex min-h-screen bg-[#F2F3F4] text-[#241F21]">
       <AdminSidebarNav
@@ -17,6 +19,8 @@ export function AdminShell({ auth, title, description, children }: AdminShellPro
         userName={auth.name}
         roleName={auth.roleName}
         permissions={auth.permissions}
+        isPlatformAdmin={auth.isPlatformAdmin}
+        siteHref={siteHref}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -33,7 +37,7 @@ export function AdminShell({ auth, title, description, children }: AdminShellPro
               {auth.tenantSlug}
             </span>
             <a
-              href="/"
+              href={siteHref}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-md border border-[#D4D6D9] bg-white px-3 py-1.5 text-xs font-semibold text-[#241F21] transition-colors hover:border-[#F58321] hover:bg-[#F2F3F4]"

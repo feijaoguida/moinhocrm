@@ -8,6 +8,7 @@ import { getPublishedProjectCases } from "@/modules/campaigns/service";
 import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildBreadcrumbJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await loadPublicSiteContext();
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: "/projetos",
+    path: withBasePath(ctx.basePath, "/projetos"),
     title: `Projetos e Cases | ${ctx.brandName}`,
     description: `Projetos e instalações industriais desenvolvidas pela ${ctx.brandName}.`,
     robotsIndex: ctx.settings.allowSearchIndexing,
@@ -42,15 +43,15 @@ async function ProjetosContent() {
     <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: "Projetos", url: `${ctx.baseOrigin}/projetos` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: "Projetos", url: `${ctx.siteUrl}/projetos` },
         ])}
       />
 
       <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
         <div className="mx-auto max-w-7xl space-y-3">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href="/" className="hover:text-white">
+            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
               Início
             </Link>{" "}
             / <span className="text-[#F58321]">Projetos e Cases</span>
@@ -73,7 +74,7 @@ async function ProjetosContent() {
           <div className="grid gap-8 md:grid-cols-2">
             {projects.map((project, index) => {
               const imageSrc = project.coverImageId
-                ? `/api/media/${project.coverImageId}`
+                ? withBasePath(ctx.basePath, `/api/media/${project.coverImageId}`)
                 : PROJECT_IMAGE_FALLBACKS[index % PROJECT_IMAGE_FALLBACKS.length];
               return (
                 <article
@@ -96,7 +97,10 @@ async function ProjetosContent() {
                       </p>
                     ) : null}
                     <h2 className="text-xl font-semibold text-[#241F21]">
-                      <Link href={`/projetos/${project.slug}`} className="hover:underline">
+                      <Link
+                        href={withBasePath(ctx.basePath, `/projetos/${project.slug}`)}
+                        className="hover:underline"
+                      >
                         {project.title}
                       </Link>
                     </h2>
@@ -105,7 +109,7 @@ async function ProjetosContent() {
                     ) : null}
                     <div className="pt-2">
                       <Link
-                        href={`/projetos/${project.slug}`}
+                        href={withBasePath(ctx.basePath, `/projetos/${project.slug}`)}
                         className="text-xs font-bold uppercase tracking-wide text-[#A34C00] hover:underline"
                       >
                         Ver detalhes do projeto →
@@ -130,7 +134,7 @@ async function ProjetosContent() {
             </p>
           </div>
           <Link
-            href="/contato"
+            href={withBasePath(ctx.basePath, "/contato")}
             className="rounded bg-[#241F21] px-6 py-3 text-sm font-semibold text-white hover:bg-[#2E282A]"
           >
             Solicitar orçamento técnico

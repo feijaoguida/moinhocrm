@@ -5,9 +5,10 @@ import { Suspense } from "react";
 import { QuoteRequestForm } from "@/components/public/quote-request-form";
 import { PublicSiteShell } from "@/components/public/site-shell";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
-import { loadPublicSiteContext } from "@/modules/public/site-context";
+import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildBreadcrumbJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await loadPublicSiteContext();
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: "/contato",
+    path: withBasePath(ctx.basePath, "/contato"),
     title: `Contato e Orçamento | ${ctx.brandName}`,
     description: `Canais de atendimento e solicitação de orçamento técnico com ${ctx.brandName}.`,
     robotsIndex: ctx.settings.allowSearchIndexing,
@@ -30,30 +31,18 @@ async function ContatoContent() {
   }
 
   return (
-    <PublicSiteShell
-      brandName={ctx.brandName}
-      baseOrigin={ctx.baseOrigin}
-      contactEmail={ctx.settings.contactEmail}
-      contactPhone={ctx.settings.contactPhone}
-      whatsappHref={ctx.whatsappHref}
-      logoUrl={ctx.logoUrl}
-      address={ctx.settings.address}
-      tagline={ctx.settings.tagline}
-      socialLinks={ctx.socialLinks}
-      menuItems={ctx.menuItems}
-      footerMenuItems={ctx.footerMenuItems}
-    >
+    <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: "Contato", url: `${ctx.baseOrigin}/contato` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: "Contato", url: `${ctx.siteUrl}/contato` },
         ])}
       />
 
       <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
         <div className="mx-auto max-w-7xl space-y-3">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href="/" className="hover:text-white">
+            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
               Início
             </Link>{" "}
             / <span className="text-[#F58321]">Contato e Orçamento</span>
@@ -94,7 +83,11 @@ async function ContatoContent() {
         </div>
 
         <div className="lg:col-span-7">
-          <QuoteRequestForm source="contact-page" whatsappHref={ctx.whatsappHref ?? undefined} />
+          <QuoteRequestForm
+            source="contact-page"
+            whatsappHref={ctx.whatsappHref ?? undefined}
+            basePath={ctx.basePath}
+          />
         </div>
       </section>
     </PublicSiteShell>

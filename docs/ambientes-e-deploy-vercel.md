@@ -1,0 +1,113 @@
+# Ambientes, Roteamento Multi-Tenant e Deploy na Vercel — Moinho CMS
+
+Este guia detalha como operar o sistema nos **3 ambientes** (**Local**, **Homologação** e **Produção**) usando a arquitetura híbrida de domínios (path, subdomínio e domínio próprio) e o portal **`/backoffice`** do Super Admin.
+
+---
+
+## 1. Como funciona o Roteamento Multi-Tenant Híbrido
+
+O servidor resolve cada tenant automaticamente em `src/proxy.ts` + `src/modules/tenants/resolve-tenant.ts` seguindo esta ordem de prioridade:
+
+1. **Path no domínio raiz (`https://moinhocrm.vercel.app/<slug>`):**
+   - Funciona imediatamente no subdomínio gratuito `.vercel.app` (que não aceita wildcard `*.vercel.app`).
+   - O `src/proxy.ts` valida se o primeiro segmento não é reservado (`admin`, `backoffice`, `api`, `equipamentos`, `conteudos`, `projetos`, `contato`, `preview`, `robots.txt`, `sitemap.xml`) e se corresponde a um `Tenant.slug` cadastrado, reescrevendo internamente e propagando `basePath`.
+2. **Domínio próprio (`https://empresa1.com.br`):**
+   - Resolvido por match exato na tabela `Domain` (`status = ACTIVE`, `verifiedAt != null`, `tenant.status = ACTIVE`).
+   - Provisionado e verificado automaticamente na Vercel via `src/lib/vercel/domains.ts` (Vercel Domains REST API).
+3. **Subdomínio do SaaS (`https://empresa1.sistemasaas.com.br` ou `http://empresa1.localhost:3000`):**
+   - Ativo automaticamente quando `APP_ROOT_DOMAIN` for um domínio próprio com wildcard DNS (`*.sistemasaas.com.br`) ou em desenvolvimento local via `*.localhost`.
+
+---
+
+## 2. Ambiente Local (Desenvolvimento e Simulação Completa)
+
+### Configuração base
+1. Suba o PostgreSQL local (`docker compose up -d` → porta `5438`).
+2. Copie `.env.example` para `.env` e garanta:
+   ```env
+   NODE_ENV=development
+   APP_ENV=local
+   APP_URL=http://localhost:3000
+   APP_ROOT_DOMAIN=localhost
+   DEFAULT_TENANT_HOST=localhost
+   VERCEL_DOMAINS_MODE=mock
+   ```
+3. Rode `pnpm exec prisma migrate deploy` e `pnpm db:seed`.
+
+### Simulando os 3 modos localmente
+- **Modo Path:** acesse `http://localhost:3000/empresa1` (após criar o tenant `empresa1` no `/backoffice`).
+- **Modo Subdomínio (nativo no navegador em Linux/macOS/Windows):** acesse `http://empresa1.localhost:3000`.
+- **Modo Domínio Próprio:**
+  1. Adicione `127.0.0.1 empresa1.local` em `/etc/hosts`.
+  2. No `/admin/domains` do tenant (ou `/backoffice/tenants/[id]`), adicione `empresa1.local` e clique em **Verificar DNS** (`VERCEL_DOMAINS_MODE=mock` aprova imediatamente).
+  3. Acesse `http://empresa1.local:3000`.
+
+---
+
+## 3. Ambiente de Homologação (Vercel Preview / Branch `staging`)
+
+Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `homolog`):
+
+1. **Git & Domínio fixo na Vercel:**
+   - Em **Project Settings → Domains**, vincule um domínio fixo à branch `staging` (ex.: `moinhocrm-homolog.vercel.app`).
+2. **Banco e Storage isolados (NUNCA compartilhar com Produção):**
+   - Crie uma branch separada no **Neon Postgres** (`staging`) e um bucket S3/R2 exclusivo de homologação.
+3. **Variáveis no Environment `Preview` (ou Custom Environment `Staging`) da Vercel:**
+   ```env
+   APP_ENV=staging
+   APP_URL=https://moinhocrm-homolog.vercel.app
+   APP_ROOT_DOMAIN=moinhocrm-homolog.vercel.app
+   DEFAULT_TENANT_HOST=moinhocrm-homolog.vercel.app
+   VERCEL_DOMAINS_MODE=mock
+   DATABASE_URL=<connection-string-neon-staging>
+   JWT_SECRET=<segredo-32+-chars-homolog>
+   AI_ENCRYPTION_KEY=<segredo-32+-chars-homolog>
+   CRON_SECRET=<segredo-32+-chars-homolog>
+   MEDIA_STORAGE_DRIVER=s3
+   S3_BUCKET=<bucket-homolog>
+   ```
+   > **Importante:** mantenha `VERCEL_DOMAINS_MODE=mock` em Homologação para testar o fluxo de cadastro/verificação de DNS no painel sem registrar domínios reais no projeto da Vercel.
+
+---
+
+## 4. Ambiente de Produção (Vercel / Branch `main`)
+
+### Fase A — Usando `moinhocrm.vercel.app` (Modo Path `/empresa1`)
+1. **Variáveis no Environment `Production` da Vercel:**
+   ```env
+   APP_ENV=production
+   APP_URL=https://moinhocrm.vercel.app
+   APP_ROOT_DOMAIN=moinhocrm.vercel.app
+   DEFAULT_TENANT_HOST=moinhocrm.vercel.app
+   VERCEL_DOMAINS_MODE=live
+   VERCEL_API_TOKEN=<token-da-conta-vercel>
+   VERCEL_PROJECT_ID=<id-do-projeto-vercel>
+   VERCEL_TEAM_ID=<id-do-time-se-houver>
+   DATABASE_URL=<connection-string-neon-producao>
+   MEDIA_STORAGE_DRIVER=s3
+   S3_BUCKET=<bucket-producao>
+   ```
+2. Os clientes criados via `/backoffice` já entram no ar imediatamente em:
+   - `https://moinhocrm.vercel.app/empresa1`
+   - `https://moinhocrm.vercel.app/empresa2`
+3. Caso um cliente compre um domínio próprio no **Registro.br** (`empresa1.com.br`), ele (ou o Super Admin) cadastra o domínio no painel, copia os registros `A` (`76.76.21.21`) / `CNAME` (`cname.vercel-dns.com`) / `TXT _vercel`, aplica na zona DNS do Registro.br e clica em **Verificar DNS**. A Vercel emite o certificado HTTPS automaticamente.
+
+### Fase B — Migração futura para o Domínio Próprio do SaaS (`sistemasaas.com.br`)
+Quando o domínio oficial da plataforma for comprado (ex.: `sistemasaas.com.br`):
+1. Adicione `sistemasaas.com.br` e o wildcard `*.sistemasaas.com.br` em **Vercel → Project Settings → Domains** (apontando o DNS do domínio na Vercel / Registro.br conforme instruído pela Vercel).
+2. Atualize apenas 3 variáveis de ambiente em Produção na Vercel e faça Redeploy:
+   ```env
+   APP_URL=https://sistemasaas.com.br
+   APP_ROOT_DOMAIN=sistemasaas.com.br
+   DEFAULT_TENANT_HOST=sistemasaas.com.br
+   ```
+3. A partir desse momento, todos os tenants passam a funcionar automaticamente em `https://empresa1.sistemasaas.com.br`, mantendo compatibilidade com `/empresa1` e com os domínios próprios (`empresa1.com.br`).
+
+---
+
+## 5. Operação do Super Admin (`/backoffice`)
+
+- **Acesso:** `/backoffice/login` (exclusivo para usuários com `User.isPlatformAdmin = true`).
+- **Provisionamento de clientes:** em `/backoffice/tenants`, cadastre a empresa, o slug e o administrador inicial do cliente. O tenant já nasce com papéis RBAC (`TENANT_ADMIN`, `EDITOR`, `COMMERCIAL`), `SiteSetting` e página inicial publicada.
+- **Gestão e suporte:** em `/backoffice/tenants/[id]`, é possível suspender/reativar o tenant (encerrando sessões ativas imediatamente), conectar/verificar domínios em nome do cliente e acessar o `/admin` do tenant com trilha auditada.
+

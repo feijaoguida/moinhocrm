@@ -2,7 +2,7 @@
 
 **Feature Branch**: `003-saas-multitenant-domains-backoffice`  
 **Created**: 2026-12-06  
-**Status**: Planned / Ready for Execution  
+**Status**: Completed  
 **Reference**: `.specify/memory/constitution.md`, `harness/docs/decisions.md` (ADR-020, ADR-021)
 
 ---

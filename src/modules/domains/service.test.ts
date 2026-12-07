@@ -9,6 +9,7 @@ import {
   deleteTenantDomain,
   listTenantDomains,
   updateTenantDomain,
+  verifyTenantDomain,
 } from "@/modules/domains/service";
 
 const createdTenantIds: string[] = [];
@@ -92,5 +93,28 @@ describe("domains service (last active domain protection & isolation)", () => {
 
     // Tenant B cannot delete Tenant A's domain
     await expect(deleteTenantDomain(ctxB, secondary.id)).rejects.toThrow(AppDomainError);
+
+    // Custom domains default to PENDING with DNS instructions and become ACTIVE via verifyTenantDomain
+    const pendingDomain = await createTenantDomain(ctxB, {
+      hostname: `cliente-${suffix}.com.br`,
+      isPrimary: true,
+    });
+    expect(pendingDomain.status).toBe(DomainStatus.PENDING);
+    expect(pendingDomain.verifiedAt).toBeNull();
+    expect(pendingDomain.verificationJson).toBeTruthy();
+
+    const verifiedResult = await verifyTenantDomain(ctxB, pendingDomain.id);
+    expect(verifiedResult.verification.verified).toBe(true);
+    expect(verifiedResult.domain.status).toBe(DomainStatus.ACTIVE);
+    expect(verifiedResult.domain.verifiedAt).not.toBeNull();
+
+    // Respects allowCustomDomains=false for non-platform admins
+    await prisma.tenant.update({
+      where: { id: tenantB.id },
+      data: { allowCustomDomains: false },
+    });
+    await expect(
+      createTenantDomain(ctxB, { hostname: `blocked-${suffix}.com.br` }),
+    ).rejects.toThrow(AppDomainError);
   });
 });

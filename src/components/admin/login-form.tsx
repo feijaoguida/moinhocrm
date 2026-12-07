@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export function LoginForm() {
+export function LoginForm({ redirectTo = "/admin" }: { redirectTo?: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +33,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push("/admin");
+      router.push(redirectTo);
       router.refresh();
     } catch {
       setErrorMessage("Erro de comunicação ao tentar autenticar.");

@@ -114,4 +114,17 @@
 - **Alternativas:** Manter apenas notas avulsas em `docs/`.
 - **Consequências:** Rastreabilidade completa entre requisitos funcionais, contratos de API, migrations e checklist executável do harness.
 
+## ADR-020 — Resolução Multi-Tenant Híbrida (Path, Subdomínio e Domínio Próprio) + Vercel Domains API (`13-01`, `13-02`)
+- **Contexto:** O sistema será hospedado na Vercel em dois ambientes (Homologação e Produção), iniciando com o domínio padrão `moinhocrm.vercel.app` (que não suporta wildcard `*.vercel.app`) e evoluindo futuramente para um domínio próprio do SaaS (`sistemasaas.com.br` + `*.sistemasaas.com.br`) e domínios customizados dos clientes comprados no Registro.br (`empresa1.com.br`).
+- **Decisão:** Adotar resolução pública híbrida 100% server-side com prioridade determinística (1. `Domain` customizado verificado → 2. subdomínio `*.APP_ROOT_DOMAIN` / `*.localhost` → 3. path `/<slug>` no domínio raiz via `src/proxy.ts` com lista de slugs reservados e descarte obrigatório de headers `x-tenant-*` externos) e propagar `basePath` nas rotas públicas. Para domínios customizados, integrar a Vercel Domains REST API via adapter `src/lib/vercel/domains.ts` (`live` em Produção, `mock` em Local/Homologação) com ciclo `PENDING → verificação DNS (Registro.br) → ACTIVE`.
+- **Alternativas:** Exigir compra imediata de domínio raiz antes de validar Homologação/Produção, ou manter cadastro manual de domínios no painel da Vercel.
+- **Consequências:** Permite simular os 3 modos localmente e operar múltiplos tenants desde o dia 1 em `moinhocrm.vercel.app/<slug>`, migrando sem retrabalho para subdomínios e domínios próprios automatizados.
+
+## ADR-021 — Portal `/backoffice` de Gestão SaaS para Super Admin (`13-03`)
+- **Contexto:** Como plataforma SaaS multi-tenant, o dono da plataforma (`isPlatformAdmin`) precisa de uma área dedicada separada do `/admin` editorial de cada tenant para provisionar novas empresas, criar o usuário administrador inicial do cliente, gerenciar domínios/status e preparar a base para futuros planos/cobrança.
+- **Decisão:** Criar o route group dedicado `/backoffice` (`src/app/(backoffice)/backoffice/**`) e APIs `/api/backoffice/**` estritamente protegidos por `requirePlatformAdmin()`, evoluir o bootstrap de tenants para provisionar o `TENANT_ADMIN` inicial e página inicial starter sem exigir domínio próprio obrigatório, e adicionar campos preparatórios (`Tenant.planKey`, `Tenant.allowCustomDomains`) sem implementar cobrança ou checkout nesta fase.
+- **Alternativas:** Expandir `/admin/tenants` dentro do shell editorial do tenant.
+- **Consequências:** Separação clara entre operação da plataforma SaaS (`/backoffice`) e gestão editorial de cada cliente (`/admin`), com evolução limpa para planos e billing no futuro.
+
+
 

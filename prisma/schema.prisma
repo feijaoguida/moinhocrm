@@ -54,14 +54,16 @@ enum AIGenerationStatus {
 }
 
 model Tenant {
-  id        String       @id @default(cuid())
-  name      String
-  slug      String       @unique
-  status    TenantStatus @default(ACTIVE)
-  timezone  String       @default("America/Sao_Paulo")
-  locale    String       @default("pt-BR")
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  id                 String       @id @default(cuid())
+  name               String
+  slug               String       @unique
+  status             TenantStatus @default(ACTIVE)
+  planKey            String       @default("starter")
+  allowCustomDomains Boolean      @default(true)
+  timezone           String       @default("America/Sao_Paulo")
+  locale             String       @default("pt-BR")
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   domains          Domain[]
   roles            Role[]
@@ -91,14 +93,17 @@ model Tenant {
 }
 
 model Domain {
-  id         String       @id @default(cuid())
-  tenantId   String
-  hostname   String       @unique
-  isPrimary  Boolean      @default(false)
-  status     DomainStatus @default(PENDING)
-  verifiedAt DateTime?
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
+  id                 String       @id @default(cuid())
+  tenantId           String
+  hostname           String       @unique
+  isPrimary          Boolean      @default(false)
+  status             DomainStatus @default(PENDING)
+  verifiedAt         DateTime?
+  verificationJson   Json?
+  lastCheckedAt      DateTime?
+  redirectToHostname String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 

@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import { buildBaseOrigin } from "@/modules/seo/metadata";
 import { buildRobotsTxt } from "@/modules/seo/robots";
 import { getTenantSiteSettings } from "@/modules/seo/service";
-import { resolveTenantByHost } from "@/modules/tenants/resolve-tenant";
+import { extractPrimaryHostHeader } from "@/modules/tenants/proxy-routing";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 export async function GET(request: Request) {
-  const host = request.headers.get("host") ?? request.headers.get("x-forwarded-host");
-  const tenant = await resolveTenantByHost(host);
+  const host = extractPrimaryHostHeader(request.headers);
+  const tenant = await resolveTenantFromHeaders(request.headers);
 
   if (!tenant) {
     return new NextResponse("User-agent: *\nDisallow: /\n", {
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
   const settings = await getTenantSiteSettings(tenant.tenantId);
   const baseOrigin = buildBaseOrigin(host?.trim().toLowerCase() || tenant.hostname);
   const body = buildRobotsTxt({
-    baseOrigin,
+    baseOrigin: `${baseOrigin}${tenant.basePath}`,
     allowSearchIndexing: settings.allowSearchIndexing,
     allowOaiSearchBot: settings.allowOaiSearchBot,
     allowGptBot: settings.allowGptBot,

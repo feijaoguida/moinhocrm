@@ -1,7 +1,7 @@
 # Task 13-01 — Roteamento Multi-Tenant Híbrido (Domínio Próprio + Subdomínio + Path)
 
 - **Fase:** Phase 13 — SaaS Multi-Tenant Domains & Backoffice
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/003-saas-multitenant-domains-backoffice/spec.md` (FR-01)
 - **Tasks SpecKit:** T071–T075
 

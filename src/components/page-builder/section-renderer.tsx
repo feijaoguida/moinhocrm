@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sanitizeRichHtml } from "@/lib/security/sanitize";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 import {
   articlesGridDataSchema,
   categoriesGridDataSchema,
@@ -54,16 +55,20 @@ export interface DynamicSectionsData {
   whatsappHref?: string | null;
 }
 
-function resolveProductCardImage(slug: string, mediaAssetId?: string): string {
-  if (mediaAssetId) return `/api/media/${mediaAssetId}`;
+function resolveProductCardImage(slug: string, basePath: string, mediaAssetId?: string): string {
+  if (mediaAssetId) return withBasePath(basePath, `/api/media/${mediaAssetId}`);
   if (slug.includes("misturador")) return "/images/moinho/misturador-mh1000.jpg";
   if (slug.includes("rosca")) return "/images/moinho/linha-integrada.jpg";
   if (slug.includes("silo")) return "/images/moinho/silos-fabrica.jpg";
   return "/images/moinho/moinho-mm500.jpg";
 }
 
-function resolveArticleCardImage(slug: string, coverImageId: string | null): string {
-  if (coverImageId) return `/api/media/${coverImageId}`;
+function resolveArticleCardImage(
+  slug: string,
+  basePath: string,
+  coverImageId: string | null,
+): string {
+  if (coverImageId) return withBasePath(basePath, `/api/media/${coverImageId}`);
   if (slug.includes("misturador")) return "/images/moinho/artigo-mistura.jpg";
   if (slug.includes("manutencao")) return "/images/moinho/artigo-manutencao.jpg";
   return "/images/moinho/artigo-moagem.jpg";
@@ -84,7 +89,11 @@ export interface RenderableSection {
   data: unknown;
 }
 
-function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSectionsData) {
+function renderSectionBlock(
+  section: RenderableSection,
+  dynamicData?: DynamicSectionsData,
+  basePath = "",
+) {
   if (!section.isVisible || !isRegisteredSectionType(section.type)) {
     return null;
   }
@@ -107,7 +116,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
             <div className="absolute inset-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={d.imageUrl}
+                src={withBasePath(basePath, d.imageUrl)}
                 alt={d.imageAlt ?? d.headline}
                 className="h-full w-full object-cover object-center"
               />
@@ -140,7 +149,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
               <div className={`flex flex-wrap gap-3 pt-2 ${centered ? "justify-center" : ""}`}>
                 {d.primaryCta ? (
                   <Link
-                    href={d.primaryCta.href}
+                    href={withBasePath(basePath, d.primaryCta.href)}
                     className="rounded border border-[#F58321] bg-[#F58321] px-6 py-3 text-sm font-semibold text-[#241F21] transition-opacity hover:opacity-90"
                   >
                     {d.primaryCta.label}
@@ -148,7 +157,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 ) : null}
                 {d.secondaryCta ? (
                   <Link
-                    href={d.secondaryCta.href}
+                    href={withBasePath(basePath, d.secondaryCta.href)}
                     className="rounded border border-[#3E3739] bg-[#2E282A] px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#F58321]"
                   >
                     {d.secondaryCta.label}
@@ -207,7 +216,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
               </p>
               {d.cta ? (
                 <Link
-                  href={d.cta.href}
+                  href={withBasePath(basePath, d.cta.href)}
                   className="mt-2 inline-block rounded border border-[#241F21] bg-[#241F21] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2E282A]"
                 >
                   {d.cta.label}
@@ -219,7 +228,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 <div className="overflow-hidden rounded-lg border border-[#D4D6D9] bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={d.imageUrl}
+                    src={withBasePath(basePath, d.imageUrl)}
                     alt={d.imageAlt ?? d.heading}
                     className="aspect-[16/10] w-full object-cover"
                     loading="lazy"
@@ -298,7 +307,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
               </div>
               {d.cta ? (
                 <Link
-                  href={d.cta.href}
+                  href={withBasePath(basePath, d.cta.href)}
                   className="inline-flex items-center gap-2 self-start rounded border border-[#D4D6D9] bg-white px-5 py-2.5 text-sm font-semibold text-[#241F21] transition-colors hover:bg-[#F2F3F4]"
                 >
                   <span>{d.cta.label}</span>
@@ -320,6 +329,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                         <img
                           src={resolveProductCardImage(
                             product.slug,
+                            basePath,
                             product.images?.[0]?.mediaAssetId,
                           )}
                           alt={product.images?.[0]?.mediaAsset?.altText ?? product.name}
@@ -335,7 +345,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                         ) : null}
                         <h3 className="text-xl font-semibold text-[#241F21]">
                           <Link
-                            href={`/equipamentos/${product.slug}`}
+                            href={withBasePath(basePath, `/equipamentos/${product.slug}`)}
                             className="transition-colors hover:text-[#A34C00]"
                           >
                             {product.name}
@@ -350,7 +360,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                     </div>
                     <footer className="border-t border-[#D4D6D9] px-6 py-4">
                       <Link
-                        href={`/equipamentos/${product.slug}`}
+                        href={withBasePath(basePath, `/equipamentos/${product.slug}`)}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#241F21] transition-colors hover:text-[#A34C00]"
                       >
                         <span>Ver Detalhes</span>
@@ -388,7 +398,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 {d.subheading ? <p className="text-sm text-[#5C5C5C]">{d.subheading}</p> : null}
               </div>
               <Link
-                href="/equipamentos"
+                href={withBasePath(basePath, "/equipamentos")}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#241F21] hover:text-[#A34C00]"
               >
                 <span>Ver catálogo completo</span>
@@ -400,7 +410,10 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 {cats.map((cat) => (
                   <Link
                     key={cat.id}
-                    href={`/equipamentos?categoria=${encodeURIComponent(cat.slug)}`}
+                    href={withBasePath(
+                      basePath,
+                      `/equipamentos?categoria=${encodeURIComponent(cat.slug)}`,
+                    )}
                     className="group flex flex-col justify-between gap-3 rounded-md border border-[#D4D6D9] bg-white p-6 transition-colors hover:border-[#F58321]"
                   >
                     <div className="space-y-1.5">
@@ -480,7 +493,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={item.imageUrl}
+                    src={withBasePath(basePath, item.imageUrl)}
                     alt={item.alt}
                     className="h-52 w-full object-cover"
                     loading="lazy"
@@ -570,14 +583,14 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
             </div>
             <div className="flex flex-wrap gap-3">
               <Link
-                href={d.primaryCta.href}
+                href={withBasePath(basePath, d.primaryCta.href)}
                 className={`rounded px-6 py-3 text-sm font-semibold ${accent ? "bg-[#241F21] text-white hover:bg-[#2E282A]" : "bg-[#F58321] text-[#241F21] hover:opacity-90"}`}
               >
                 {d.primaryCta.label}
               </Link>
               {d.secondaryCta ? (
                 <Link
-                  href={d.secondaryCta.href}
+                  href={withBasePath(basePath, d.secondaryCta.href)}
                   className="rounded border border-current px-6 py-3 text-sm font-semibold"
                 >
                   {d.secondaryCta.label}
@@ -630,7 +643,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   key={`${item.name}-${idx}`}
-                  src={item.logoUrl}
+                  src={withBasePath(basePath, item.logoUrl)}
                   alt={item.name}
                   className="h-10 w-auto object-contain"
                   loading="lazy"
@@ -664,7 +677,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                 {d.subheading ? <p className="text-sm text-[#5C5C5C]">{d.subheading}</p> : null}
               </div>
               <Link
-                href="/projetos"
+                href={withBasePath(basePath, "/projetos")}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#241F21] transition-colors hover:text-[#A34C00]"
               >
                 <span>Conheça nossos projetos</span>
@@ -683,7 +696,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                       <img
                         src={
                           project.coverImageId
-                            ? `/api/media/${project.coverImageId}`
+                            ? withBasePath(basePath, `/api/media/${project.coverImageId}`)
                             : PROJECT_FALLBACKS[idx % PROJECT_FALLBACKS.length]
                         }
                         alt={project.title}
@@ -698,7 +711,10 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                         </span>
                       ) : null}
                       <h3 className="text-xl font-semibold text-[#241F21]">
-                        <Link href="/projetos" className="hover:text-[#A34C00]">
+                        <Link
+                          href={withBasePath(basePath, `/projetos/${project.slug}`)}
+                          className="hover:text-[#A34C00]"
+                        >
                           {project.title}
                         </Link>
                       </h3>
@@ -738,7 +754,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
               </div>
               {d.cta ? (
                 <Link
-                  href={d.cta.href}
+                  href={withBasePath(basePath, d.cta.href)}
                   className="text-sm font-semibold text-[#241F21] underline hover:text-[#A34C00]"
                 >
                   {d.cta.label}
@@ -755,7 +771,7 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                     <div className="aspect-[16/10] overflow-hidden border-b border-[#D4D6D9] bg-[#F2F3F4]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={resolveArticleCardImage(article.slug, article.coverImageId)}
+                        src={resolveArticleCardImage(article.slug, basePath, article.coverImageId)}
                         alt={article.title}
                         className="h-full w-full object-cover"
                         loading="lazy"
@@ -763,7 +779,10 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
                     </div>
                     <div className="space-y-2 p-6">
                       <h3 className="text-lg font-semibold text-[#241F21]">
-                        <Link href={`/conteudos/${article.slug}`} className="hover:text-[#A34C00]">
+                        <Link
+                          href={withBasePath(basePath, `/conteudos/${article.slug}`)}
+                          className="hover:text-[#A34C00]"
+                        >
                           {article.title}
                         </Link>
                       </h3>
@@ -785,9 +804,11 @@ function renderSectionBlock(section: RenderableSection, dynamicData?: DynamicSec
 export function PageSectionsRenderer({
   sections,
   dynamicData,
+  basePath = "",
 }: {
   sections: RenderableSection[];
   dynamicData?: DynamicSectionsData;
+  basePath?: string;
 }) {
-  return <>{sections.map((section) => renderSectionBlock(section, dynamicData))}</>;
+  return <>{sections.map((section) => renderSectionBlock(section, dynamicData, basePath))}</>;
 }

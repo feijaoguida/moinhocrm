@@ -1,0 +1,64 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { getServerEnv } from "@/lib/env";
+import { prisma } from "@/lib/prisma";
+import {
+  decideProxyRouting,
+  extractPrimaryHostHeader,
+  INTERNAL_TENANT_BASE_PATH_HEADER,
+  INTERNAL_TENANT_HEADERS,
+  INTERNAL_TENANT_SLUG_HEADER,
+} from "@/modules/tenants/proxy-routing";
+
+export async function proxy(request: NextRequest) {
+  // Always strip client-supplied tenant headers before any routing decision
+  const cleanedHeaders = new Headers(request.headers);
+  for (const headerName of INTERNAL_TENANT_HEADERS) {
+    cleanedHeaders.delete(headerName);
+  }
+
+  const env = getServerEnv();
+  const rawHost = extractPrimaryHostHeader(request.headers);
+
+  const decision = await decideProxyRouting({
+    hostname: rawHost,
+    pathname: request.nextUrl.pathname,
+    search: request.nextUrl.search,
+    env,
+    tenantSlugExists: async (slug) => {
+      try {
+        const tenant = await prisma.tenant.findUnique({
+          where: { slug },
+          select: { id: true },
+        });
+        return Boolean(tenant);
+      } catch {
+        return false;
+      }
+    },
+  });
+
+  if (decision.action === "rewrite") {
+    cleanedHeaders.set(INTERNAL_TENANT_SLUG_HEADER, decision.tenantSlug);
+    cleanedHeaders.set(INTERNAL_TENANT_BASE_PATH_HEADER, decision.basePath);
+
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = decision.rewritePathname;
+    return NextResponse.rewrite(rewriteUrl, {
+      request: {
+        headers: cleanedHeaders,
+      },
+    });
+  }
+
+  return NextResponse.next({
+    request: {
+      headers: cleanedHeaders,
+    },
+  });
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff2?)$).*)",
+  ],
+};

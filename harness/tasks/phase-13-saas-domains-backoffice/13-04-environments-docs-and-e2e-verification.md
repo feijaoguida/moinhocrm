@@ -1,7 +1,7 @@
 # Task 13-04 — Documentação dos 3 Ambientes na Vercel e Verificação E2E
 
 - **Fase:** Phase 13 — SaaS Multi-Tenant Domains & Backoffice
-- **Status:** Pendente
+- **Status:** Concluída
 - **Spec:** `specs/003-saas-multitenant-domains-backoffice/spec.md` (FR-04, FR-05)
 - **Tasks SpecKit:** T084–T086
 

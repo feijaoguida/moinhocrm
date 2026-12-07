@@ -3,7 +3,7 @@ import { handleRouteError } from "@/lib/http/route-errors";
 import { verifyCsrfOrigin } from "@/lib/security/csrf";
 import { createInMemoryRateLimiter, getClientIp } from "@/lib/security/rate-limit";
 import { submitPublicLead } from "@/modules/leads/service";
-import { resolveTenantByHost } from "@/modules/tenants/resolve-tenant";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 const publicLeadLimiter = createInMemoryRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -27,8 +27,7 @@ export async function POST(request: Request) {
     return response;
   }
 
-  const host = request.headers.get("host") ?? request.headers.get("x-forwarded-host");
-  const tenant = await resolveTenantByHost(host);
+  const tenant = await resolveTenantFromHeaders(request.headers);
   if (!tenant) {
     return errorJson("TENANT_NOT_FOUND", "Domínio não configurado.", 404);
   }

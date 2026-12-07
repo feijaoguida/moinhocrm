@@ -24,6 +24,7 @@ async function PublicRuntimeSlots() {
       />
       {banners.length > 0 ? (
         <FloatingBanner
+          basePath={tenant.basePath}
           banners={banners.map((b) => ({
             id: b.id,
             title: b.title,

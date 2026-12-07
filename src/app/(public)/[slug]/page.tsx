@@ -12,10 +12,11 @@ import {
   getPublishedPageBySlug,
 } from "@/modules/pages/service";
 import { getPublishedProducts, listCategories } from "@/modules/products/service";
-import { loadPublicSiteContext } from "@/modules/public/site-context";
+import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 import { resolveActiveRedirect } from "@/modules/seo/service";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export async function generateMetadata({
   params,
@@ -32,7 +33,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: `/${page.slug}`,
+    path: withBasePath(ctx.basePath, `/${page.slug}`),
     title: page.seoTitle || `${page.title} | ${ctx.brandName}`,
     description: page.seoDescription || page.summary,
     canonicalUrl: page.canonicalUrl,
@@ -51,10 +52,9 @@ async function CmsPageContent({ params }: { params: Promise<{ slug: string }> })
 
   const redirectRule = await resolveActiveRedirect(ctx.tenant.tenantId, `/${slug}`);
   if (redirectRule) {
-    permanentRedirect(redirectRule.toPath);
+    permanentRedirect(withBasePath(ctx.basePath, redirectRule.toPath));
   }
 
-  const page = await getPublishedPageBySlug(ctx.tenant.tenantId, slug);
   if (!page) {
     notFound();
   }
@@ -73,36 +73,25 @@ async function CmsPageContent({ params }: { params: Promise<{ slug: string }> })
   const sections = fallbackSections;
 
   return (
-    <PublicSiteShell
-      brandName={ctx.brandName}
-      baseOrigin={ctx.baseOrigin}
-      contactEmail={ctx.settings.contactEmail}
-      contactPhone={ctx.settings.contactPhone}
-      whatsappHref={ctx.whatsappHref}
-      logoUrl={ctx.logoUrl}
-      address={ctx.settings.address}
-      tagline={ctx.settings.tagline}
-      socialLinks={ctx.socialLinks}
-      menuItems={ctx.menuItems}
-      footerMenuItems={ctx.footerMenuItems}
-    >
+    <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
         data={buildWebPageJsonLd({
           name: page.title,
-          url: `${ctx.baseOrigin}/${page.slug}`,
+          url: `${ctx.siteUrl}/${page.slug}`,
           description: page.summary,
         })}
       />
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: page.title, url: `${ctx.baseOrigin}/${page.slug}` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: page.title, url: `${ctx.siteUrl}/${page.slug}` },
         ])}
       />
 
       {sections.length > 0 ? (
         <PageSectionsRenderer
           sections={sections}
+          basePath={ctx.basePath}
           dynamicData={{
             products,
             categories,

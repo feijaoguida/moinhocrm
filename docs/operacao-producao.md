@@ -2,7 +2,7 @@
 
 ## 1. Variáveis de Ambiente Obrigatórias e Opcionais
 
-Consulte `.env.example` para a lista completa. Em produção:
+Consulte `.env.example` para a lista completa e [`docs/ambientes-e-deploy-vercel.md`](ambientes-e-deploy-vercel.md) para o passo a passo de **Local, Homologação e Produção na Vercel** (roteamento multi-tenant híbrido, Vercel Domains API e `/backoffice`). Em produção:
 
 - **Obrigatórias:** `DATABASE_URL`, `APP_URL`, `DEFAULT_TENANT_HOST`, `JWT_SECRET` (mín. 32 chars), `AI_ENCRYPTION_KEY` (mín. 32 chars).
 - **SMTP (Notificação de Leads + Recuperação de Senha):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.

@@ -9,9 +9,10 @@ import { listCategories, getPublishedProducts } from "@/modules/products/service
 import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildBreadcrumbJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
-function resolveEquipmentImage(slug: string, mediaAssetId?: string): string {
-  if (mediaAssetId) return `/api/media/${mediaAssetId}`;
+function resolveEquipmentImage(slug: string, basePath: string, mediaAssetId?: string): string {
+  if (mediaAssetId) return withBasePath(basePath, `/api/media/${mediaAssetId}`);
   if (slug.includes("misturador")) return "/images/moinho/misturador-mh1000.jpg";
   if (slug.includes("silo") || slug.includes("rosca")) return "/images/moinho/silos-fabrica.jpg";
   if (slug.includes("unidade") || slug.includes("linha"))
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: "/equipamentos",
+    path: withBasePath(ctx.basePath, "/equipamentos"),
     title: `Catálogo de Equipamentos | ${ctx.brandName}`,
     description: `Catálogo industrial de equipamentos da ${ctx.brandName}.`,
     robotsIndex: ctx.settings.allowSearchIndexing,
@@ -54,7 +55,10 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
           {catalogBanners[0].ctaLabel && catalogBanners[0].ctaHref ? (
             <>
               {" · "}
-              <Link href={catalogBanners[0].ctaHref} className="underline">
+              <Link
+                href={withBasePath(ctx.basePath, catalogBanners[0].ctaHref)}
+                className="underline"
+              >
                 {catalogBanners[0].ctaLabel}
               </Link>
             </>
@@ -63,15 +67,15 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
       ) : null}
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: "Equipamentos", url: `${ctx.baseOrigin}/equipamentos` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: "Equipamentos", url: `${ctx.siteUrl}/equipamentos` },
         ])}
       />
 
       <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
         <div className="mx-auto max-w-7xl space-y-3">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href="/" className="hover:text-white">
+            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
               Início
             </Link>{" "}
             / <span className="text-[#F58321]">Equipamentos</span>
@@ -111,7 +115,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                 </div>
                 <div>
                   <Link
-                    href={promo.ctaHref || "/contato"}
+                    href={withBasePath(ctx.basePath, promo.ctaHref || "/contato")}
                     className="inline-flex items-center rounded bg-[#241F21] px-3.5 py-2 text-xs font-bold uppercase text-white hover:bg-[#3E3739]"
                   >
                     {promo.ctaLabel || "Solicitar condição"} →
@@ -125,7 +129,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
         {categories.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             <Link
-              href="/equipamentos"
+              href={withBasePath(ctx.basePath, "/equipamentos")}
               className={`rounded border px-4 py-2 text-xs font-semibold uppercase tracking-wide ${!categoria ? "border-[#F58321] bg-[#F58321] text-[#241F21]" : "border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"}`}
             >
               Todos
@@ -133,7 +137,10 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
             {categories.map((cat) => (
               <Link
                 key={cat.id}
-                href={`/equipamentos?categoria=${encodeURIComponent(cat.slug)}`}
+                href={withBasePath(
+                  ctx.basePath,
+                  `/equipamentos?categoria=${encodeURIComponent(cat.slug)}`,
+                )}
                 className={`rounded border px-4 py-2 text-xs font-semibold uppercase tracking-wide ${categoria === cat.slug ? "border-[#F58321] bg-[#F58321] text-[#241F21]" : "border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"}`}
               >
                 {cat.name}
@@ -150,7 +157,11 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => {
-              const imageUrl = resolveEquipmentImage(product.slug, product.images[0]?.mediaAssetId);
+              const imageUrl = resolveEquipmentImage(
+                product.slug,
+                ctx.basePath,
+                product.images[0]?.mediaAssetId,
+              );
               return (
                 <article
                   key={product.id}
@@ -173,7 +184,10 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                         </p>
                       ) : null}
                       <h2 className="mt-1 text-lg font-semibold text-[#241F21]">
-                        <Link href={`/equipamentos/${product.slug}`} className="hover:underline">
+                        <Link
+                          href={withBasePath(ctx.basePath, `/equipamentos/${product.slug}`)}
+                          className="hover:underline"
+                        >
                           {product.name}
                         </Link>
                       </h2>
@@ -186,13 +200,13 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                   </div>
                   <div className="flex gap-2 px-5 pb-5">
                     <Link
-                      href={`/equipamentos/${product.slug}`}
+                      href={withBasePath(ctx.basePath, `/equipamentos/${product.slug}`)}
                       className="flex-1 rounded border border-[#D4D6D9] bg-[#F2F3F4] px-4 py-2 text-center text-xs font-semibold uppercase tracking-wide text-[#241F21] hover:bg-[#E5E7EB]"
                     >
                       Ver Detalhes
                     </Link>
                     <Link
-                      href="/contato"
+                      href={withBasePath(ctx.basePath, "/contato")}
                       className="rounded bg-[#F58321] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#241F21] hover:opacity-90"
                     >
                       Orçamento
@@ -216,7 +230,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
             </p>
           </div>
           <Link
-            href="/contato"
+            href={withBasePath(ctx.basePath, "/contato")}
             className="rounded bg-[#F58321] px-6 py-3 text-sm font-semibold text-[#241F21]"
           >
             Falar com Engenharia

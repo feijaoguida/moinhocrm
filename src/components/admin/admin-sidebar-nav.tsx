@@ -242,11 +242,15 @@ export function AdminSidebarNav({
   userName,
   roleName,
   permissions = [],
+  isPlatformAdmin = false,
+  siteHref = "/",
 }: {
   tenantName: string;
   userName: string;
   roleName: string;
   permissions?: readonly PermissionKey[];
+  isPlatformAdmin?: boolean;
+  siteHref?: string;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -330,9 +334,20 @@ export function AdminSidebarNav({
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-[#3E3739] p-4">
+      <div className="space-y-2 border-t border-[#3E3739] p-4">
+        {isPlatformAdmin ? (
+          <Link
+            href="/backoffice"
+            onClick={() => setMobileOpen(false)}
+            className="flex w-full items-center justify-between rounded-md border border-[#F58321]/60 bg-[#F58321]/15 px-3 py-2 text-xs font-bold text-[#F58321] transition-colors hover:bg-[#F58321]/25"
+          >
+            <span>Backoffice SaaS</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        ) : null}
+
         <a
-          href="/"
+          href={siteHref}
           target="_blank"
           rel="noopener noreferrer"
           className="flex w-full items-center justify-between rounded-md border border-[#3E3739] bg-[#2E282A] px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[#F58321]"

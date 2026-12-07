@@ -1,6 +1,7 @@
 import { getMenuByKey } from "@/modules/menus/service";
 import { buildBaseOrigin } from "@/modules/seo/metadata";
 import { getTenantSiteSettings } from "@/modules/seo/service";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
 
 export function buildWhatsappHref(
@@ -37,10 +38,12 @@ export async function loadPublicSiteContext() {
   ]);
 
   const baseOrigin = buildBaseOrigin(tenant.hostname);
+  const basePath = tenant.basePath;
+  const siteUrl = `${baseOrigin}${basePath}`;
   const brandName = settings.brandName?.trim() || tenant.name;
   const whatsappHref = buildWhatsappHref(settings.whatsappNumber, settings.contactPhone);
   const logoUrl = settings.logoMediaId
-    ? `/api/media/${settings.logoMediaId}`
+    ? withBasePath(basePath, `/api/media/${settings.logoMediaId}`)
     : "/images/moinho/logo-moinho.webp";
   const socialLinks = extractSafeSocialLinks(settings.socialLinks);
 
@@ -49,6 +52,8 @@ export async function loadPublicSiteContext() {
     settings,
     brandName,
     baseOrigin,
+    basePath,
+    siteUrl,
     whatsappHref,
     logoUrl,
     socialLinks,
@@ -63,6 +68,7 @@ export function shellPropsFromContext(ctx: PublicSiteContext) {
   return {
     brandName: ctx.brandName,
     baseOrigin: ctx.baseOrigin,
+    basePath: ctx.basePath,
     contactEmail: ctx.settings.contactEmail,
     contactPhone: ctx.settings.contactPhone,
     whatsappHref: ctx.whatsappHref,

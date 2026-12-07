@@ -21,7 +21,14 @@ export default defineConfig({
     : {
         command: "pnpm exec next start -p 3100",
         url: "http://localhost:3100/api/health",
-        reuseExistingServer: true,
+        reuseExistingServer: false,
         timeout: 60_000,
+        env: {
+          ...process.env,
+          STORAGE_PRISMA_DATABASE_URL: "",
+          STORAGE_POSTGRES_URL: "",
+          STORAGE_DATABASE_URL: "",
+          STORAGE_DATABASE_URL_POOLED: "",
+        },
       },
 });

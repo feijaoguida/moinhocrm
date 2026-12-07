@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export function QuoteRequestForm({
   productId,
@@ -8,12 +9,14 @@ export function QuoteRequestForm({
   source = "contact-form",
   variant = "default",
   whatsappHref,
+  basePath = "",
 }: {
   productId?: string;
   productName?: string;
   source?: string;
   variant?: "default" | "sidebar";
   whatsappHref?: string;
+  basePath?: string;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,7 +43,7 @@ export function QuoteRequestForm({
     setErrorMessage(null);
 
     try {
-      const res = await fetch("/api/public/leads", {
+      const res = await fetch(withBasePath(basePath, "/api/public/leads"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

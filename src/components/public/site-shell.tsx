@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MobileNav } from "@/components/public/mobile-nav";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/modules/seo/json-ld";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export interface PublicMenuItem {
   id: string;
@@ -26,6 +27,7 @@ const FALLBACK_NAV: readonly { label: string; href: string }[] = [
 export function PublicSiteShell({
   brandName,
   baseOrigin,
+  basePath = "",
   contactEmail,
   contactPhone,
   whatsappHref: explicitWhatsappHref,
@@ -39,6 +41,7 @@ export function PublicSiteShell({
 }: {
   brandName: string;
   baseOrigin: string;
+  basePath?: string;
   contactEmail?: string | null;
   contactPhone?: string | null;
   whatsappHref?: string | null;
@@ -75,11 +78,11 @@ export function PublicSiteShell({
 
   const navLinks = rootNavItems.map((m) => ({
     label: m.label,
-    href: m.href,
+    href: withBasePath(basePath, m.href),
     openInNewTab: m.openInNewTab,
     children: (childrenByParent.get(m.id) ?? []).map((c) => ({
       label: c.label,
-      href: c.href,
+      href: withBasePath(basePath, c.href),
       openInNewTab: c.openInNewTab,
     })),
   }));
@@ -88,17 +91,20 @@ export function PublicSiteShell({
     footerMenuItems && footerMenuItems.length > 0
       ? footerMenuItems.map((m) => ({
           label: m.label,
-          href: m.href,
+          href: withBasePath(basePath, m.href),
           openInNewTab: m.openInNewTab,
         }))
       : navLinks.slice(0, 6);
 
   const phoneDigits = contactPhone?.replace(/\D+/g, "") ?? "";
+  const homeHref = withBasePath(basePath, "/");
+  const contactHref = withBasePath(basePath, "/contato");
+  const siteUrl = `${baseOrigin}${basePath}`;
   const whatsappHref =
     explicitWhatsappHref ??
     (phoneDigits.length >= 10
       ? `https://wa.me/${phoneDigits.length <= 11 ? `55${phoneDigits}` : phoneDigits}`
-      : "/contato");
+      : contactHref);
   const resolvedLogo = logoUrl || "/images/moinho/logo-moinho.webp";
 
   return (
@@ -106,16 +112,16 @@ export function PublicSiteShell({
       <JsonLdScript
         data={buildOrganizationJsonLd({
           name: brandName,
-          url: baseOrigin,
+          url: siteUrl,
           email: contactEmail,
           phone: contactPhone,
         })}
       />
-      <JsonLdScript data={buildWebSiteJsonLd({ name: brandName, url: baseOrigin })} />
+      <JsonLdScript data={buildWebSiteJsonLd({ name: brandName, url: siteUrl })} />
 
       <header className="sticky top-0 z-40 border-b border-[#D4D6D9] bg-white">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
-          <Link href="/" className="flex shrink-0 items-center" aria-label={brandName}>
+          <Link href={homeHref} className="flex shrink-0 items-center" aria-label={brandName}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={resolvedLogo}
@@ -211,14 +217,14 @@ export function PublicSiteShell({
               </a>
             ) : null}
             <Link
-              href="/contato"
+              href={contactHref}
               className="inline-flex items-center justify-center rounded border border-[#F58321] bg-[#F58321] px-5 py-2 text-sm font-semibold text-[#241F21] transition-opacity hover:opacity-90"
             >
               Solicitar Orçamento
             </Link>
           </div>
 
-          <MobileNav items={navLinks} />
+          <MobileNav items={navLinks} contactHref={contactHref} />
         </div>
       </header>
 
@@ -294,7 +300,7 @@ export function PublicSiteShell({
             <p>Telefone: {contactPhone || "Pendente de definição no painel"}</p>
             <p>Endereço: {address || "Pendente de definição no painel"}</p>
             <Link
-              href="/contato"
+              href={contactHref}
               className="mt-3 inline-block rounded bg-[#F58321] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#241F21] hover:opacity-90"
             >
               Falar com Engenharia

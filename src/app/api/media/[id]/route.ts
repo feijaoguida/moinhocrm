@@ -4,7 +4,7 @@ import { errorJson } from "@/lib/http/responses";
 import { prisma } from "@/lib/prisma";
 import { getStorageAdapter } from "@/lib/storage";
 import { getCurrentAuthContext } from "@/modules/auth/service";
-import { resolveTenantByHost } from "@/modules/tenants/resolve-tenant";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 import { hasPermission } from "@/server/policies/rbac";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -31,11 +31,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
       return errorJson("FORBIDDEN", "Acesso negado.", 403);
     }
   } else {
-    // Public media must also belong to the tenant resolved from the request host
-    const host = request.headers.get("host") ?? request.headers.get("x-forwarded-host");
-    const publicTenant = await resolveTenantByHost(host);
+    // Public media must belong to the resolved public tenant or an authenticated session of that tenant
+    const publicTenant = await resolveTenantFromHeaders(request.headers);
     if (!publicTenant || publicTenant.tenantId !== asset.tenantId) {
-      return errorJson("NOT_FOUND", "Arquivo não encontrado.", 404);
+      const auth = await getCurrentAuthContext();
+      if (!auth || auth.tenantId !== asset.tenantId) {
+        return errorJson("NOT_FOUND", "Arquivo não encontrado.", 404);
+      }
     }
   }
 

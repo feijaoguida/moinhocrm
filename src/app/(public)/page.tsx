@@ -11,8 +11,9 @@ import {
   getPublishedPageBySlug,
 } from "@/modules/pages/service";
 import { getPublishedProducts, listCategories } from "@/modules/products/service";
-import { loadPublicSiteContext } from "@/modules/public/site-context";
+import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildPageMetadata } from "@/modules/seo/metadata";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await loadPublicSiteContext();
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: "/",
+    path: withBasePath(ctx.basePath, "/"),
     title: homePage?.seoTitle || homePage?.title || ctx.brandName,
     description: homePage?.seoDescription || homePage?.summary || ctx.settings.tagline,
     canonicalUrl: homePage?.canonicalUrl,
@@ -82,26 +83,14 @@ async function PublicHomeContent() {
   const secondHalf = sections.slice(midIndex);
 
   return (
-    <PublicSiteShell
-      brandName={ctx.brandName}
-      baseOrigin={ctx.baseOrigin}
-      contactEmail={ctx.settings.contactEmail}
-      contactPhone={ctx.settings.contactPhone}
-      whatsappHref={ctx.whatsappHref}
-      logoUrl={ctx.logoUrl}
-      address={ctx.settings.address}
-      tagline={ctx.settings.tagline}
-      socialLinks={ctx.socialLinks}
-      menuItems={ctx.menuItems}
-      footerMenuItems={ctx.footerMenuItems}
-    >
+    <PublicSiteShell {...shellPropsFromContext(ctx)}>
       {topBanners.length > 0 ? (
         <div className="bg-[#F58321] px-4 py-2.5 text-center text-sm font-semibold text-[#241F21]">
           {topBanners[0].title}
           {topBanners[0].ctaLabel && topBanners[0].ctaHref ? (
             <>
               {" · "}
-              <Link href={topBanners[0].ctaHref} className="underline">
+              <Link href={withBasePath(ctx.basePath, topBanners[0].ctaHref)} className="underline">
                 {topBanners[0].ctaLabel}
               </Link>
             </>
@@ -111,7 +100,11 @@ async function PublicHomeContent() {
 
       {sections.length > 0 ? (
         <>
-          <PageSectionsRenderer sections={firstHalf} dynamicData={dynamicData} />
+          <PageSectionsRenderer
+            sections={firstHalf}
+            dynamicData={dynamicData}
+            basePath={ctx.basePath}
+          />
           {midBanners.length > 0 ? (
             <section className="border-b border-[#D4D6D9] bg-[#241F21] px-4 py-8 text-white lg:px-6">
               <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
@@ -121,11 +114,17 @@ async function PublicHomeContent() {
                       {midBanners[0].mobileImageId ? (
                         <source
                           media="(max-width: 767px)"
-                          srcSet={`/api/media/${midBanners[0].mobileImageId}`}
+                          srcSet={withBasePath(
+                            ctx.basePath,
+                            `/api/media/${midBanners[0].mobileImageId}`,
+                          )}
                         />
                       ) : null}
                       <img
-                        src={`/api/media/${midBanners[0].desktopImageId ?? midBanners[0].mobileImageId}`}
+                        src={withBasePath(
+                          ctx.basePath,
+                          `/api/media/${midBanners[0].desktopImageId ?? midBanners[0].mobileImageId}`,
+                        )}
                         alt={midBanners[0].title}
                         className="h-16 w-28 rounded object-cover"
                       />
@@ -135,7 +134,7 @@ async function PublicHomeContent() {
                 </div>
                 {midBanners[0].ctaLabel && midBanners[0].ctaHref ? (
                   <Link
-                    href={midBanners[0].ctaHref}
+                    href={withBasePath(ctx.basePath, midBanners[0].ctaHref)}
                     className="rounded bg-[#F58321] px-5 py-2.5 text-sm font-semibold text-[#241F21] hover:opacity-90"
                   >
                     {midBanners[0].ctaLabel}
@@ -144,7 +143,11 @@ async function PublicHomeContent() {
               </div>
             </section>
           ) : null}
-          <PageSectionsRenderer sections={secondHalf} dynamicData={dynamicData} />
+          <PageSectionsRenderer
+            sections={secondHalf}
+            dynamicData={dynamicData}
+            basePath={ctx.basePath}
+          />
         </>
       ) : (
         <section className="mx-auto max-w-4xl space-y-4 px-6 py-20 text-center">
@@ -156,13 +159,13 @@ async function PublicHomeContent() {
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <Link
-              href="/equipamentos"
+              href={withBasePath(ctx.basePath, "/equipamentos")}
               className="rounded bg-[#F58321] px-5 py-2.5 text-sm font-semibold text-[#241F21]"
             >
               Ver Equipamentos
             </Link>
             <Link
-              href="/contato"
+              href={withBasePath(ctx.basePath, "/contato")}
               className="rounded border border-[#241F21] px-5 py-2.5 text-sm font-semibold text-[#241F21]"
             >
               Solicitar Orçamento

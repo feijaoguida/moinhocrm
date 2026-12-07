@@ -9,15 +9,15 @@
 
 ## Constitution Check
 
-| Princípio | Verificação no Plano |
-|---|---|
-| **I. Multi-tenancy estrito** | Resolução pública continua 100% server-side. `src/proxy.ts` descarta qualquer header `x-tenant-*` vindo do cliente antes de injetar o contexto derivado de `Host` (domínio próprio/subdomínio) ou do 1º segmento de path no domínio raiz (ADR-020). Todas as queries permanecem isoladas por `tenantId`. |
-| **II. Segurança por padrão** | `/backoffice` e `/api/backoffice/**` validam `isPlatformAdmin === true` no servidor (`requirePlatformAdmin`), com CSRF (`verifyCsrfOrigin`), Argon2id na criação do admin inicial, rate limit e `AuditLog`. Credenciais da Vercel ficam apenas em variáveis server-side. |
-| **III. Page Builder tipado** | Página inicial starter criada no bootstrap de novos tenants usa apenas blocos tipados de `SECTION_CATALOG`. |
-| **IV. Catálogo B2B industrial** | Nenhuma feature de varejo/checkout introduzida; sem cobrança/preço de planos nesta fase. |
-| **V. IA assistiva** | Não altera regras de IA; cada novo tenant nasce com configuração de IA isolada e desabilitada até configurar provedor. |
-| **VI. SSR e SEO factual** | `basePath` garante URLs canônicas, links internos, `sitemap.xml` e `robots.txt` corretos tanto no modo path (`/empresa1`) quanto em subdomínio (`empresa1.sistemasaas.com.br`) e domínio próprio (`empresa1.com.br`). |
-| **VII. Stack e Next.js 16.5** | Zero dependências NPM obrigatórias (Vercel API via `fetch` nativo). Usa `src/proxy.ts` (convenção do Next.js 16) e `<Suspense>` em páginas dinâmicas sob `cacheComponents: true`. Gate obrigatório: `pnpm check`, `pnpm build` e `pnpm test:e2e`. |
+| Princípio                       | Verificação no Plano                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **I. Multi-tenancy estrito**    | Resolução pública continua 100% server-side. `src/proxy.ts` descarta qualquer header `x-tenant-*` vindo do cliente antes de injetar o contexto derivado de `Host` (domínio próprio/subdomínio) ou do 1º segmento de path no domínio raiz (ADR-020). Todas as queries permanecem isoladas por `tenantId`. |
+| **II. Segurança por padrão**    | `/backoffice` e `/api/backoffice/**` validam `isPlatformAdmin === true` no servidor (`requirePlatformAdmin`), com CSRF (`verifyCsrfOrigin`), Argon2id na criação do admin inicial, rate limit e `AuditLog`. Credenciais da Vercel ficam apenas em variáveis server-side.                                 |
+| **III. Page Builder tipado**    | Página inicial starter criada no bootstrap de novos tenants usa apenas blocos tipados de `SECTION_CATALOG`.                                                                                                                                                                                              |
+| **IV. Catálogo B2B industrial** | Nenhuma feature de varejo/checkout introduzida; sem cobrança/preço de planos nesta fase.                                                                                                                                                                                                                 |
+| **V. IA assistiva**             | Não altera regras de IA; cada novo tenant nasce com configuração de IA isolada e desabilitada até configurar provedor.                                                                                                                                                                                   |
+| **VI. SSR e SEO factual**       | `basePath` garante URLs canônicas, links internos, `sitemap.xml` e `robots.txt` corretos tanto no modo path (`/empresa1`) quanto em subdomínio (`empresa1.sistemasaas.com.br`) e domínio próprio (`empresa1.com.br`).                                                                                    |
+| **VII. Stack e Next.js 16.5**   | Zero dependências NPM obrigatórias (Vercel API via `fetch` nativo). Usa `src/proxy.ts` (convenção do Next.js 16) e `<Suspense>` em páginas dinâmicas sob `cacheComponents: true`. Gate obrigatório: `pnpm check`, `pnpm build` e `pnpm test:e2e`.                                                        |
 
 ---
 

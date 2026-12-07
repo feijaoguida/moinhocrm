@@ -5,12 +5,13 @@ import { Suspense } from "react";
 import { PublicSiteShell } from "@/components/public/site-shell";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { getPublishedArticles } from "@/modules/content/service";
-import { loadPublicSiteContext } from "@/modules/public/site-context";
+import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
 import { buildBreadcrumbJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
 
-function resolveArticleImage(slug: string, coverImageId: string | null): string {
-  if (coverImageId) return `/api/media/${coverImageId}`;
+function resolveArticleImage(slug: string, basePath: string, coverImageId: string | null): string {
+  if (coverImageId) return withBasePath(basePath, `/api/media/${coverImageId}`);
   if (slug.includes("misturador")) return "/images/moinho/artigo-mistura.jpg";
   if (slug.includes("manutencao")) return "/images/moinho/artigo-manutencao.jpg";
   return "/images/moinho/artigo-moagem.jpg";
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return buildPageMetadata({
     baseOrigin: ctx.baseOrigin,
-    path: "/conteudos",
+    path: withBasePath(ctx.basePath, "/conteudos"),
     title: `Conteúdos Técnicos | ${ctx.brandName}`,
     description: `Artigos e guias técnicos publicados por ${ctx.brandName}.`,
     robotsIndex: ctx.settings.allowSearchIndexing,
@@ -39,30 +40,18 @@ async function ConteudosContent() {
   const articles = await getPublishedArticles(ctx.tenant.tenantId, 30);
 
   return (
-    <PublicSiteShell
-      brandName={ctx.brandName}
-      baseOrigin={ctx.baseOrigin}
-      contactEmail={ctx.settings.contactEmail}
-      contactPhone={ctx.settings.contactPhone}
-      whatsappHref={ctx.whatsappHref}
-      logoUrl={ctx.logoUrl}
-      address={ctx.settings.address}
-      tagline={ctx.settings.tagline}
-      socialLinks={ctx.socialLinks}
-      menuItems={ctx.menuItems}
-      footerMenuItems={ctx.footerMenuItems}
-    >
+    <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
         data={buildBreadcrumbJsonLd([
-          { name: "Início", url: `${ctx.baseOrigin}/` },
-          { name: "Conteúdos", url: `${ctx.baseOrigin}/conteudos` },
+          { name: "Início", url: `${ctx.siteUrl}/` },
+          { name: "Conteúdos", url: `${ctx.siteUrl}/conteudos` },
         ])}
       />
 
       <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
         <div className="mx-auto max-w-7xl space-y-3">
           <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href="/" className="hover:text-white">
+            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
               Início
             </Link>{" "}
             / <span className="text-[#F58321]">Conteúdos Técnicos</span>
@@ -91,7 +80,7 @@ async function ConteudosContent() {
                 <div className="aspect-[16/10] overflow-hidden border-b border-[#D4D6D9] bg-[#F2F3F4]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={resolveArticleImage(article.slug, article.coverImageId)}
+                    src={resolveArticleImage(article.slug, ctx.basePath, article.coverImageId)}
                     alt={article.title}
                     className="h-full w-full object-cover"
                     loading="lazy"
@@ -99,7 +88,10 @@ async function ConteudosContent() {
                 </div>
                 <div className="space-y-2 p-5">
                   <h2 className="text-lg font-semibold text-[#241F21]">
-                    <Link href={`/conteudos/${article.slug}`} className="hover:underline">
+                    <Link
+                      href={withBasePath(ctx.basePath, `/conteudos/${article.slug}`)}
+                      className="hover:underline"
+                    >
                       {article.title}
                     </Link>
                   </h2>

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { resolveTenantByHost } from "@/modules/tenants/resolve-tenant";
+import { resolveTenantByHost, resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 const createdTenantIds: string[] = [];
 
@@ -94,5 +94,33 @@ describe("resolveTenantByHost (integration)", () => {
     await expect(resolveTenantByHost(`disabled-a-${suffix}.test`)).resolves.toBeNull();
     await expect(resolveTenantByHost(`suspended-${suffix}.test`)).resolves.toBeNull();
     await expect(resolveTenantByHost(`unknown-${suffix}.test`)).resolves.toBeNull();
+
+    // Hybrid SaaS modes: subdomain (*.localhost) & root path (/slug)
+    const subA = await resolveTenantByHost(`${tenantA.slug}.localhost:3000`);
+    expect(subA?.tenantId).toBe(tenantA.id);
+    expect(subA?.resolutionMode).toBe("subdomain");
+    expect(subA?.basePath).toBe("");
+
+    await expect(resolveTenantByHost(`${suspendedTenant.slug}.localhost:3000`)).resolves.toBeNull();
+
+    const pathA = await resolveTenantFromHeaders(
+      new Headers({
+        host: "localhost:3000",
+        "x-tenant-path-slug": tenantA.slug,
+      }),
+    );
+    expect(pathA?.tenantId).toBe(tenantA.id);
+    expect(pathA?.resolutionMode).toBe("path");
+    expect(pathA?.basePath).toBe(`/${tenantA.slug}`);
+
+    // Spoofed x-tenant-path-slug header on non-root custom domain must NOT override custom domain tenant
+    const spoofed = await resolveTenantFromHeaders(
+      new Headers({
+        host: `active-b-${suffix}.test`,
+        "x-tenant-path-slug": tenantA.slug,
+      }),
+    );
+    expect(spoofed?.tenantId).toBe(tenantB.id);
+    expect(spoofed?.resolutionMode).toBe("custom_domain");
   });
 });
