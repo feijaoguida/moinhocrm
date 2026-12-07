@@ -110,4 +110,31 @@ Quando o domínio oficial da plataforma for comprado (ex.: `sistemasaas.com.br`)
 - **Acesso:** `/backoffice/login` (exclusivo para usuários com `User.isPlatformAdmin = true`).
 - **Provisionamento de clientes:** em `/backoffice/tenants`, cadastre a empresa, o slug e o administrador inicial do cliente. O tenant já nasce com papéis RBAC (`TENANT_ADMIN`, `EDITOR`, `COMMERCIAL`), `SiteSetting` e página inicial publicada.
 - **Gestão e suporte:** em `/backoffice/tenants/[id]`, é possível suspender/reativar o tenant (encerrando sessões ativas imediatamente), conectar/verificar domínios em nome do cliente e acessar o `/admin` do tenant com trilha auditada.
+- **Leads Comerciais do SaaS:** em `/backoffice/leads`, o Super Admin acompanha todas as solicitações recebidas pela página de venda do SaaS na raiz (`/`), registra notas/status e pode acionar **"+ Provisionar Tenant"** com os dados pré-preenchidos.
+
+---
+
+## 6. Runbook de Cutover — Raiz SaaS (`/`) e Migração `moinho` → `moinhomaquinas`
+
+Ao publicar a Fase 14 em **Homologação** (`staging`) e depois em **Produção** (`main`), execute nesta ordem apontando para o banco Neon do respectivo ambiente:
+
+1. **Aplicar migrations pendentes (cria a tabela `PlatformLead`):**
+   ```bash
+   npx prisma migrate deploy
+   ```
+2. **Executar a migração idempotente do tenant `moinho` → `moinhomaquinas`:**
+   ```bash
+   pnpm db:migrate-moinhomaquinas
+   ```
+   - Renomeia in-place `slug: "moinho"` → `"moinhomaquinas"` preservando 100% de páginas, produtos, categorias, artigos, mídias, menus, leads e usuários.
+   - Caso já exista um tenant starter vazio `"moinhomaquinas"` criado por seeds anteriores, preserva os usuários/memberships (como `admin@moinhomaquinas.com.br`) e eventuais domínios customizados reais antes de liberar o slug.
+   - Remove da tabela `Domain` vínculos com hosts raiz da plataforma (`localhost`, `moinhocrm.vercel.app`, `moinhocrm-homolog.vercel.app`, `APP_ROOT_DOMAIN`).
+3. **Smoke test pós-deploy:**
+   - `https://moinhocrm.vercel.app/` → exibe a **Página de Venda do MoinhoCMS**.
+   - `https://moinhocrm.vercel.app/moinhomaquinas` → exibe o **site completo da Moinho Máquinas**, preservando `/moinhomaquinas` em toda a navegação interna (`/moinhomaquinas/equipamentos`, `/moinhomaquinas/projetos`, `/moinhomaquinas/contato`).
+   - `https://moinhocrm.vercel.app/moinho` → redireciona com HTTP `308` para `/moinhomaquinas`.
+   - `https://moinhocrm.vercel.app/robots.txt` e `/sitemap.xml` → retornam SEO da raiz SaaS.
+   - `https://moinhocrm.vercel.app/moinhomaquinas/robots.txt` e `/moinhomaquinas/sitemap.xml` → retornam SEO isolado do tenant `moinhomaquinas`.
+   - `https://moinhocrm.vercel.app/backoffice/leads` → lista os leads comerciais captados pelo formulário da raiz (`/`).
+
 

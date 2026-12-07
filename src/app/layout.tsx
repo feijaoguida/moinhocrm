@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { SAAS_DEFAULT_DESCRIPTION, SAAS_DEFAULT_TITLE } from "@/modules/saas/seo";
 import "./globals.css";
 
 const barlowCondensed = Barlow_Condensed({
@@ -15,9 +16,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Moinho Máquinas — Tecnologia e Eficiência Industrial",
-  description:
-    "Equipamentos industriais, moinhos, misturadores, roscas transportadoras e sistemas integrados.",
+  title: SAAS_DEFAULT_TITLE,
+  description: SAAS_DEFAULT_DESCRIPTION,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

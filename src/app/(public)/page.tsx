@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageSectionsRenderer } from "@/components/page-builder/section-renderer";
 import { PublicSiteShell } from "@/components/public/site-shell";
+import { SaasLandingPage } from "@/components/saas/saas-landing-page";
 import { getActiveBanners, getPublishedProjectCases } from "@/modules/campaigns/service";
 import { getPublishedArticles } from "@/modules/content/service";
 import { listPageSections } from "@/modules/page-builder/service";
@@ -12,13 +13,20 @@ import {
 } from "@/modules/pages/service";
 import { getPublishedProducts, listCategories } from "@/modules/products/service";
 import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/site-context";
-import { buildPageMetadata } from "@/modules/seo/metadata";
+import { buildSaasRootMetadata } from "@/modules/saas/seo";
+import { buildBaseOrigin, buildPageMetadata } from "@/modules/seo/metadata";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import { getPlatformRootContext } from "@/modules/tenants/resolve-tenant";
 
 export async function generateMetadata(): Promise<Metadata> {
   const ctx = await loadPublicSiteContext();
   if (!ctx) {
-    return { title: "Moinho Máquinas" };
+    const platformRoot = await getPlatformRootContext();
+    if (platformRoot.isRoot) {
+      const baseOrigin = buildBaseOrigin(platformRoot.rawHost || "localhost:3000");
+      return buildSaasRootMetadata(baseOrigin);
+    }
+    return { title: "Domínio não configurado" };
   }
 
   const homePage = await getPublishedPageBySlug(ctx.tenant.tenantId, "home");
@@ -37,9 +45,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-async function PublicHomeContent() {
+async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ plano?: string }> }) {
   const ctx = await loadPublicSiteContext();
   if (!ctx) {
+    const [platformRoot, params] = await Promise.all([getPlatformRootContext(), searchParams]);
+    if (platformRoot.isRoot) {
+      const baseOrigin = buildBaseOrigin(platformRoot.rawHost || "localhost:3000");
+      return <SaasLandingPage baseOrigin={baseOrigin} initialPlan={params.plano} />;
+    }
+
     return (
       <main className="mx-auto max-w-3xl px-6 py-20 text-center">
         <h1 className="text-2xl font-semibold">Site não configurado para este domínio</h1>
@@ -177,12 +191,12 @@ async function PublicHomeContent() {
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ searchParams }: { searchParams: Promise<{ plano?: string }> }) {
   return (
     <Suspense
       fallback={<div className="px-6 py-16 text-center text-sm text-[#5C5C5C]">Carregando...</div>}
     >
-      <PublicHomeContent />
+      <PublicHomeContent searchParams={searchParams} />
     </Suspense>
   );
 }

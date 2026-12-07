@@ -1,15 +1,28 @@
 import { NextResponse } from "next/server";
+import { buildSaasRootRobotsTxt } from "@/modules/saas/seo";
 import { buildBaseOrigin } from "@/modules/seo/metadata";
 import { buildRobotsTxt } from "@/modules/seo/robots";
 import { getTenantSiteSettings } from "@/modules/seo/service";
 import { extractPrimaryHostHeader } from "@/modules/tenants/proxy-routing";
-import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
+import { isPlatformRootRequest, resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 export async function GET(request: Request) {
   const host = extractPrimaryHostHeader(request.headers);
   const tenant = await resolveTenantFromHeaders(request.headers);
 
   if (!tenant) {
+    const platformRoot = isPlatformRootRequest(request.headers);
+    if (platformRoot.isRoot) {
+      const baseOrigin = buildBaseOrigin(platformRoot.rawHost || "localhost:3000");
+      return new NextResponse(buildSaasRootRobotsTxt(baseOrigin), {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+
     return new NextResponse("User-agent: *\nDisallow: /\n", {
       status: 200,
       headers: {

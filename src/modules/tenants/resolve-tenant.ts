@@ -47,7 +47,12 @@ export async function resolveTenantByHost(
   }
 
   const pathSlug = options?.pathTenantSlug?.trim().toLowerCase() || null;
-  if (pathSlug && isRootPlatformHost(hostname, env)) {
+  if (isRootPlatformHost(hostname, env)) {
+    if (!pathSlug) {
+      // Platform root host without a verified /<slug> prefix always belongs to the SaaS landing page
+      return null;
+    }
+
     const tenant = await prisma.tenant.findFirst({
       where: {
         slug: pathSlug,
@@ -163,9 +168,45 @@ export async function resolveTenantFromHeaders(headerBag: {
 }
 
 /**
+ * Checks whether an HTTP request targets the platform root host directly (without a /<slug> tenant rewrite).
+ */
+export function isPlatformRootRequest(headerBag: { get(name: string): string | null }): {
+  isRoot: boolean;
+  hostname: string | null;
+  rawHost: string | null;
+} {
+  const env = getServerEnv();
+  const rawHost = extractPrimaryHostHeader(headerBag);
+  const pathTenantSlug = headerBag.get(INTERNAL_TENANT_SLUG_HEADER)?.trim() || null;
+
+  let hostname = normalizeHostname(rawHost);
+  if (env.NODE_ENV !== "production" && (!hostname || hostname === "127.0.0.1")) {
+    hostname = normalizeHostname(env.DEFAULT_TENANT_HOST) ?? "localhost";
+  }
+
+  return {
+    isRoot: Boolean(!pathTenantSlug && hostname && isRootPlatformHost(hostname, env)),
+    hostname,
+    rawHost: rawHost?.trim().toLowerCase() || hostname,
+  };
+}
+
+/**
  * Resolves the public tenant context for the current incoming Next.js request.
  */
 export async function getPublicTenantContext(): Promise<ResolvedTenantContext | null> {
   const requestHeaders = await headers();
   return resolveTenantFromHeaders(requestHeaders);
+}
+
+/**
+ * Checks whether the current incoming Next.js request targets the SaaS platform root host.
+ */
+export async function getPlatformRootContext(): Promise<{
+  isRoot: boolean;
+  hostname: string | null;
+  rawHost: string | null;
+}> {
+  const requestHeaders = await headers();
+  return isPlatformRootRequest(requestHeaders);
 }

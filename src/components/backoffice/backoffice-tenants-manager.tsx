@@ -25,26 +25,40 @@ interface ProvisionSuccessResult {
   accessUrls: TenantAccessUrlsView;
 }
 
+export interface TenantPrefillFromLead {
+  leadId: string;
+  company: string;
+  adminName: string;
+  adminEmail: string;
+  planKey: string;
+}
+
 export function BackofficeTenantsManager({
   initialTenants,
   activeTenantId,
+  prefillFromLead = null,
 }: {
   initialTenants: BackofficeTenantRow[];
   activeTenantId: string;
+  prefillFromLead?: TenantPrefillFromLead | null;
 }) {
   const router = useRouter();
   const [tenants, setTenants] = useState<BackofficeTenantRow[]>(initialTenants);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | "ACTIVE" | "SUSPENDED">("");
 
-  const [name, setName] = useState("");
+  const [name, setName] = useState(prefillFromLead?.company ?? "");
   const [slug, setSlug] = useState("");
-  const [adminName, setAdminName] = useState("");
-  const [adminEmail, setAdminEmail] = useState("");
+  const [adminName, setAdminName] = useState(prefillFromLead?.adminName ?? "");
+  const [adminEmail, setAdminEmail] = useState(prefillFromLead?.adminEmail ?? "");
   const [adminPassword, setAdminPassword] = useState("");
   const [primaryHostname, setPrimaryHostname] = useState("");
   const [allowCustomDomains, setAllowCustomDomains] = useState(true);
   const [createStarterHome, setCreateStarterHome] = useState(true);
+  const [sourcePlatformLeadId, setSourcePlatformLeadId] = useState<string | null>(
+    prefillFromLead?.leadId ?? null,
+  );
+  const planKey = prefillFromLead?.planKey || "starter";
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [busyTenantId, setBusyTenantId] = useState<string | null>(null);
@@ -83,6 +97,8 @@ export function BackofficeTenantsManager({
           primaryHostname: primaryHostname.trim() || undefined,
           allowCustomDomains,
           createStarterHome,
+          planKey,
+          ...(sourcePlatformLeadId ? { sourcePlatformLeadId } : {}),
         }),
       });
       const body = (await res.json().catch(() => null)) as
@@ -98,6 +114,7 @@ export function BackofficeTenantsManager({
       setSlug("");
       setAdminName("");
       setAdminEmail("");
+      setSourcePlatformLeadId(null);
       setAdminPassword("");
       setPrimaryHostname("");
       await refresh();

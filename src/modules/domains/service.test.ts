@@ -31,7 +31,7 @@ function makeCtx(userId: string, tenantId: string, slug: string): AuthContext {
   };
 }
 
-describe("domains service (last active domain protection & isolation)", () => {
+describe("domains service (platform root guard, hybrid removal & isolation)", () => {
   afterAll(async () => {
     if (createdTenantIds.length > 0) {
       await prisma.auditLog.deleteMany({ where: { tenantId: { in: createdTenantIds } } });
@@ -43,7 +43,7 @@ describe("domains service (last active domain protection & isolation)", () => {
     await prisma.$disconnect();
   });
 
-  it("manages tenant domains, prevents locking out last active domain, and isolates tenants", async () => {
+  it("blocks platform root hosts, manages custom domains safely, and isolates tenants", async () => {
     const suffix = Date.now().toString(36);
     const tenantA = await prisma.tenant.create({
       data: { name: `Dom A ${suffix}`, slug: `dom-a-${suffix}` },
@@ -65,17 +65,27 @@ describe("domains service (last active domain protection & isolation)", () => {
     const ctxA = makeCtx(user.id, tenantA.id, tenantA.slug);
     const ctxB = makeCtx(user.id, tenantB.id, tenantB.slug);
 
+    // Platform root hostnames cannot be bound to any tenant
+    await expect(createTenantDomain(ctxA, { hostname: "localhost" })).rejects.toMatchObject({
+      code: "PLATFORM_ROOT_HOST_RESERVED",
+    });
+    await expect(
+      createTenantDomain(ctxA, { hostname: "moinhocrm.vercel.app" }),
+    ).rejects.toMatchObject({
+      code: "PLATFORM_ROOT_HOST_RESERVED",
+    });
+
     const primary = await createTenantDomain(ctxA, {
       hostname: `primary-${suffix}.test`,
       isPrimary: true,
       status: DomainStatus.ACTIVE,
     });
 
-    // Cannot disable or delete the only ACTIVE domain
-    await expect(
-      updateTenantDomain(ctxA, primary.id, { status: DomainStatus.DISABLED }),
-    ).rejects.toThrow(AppDomainError);
-    await expect(deleteTenantDomain(ctxA, primary.id)).rejects.toThrow(AppDomainError);
+    // Hybrid routing keeps tenant accessible via /<slug>, so disabling/deleting even the last custom domain is allowed
+    const disabled = await updateTenantDomain(ctxA, primary.id, { status: DomainStatus.DISABLED });
+    expect(disabled.status).toBe(DomainStatus.DISABLED);
+
+    await updateTenantDomain(ctxA, primary.id, { status: DomainStatus.ACTIVE });
 
     // Add second active domain and switch primary
     const secondary = await createTenantDomain(ctxA, {
@@ -85,7 +95,7 @@ describe("domains service (last active domain protection & isolation)", () => {
     });
     expect(secondary.isPrimary).toBe(true);
 
-    // Now deleting the first domain succeeds
+    // Deleting domains succeeds cleanly
     await deleteTenantDomain(ctxA, primary.id);
     const remaining = await listTenantDomains(tenantA.id);
     expect(remaining).toHaveLength(1);
@@ -93,6 +103,10 @@ describe("domains service (last active domain protection & isolation)", () => {
 
     // Tenant B cannot delete Tenant A's domain
     await expect(deleteTenantDomain(ctxB, secondary.id)).rejects.toThrow(AppDomainError);
+
+    // Deleting the last custom domain also succeeds in hybrid routing mode
+    await deleteTenantDomain(ctxA, secondary.id);
+    expect(await listTenantDomains(tenantA.id)).toHaveLength(0);
 
     // Custom domains default to PENDING with DNS instructions and become ACTIVE via verifyTenantDomain
     const pendingDomain = await createTenantDomain(ctxB, {

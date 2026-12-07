@@ -36,6 +36,7 @@ export const provisionTenantSchema = z.object({
   createStarterHome: z.boolean().default(true),
   planKey: z.string().trim().min(2).max(40).default("starter"),
   allowCustomDomains: z.boolean().default(true),
+  sourcePlatformLeadId: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
 });
 
 export const updateBackofficeTenantSchema = z.object({
@@ -96,6 +97,8 @@ export async function getBackofficeOverview() {
     pagesTotal,
     productsTotal,
     leadsTotal,
+    platformLeadsTotal,
+    platformLeadsNew,
     recentTenantsRaw,
   ] = await Promise.all([
     prisma.tenant.count(),
@@ -108,6 +111,8 @@ export async function getBackofficeOverview() {
     prisma.page.count(),
     prisma.product.count(),
     prisma.lead.count(),
+    prisma.platformLead.count(),
+    prisma.platformLead.count({ where: { status: "NEW" } }),
     prisma.tenant.findMany({
       orderBy: { createdAt: "desc" },
       take: 8,
@@ -141,6 +146,8 @@ export async function getBackofficeOverview() {
       pagesTotal,
       productsTotal,
       leadsTotal,
+      platformLeadsTotal,
+      platformLeadsNew,
     },
     recentTenants: recentTenantsRaw.map((t) => ({
       ...t,
@@ -490,6 +497,18 @@ export async function provisionTenantFromBackoffice(
   if (primaryHostname) {
     const scopedCtx = createScopedBackofficeContext(ctx, created.tenant);
     await createTenantDomain(scopedCtx, { hostname: primaryHostname, isPrimary: true }, ipAddress);
+  }
+
+  if (parsed.data.sourcePlatformLeadId) {
+    await prisma.platformLead
+      .update({
+        where: { id: parsed.data.sourcePlatformLeadId },
+        data: {
+          convertedTenantId: created.tenant.id,
+          status: "WON",
+        },
+      })
+      .catch(() => null);
   }
 
   await recordAuditLog({

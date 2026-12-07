@@ -61,19 +61,32 @@ async function BackofficeDashboardContent() {
             automaticamente.
           </p>
         </div>
-        <Link
-          href="/backoffice/tenants"
-          className="rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90"
-        >
-          + Provisionar Novo Tenant
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/backoffice/leads"
+            className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:bg-[#F2F3F4]"
+          >
+            Leads SaaS ({overview.metrics.platformLeadsNew} novo(s))
+          </Link>
+          <Link
+            href="/backoffice/tenants"
+            className="rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90"
+          >
+            + Provisionar Novo Tenant
+          </Link>
+        </div>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <MetricCard
           label="Tenants Ativos"
           value={overview.metrics.tenantsActive}
           hint={`${overview.metrics.tenantsSuspended} suspenso(s) · ${overview.metrics.tenantsTotal} total`}
+        />
+        <MetricCard
+          label="Leads Comerciais SaaS"
+          value={overview.metrics.platformLeadsTotal}
+          hint={`${overview.metrics.platformLeadsNew} aguardando contato`}
         />
         <MetricCard
           label="Domínios Ativos"
@@ -86,7 +99,7 @@ async function BackofficeDashboardContent() {
           hint={`${overview.metrics.pagesTotal} páginas · ${overview.metrics.productsTotal} produtos`}
         />
         <MetricCard
-          label="Leads Captados"
+          label="Leads de Clientes"
           value={overview.metrics.leadsTotal}
           hint={`${overview.metrics.usersTotal} usuários na plataforma`}
         />

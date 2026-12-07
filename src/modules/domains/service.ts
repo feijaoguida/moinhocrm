@@ -11,6 +11,7 @@ import {
 import { recordAuditLog } from "@/modules/audit/service";
 import type { AuthContext } from "@/modules/auth/types";
 import { normalizeHostname } from "@/modules/domains/hostname";
+import { isPlatformRootDomainHostname } from "@/modules/tenants/migrate-moinho-slug";
 
 export const createDomainInputSchema = z.object({
   hostname: z.string().trim().min(3, "Informe um domínio válido.").max(253),
@@ -67,6 +68,15 @@ export async function createTenantDomain(
     );
   }
 
+  const env = getServerEnv();
+  if (isPlatformRootDomainHostname(hostname, env)) {
+    throw new AppDomainError(
+      "PLATFORM_ROOT_HOST_RESERVED",
+      "O domínio raiz da plataforma SaaS é reservado e não pode ser vinculado a um tenant. Utilize um domínio próprio ou acesse pelo endereço /<slug>.",
+      400,
+    );
+  }
+
   const redirectToHostname = parsed.data.redirectToHostname
     ? normalizeHostname(parsed.data.redirectToHostname)
     : null;
@@ -107,7 +117,6 @@ export async function createTenantDomain(
   }
 
   const vercelStatus = await registerDomainInVercel(hostname, { redirectToHostname });
-  const env = getServerEnv();
   const initialStatus =
     env.VERCEL_DOMAINS_MODE === "live"
       ? vercelStatus.verified && !vercelStatus.misconfigured
@@ -230,19 +239,6 @@ export async function updateTenantDomain(
     }
 
     const nextStatus = parsed.data.status ?? current.status;
-    if (current.status === DomainStatus.ACTIVE && nextStatus !== DomainStatus.ACTIVE) {
-      const activeCount = await tx.domain.count({
-        where: { tenantId: ctx.tenantId, status: DomainStatus.ACTIVE },
-      });
-      if (activeCount <= 1) {
-        throw new AppDomainError(
-          "LAST_ACTIVE_DOMAIN",
-          "Não é possível desativar o único domínio ativo do tenant.",
-          409,
-        );
-      }
-    }
-
     const nextPrimary = parsed.data.isPrimary ?? current.isPrimary;
     if (nextPrimary && !current.isPrimary) {
       await tx.domain.updateMany({
@@ -288,19 +284,6 @@ export async function deleteTenantDomain(
     throw new AppDomainError("NOT_FOUND", "Domínio não encontrado neste tenant.", 404);
   }
 
-  if (current.status === DomainStatus.ACTIVE) {
-    const activeCount = await prisma.domain.count({
-      where: { tenantId: ctx.tenantId, status: DomainStatus.ACTIVE },
-    });
-    if (activeCount <= 1) {
-      throw new AppDomainError(
-        "LAST_ACTIVE_DOMAIN",
-        "Não é possível remover o único domínio ativo do tenant.",
-        409,
-      );
-    }
-  }
-
   await removeDomainFromVercel(current.hostname);
 
   const deleted = await prisma.$transaction(async (tx) => {
@@ -310,18 +293,6 @@ export async function deleteTenantDomain(
     });
     if (!fresh) {
       throw new AppDomainError("NOT_FOUND", "Domínio não encontrado neste tenant.", 404);
-    }
-    if (fresh.status === DomainStatus.ACTIVE) {
-      const activeCount = await tx.domain.count({
-        where: { tenantId: ctx.tenantId, status: DomainStatus.ACTIVE },
-      });
-      if (activeCount <= 1) {
-        throw new AppDomainError(
-          "LAST_ACTIVE_DOMAIN",
-          "Não é possível remover o único domínio ativo do tenant.",
-          409,
-        );
-      }
     }
 
     await tx.domain.delete({ where: { id: fresh.id } });

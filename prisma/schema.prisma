@@ -88,8 +88,9 @@ model Tenant {
   projectCases     ProjectCase[]
   leads            Lead[]
   redirects        Redirect[]
-  aiProviderConfig AIProviderConfig?
-  aiGenerations    AIGeneration[]
+  aiProviderConfig   AIProviderConfig?
+  aiGenerations      AIGeneration[]
+  convertedFromLeads PlatformLead[]
 }
 
 model Domain {
@@ -658,4 +659,31 @@ model Lead {
 
   @@index([tenantId, status, createdAt])
   @@index([tenantId, productId])
+}
+
+model PlatformLead {
+  id                String     @id @default(cuid())
+  name              String
+  email             String
+  phone             String?
+  company           String?
+  segment           String?
+  desiredPlan       String?
+  message           String
+  source            String     @default("saas-landing")
+  originPath        String?
+  consentAccepted   Boolean    @default(false)
+  consentAt         DateTime?
+  consentVersion    String?
+  status            LeadStatus @default(NEW)
+  notes             String?
+  ipAddress         String?
+  convertedTenantId String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  convertedTenant Tenant? @relation(fields: [convertedTenantId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([email])
 }

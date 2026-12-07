@@ -5,9 +5,14 @@ import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
 import { BackofficeTenantsManager } from "@/components/backoffice/backoffice-tenants-manager";
 import { getCurrentAuthContext } from "@/modules/auth/service";
 import { listBackofficeTenants } from "@/modules/backoffice/service";
+import { getPlatformLeadById } from "@/modules/saas/leads-service";
 
-async function BackofficeTenantsContent() {
-  const auth = await getCurrentAuthContext();
+async function BackofficeTenantsContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ fromLead?: string }>;
+}) {
+  const [auth, params] = await Promise.all([getCurrentAuthContext(), searchParams]);
   if (!auth) {
     redirect("/backoffice/login");
   }
@@ -33,7 +38,10 @@ async function BackofficeTenantsContent() {
     );
   }
 
-  const tenants = await listBackofficeTenants();
+  const [tenants, sourceLead] = await Promise.all([
+    listBackofficeTenants(),
+    params.fromLead ? getPlatformLeadById(params.fromLead) : Promise.resolve(null),
+  ]);
 
   return (
     <BackofficeShell
@@ -42,19 +50,37 @@ async function BackofficeTenantsContent() {
       title="Tenants da Plataforma"
       description="Crie clientes, provisione administradores iniciais e controle o status de operação."
     >
-      <BackofficeTenantsManager initialTenants={tenants} activeTenantId={auth.tenantId} />
+      <BackofficeTenantsManager
+        initialTenants={tenants}
+        activeTenantId={auth.tenantId}
+        prefillFromLead={
+          sourceLead
+            ? {
+                leadId: sourceLead.id,
+                company: sourceLead.company || sourceLead.name,
+                adminName: sourceLead.name,
+                adminEmail: sourceLead.email,
+                planKey: sourceLead.desiredPlan || "starter",
+              }
+            : null
+        }
+      />
     </BackofficeShell>
   );
 }
 
-export default function BackofficeTenantsPage() {
+export default function BackofficeTenantsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fromLead?: string }>;
+}) {
   return (
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[#5C5C5C]">Carregando...</div>
       }
     >
-      <BackofficeTenantsContent />
+      <BackofficeTenantsContent searchParams={searchParams} />
     </Suspense>
   );
 }

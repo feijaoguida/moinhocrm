@@ -138,7 +138,7 @@ export async function loginWithPassword(input: {
   }
 
   const preferredMembership =
-    user.memberships.find((m) => m.tenant.slug === "moinho") ?? user.memberships[0];
+    user.memberships.find((m) => m.tenant.slug === "moinhomaquinas") ?? user.memberships[0];
 
   if (!preferredMembership) {
     await recordAuditLog({

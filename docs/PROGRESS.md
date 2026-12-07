@@ -1,7 +1,7 @@
 # PROGRESS.md . Controle de fases e tarefas
 
-**Status geral:** Fases 00–13 concluídas (Ondas 1–4 + SaaS Multi-Tenant Domains & `/backoffice` 100% implementadas, testadas e verificadas).
-**Fase ativa:** Nenhuma (Fase 13 concluída).
+**Status geral:** Fases 00–14 concluídas (Ondas 1–4 + SaaS Multi-Tenant Domains & `/backoffice` + Página de Venda do SaaS na raiz `/` & Migração `moinhomaquinas` 100% implementadas, testadas e verificadas).
+**Fase ativa:** Nenhuma (Fase 14 concluída).
 **Tarefa ativa:** Nenhuma.
 
 ## Regras de progresso
@@ -28,6 +28,7 @@
 | 11 | Front↔Back Parity (Onda 3) | Concluída | Social links, Promoções no público, `/projetos/[slug]`, paridade editorial, categorias/submenus/visibilidade e paginação |
 | 12 | Production Readiness (Onda 4) | Concluída | Auth self-service, `/admin/domains` + multi-tenant UI, S3/R2 + Sharp + Cron ops e E2E Playwright |
 | 13 | SaaS Multi-Tenant Domains & Backoffice | Concluída | Roteamento híbrido (path/subdomínio/domínio próprio), Vercel Domains API + DNS Registro.br, `/backoffice` Super Admin e 3 ambientes (Local/Homolog/Prod) |
+| 14 | SaaS Root Landing & `moinhomaquinas` Migration | Concluída | Migrar `moinho` → `moinhomaquinas`, desvincular raiz da plataforma, publicar Página de Venda do SaaS em `/`, captar `PlatformLead` no `/backoffice/leads` e atualizar testes/cutover |
 
 ## Concluído
 - Definição inicial do produto e do escopo.
@@ -86,12 +87,19 @@
 - 13-02 . Migration `add_tenant_plan_and_domain_verification`, adapter Vercel Domains API (`live`/`mock`), `POST /api/admin/domains/[id]/verify` e guia DNS Registro.br em `/admin/domains`.
 - 13-03 . Portal `/backoffice` do Super Admin (`requirePlatformAdmin`, `/api/backoffice/**`, provisionamento de tenant com admin inicial + starter home, suspensão com revogação de sessões).
 - 13-04 . Documentação dos 3 ambientes (`docs/ambientes-e-deploy-vercel.md`), spec E2E `e2e/backoffice-and-multitenant.spec.ts` e verificação completa.
+- Planejamento da Fase 14 documentado em `docs/plano-acao-saas-landing-e-moinhomaquinas.md`, SpecKit `specs/004-saas-landing-and-moinhomaquinas-migration/` (`spec.md`, `plan.md`, `data-model.md`, `tasks.md`), Harness `harness/tasks/phase-14-saas-landing-and-tenant-migration/` (`14-01`..`14-05`) e `ADR-022`.
+- 14-01 . Script idempotente `pnpm db:migrate-moinhomaquinas` (`src/modules/tenants/migrate-moinho-slug.ts`, `prisma/scripts/migrate-moinho-to-moinhomaquinas.ts`), `prisma/seed.ts` unificado em `moinhomaquinas` sem domínio raiz, preferência de login em `auth/service.ts` e trava `PLATFORM_ROOT_HOST_RESERVED` em `domains/service.ts`.
+- 14-02 . Guarda determinística de raiz em `resolve-tenant.ts`, redirect `308` legado `/moinho/**` → `/moinhomaquinas/**` em `proxy-routing.ts`/`src/proxy.ts`, ramificação em `src/app/(public)/page.tsx`, `layout.tsx` neutro e SEO próprio do SaaS em `robots.txt`/`sitemap.xml`.
+- 14-03 . Página de venda do SaaS **MoinhoCMS** na raiz (`/`) com módulos SSR em `src/components/saas/*`, vitrine navegável para `/moinhomaquinas`, planos sob consulta, FAQ e JSON-LD factual (`Organization`, `SoftwareApplication`, `FAQPage`).
+- 14-04 . Migration `20261207100000_add_platform_leads` (`PlatformLead`), serviço `src/modules/saas/leads-service.ts`, `POST /api/public/saas-leads` (CSRF, rate limit, honeypot, LGPD, SMTP), `SaasLeadForm`, APIs `/api/backoffice/leads/**`, inbox `/backoffice/leads` e conversão pré-preenchida em `/backoffice/tenants?fromLead=<id>`.
+- 14-05 . Atualização dos testes Vitest e Playwright para `/moinhomaquinas`, nova spec `e2e/saas-landing-and-moinhomaquinas.spec.ts`, runbook de cutover em `docs/ambientes-e-deploy-vercel.md` e `docs/operacao-producao.md`, e gate final (`pnpm check`, `pnpm build`, `pnpm test:e2e`) 100% verde.
 
 ## Em andamento
 - Nenhuma tarefa técnica pendente.
 
 ## Próximas tarefas
-- Evolução futura (fora do escopo atual): cobrança/planos pagos com gateway de pagamento sobre `Tenant.planKey` e `Tenant.allowCustomDomains`.
+- Executar em Homologação e Produção na Vercel + Neon o runbook de cutover da Fase 14 (`npx prisma migrate deploy` + `pnpm db:migrate-moinhomaquinas`).
+- Evolução futura (fora do escopo da Fase 14): cobrança/planos pagos com gateway de pagamento sobre `Tenant.planKey` e `Tenant.allowCustomDomains`.
 - Validar e substituir os textos, especificações e imagens do protótipo Google Stitch pelos dados definitivos da Moinho Máquinas via painel `/admin`, quando confirmados pela engenharia/negócio.
 
 ## Bloqueios e pendências de negócio

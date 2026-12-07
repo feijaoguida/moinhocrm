@@ -38,6 +38,13 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  if (decision.action === "redirect") {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = decision.destinationPathname;
+    redirectUrl.search = decision.destinationSearch;
+    return NextResponse.redirect(redirectUrl, decision.status);
+  }
+
   if (decision.action === "rewrite") {
     cleanedHeaders.set(INTERNAL_TENANT_SLUG_HEADER, decision.tenantSlug);
     cleanedHeaders.set(INTERNAL_TENANT_BASE_PATH_HEADER, decision.basePath);

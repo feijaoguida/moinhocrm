@@ -126,5 +126,12 @@
 - **Alternativas:** Expandir `/admin/tenants` dentro do shell editorial do tenant.
 - **Consequências:** Separação clara entre operação da plataforma SaaS (`/backoffice`) e gestão editorial de cada cliente (`/admin`), com evolução limpa para planos e billing no futuro.
 
+## ADR-022 — Separação da Raiz SaaS (Página de Venda + `PlatformLead`) e Migração In-Place `moinho` → `moinhomaquinas` (`14-01`–`14-04`)
+- **Contexto:** Após a Fase 13, o site institucional da Moinho Máquinas ainda ocupava a raiz da plataforma (`localhost:3000/` e `moinhocrm.vercel.app/`) via vínculo de `Domain` sob o slug `"moinho"`. Com a evolução para SaaS multi-tenant, a raiz da plataforma precisa servir a página de venda do próprio SaaS, enquanto a Moinho Máquinas opera como um tenant isolado em `/moinhomaquinas`, `moinhomaquinas.<APP_ROOT_DOMAIN>` e futuro domínio próprio (`moinhomaquinas.com.br`).
+- **Decisão:** (1) Reservar determinísticamente a raiz de hosts da plataforma (`isRootPlatformHost` sem `pathSlug`) para a página de venda do SaaS, impedindo em `resolveTenantByHost` e `createTenantDomain` que qualquer tenant ocupe o host raiz; (2) Migrar o tenant existente `slug: "moinho"` para `"moinhomaquinas"` in-place via script idempotente (`pnpm db:migrate-moinhomaquinas`), preservando 100% dos registros relacionados e adicionando redirect `308` de `/moinho/**` → `/moinhomaquinas/**`; (3) Isolar leads comerciais captados na página de venda do SaaS em tabela dedicada `PlatformLead` gerenciada no `/backoffice/leads`, sem misturá-los à tabela multi-tenant `Lead`.
+- **Alternativas:** Criar um segundo tenant duplicado `"moinhomaquinas"` (perderia dados editados em produção) ou reutilizar a tabela `Lead` com `tenantId` nulo (enfraqueceria o isolamento multi-tenant do Princípio I).
+- **Consequências:** Zero perda de conteúdo na migração de ambientes já publicados, isolamento total entre leads comerciais do SaaS e leads dos clientes, e SEO independente entre a raiz SaaS e os sites dos tenants.
+
+
 
 

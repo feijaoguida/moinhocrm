@@ -16,6 +16,7 @@ interface BackofficeShellProps {
 const BACKOFFICE_LINKS = [
   { href: "/backoffice", label: "Visão Geral SaaS", exact: true },
   { href: "/backoffice/tenants", label: "Tenants (Clientes)", exact: false },
+  { href: "/backoffice/leads", label: "Leads SaaS", exact: false },
 ];
 
 export function BackofficeShell({

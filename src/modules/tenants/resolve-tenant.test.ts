@@ -122,5 +122,9 @@ describe("resolveTenantByHost (integration)", () => {
     );
     expect(spoofed?.tenantId).toBe(tenantB.id);
     expect(spoofed?.resolutionMode).toBe("custom_domain");
+
+    // Platform root hosts without a /<slug> path prefix MUST NEVER resolve to a tenant
+    await expect(resolveTenantByHost("localhost:3000")).resolves.toBeNull();
+    await expect(resolveTenantByHost("moinhocrm.vercel.app")).resolves.toBeNull();
   });
 });

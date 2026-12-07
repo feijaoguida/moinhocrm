@@ -1,8 +1,11 @@
-import { Prisma, PrismaClient } from "@prisma/client";
-import { parseServerEnv, resolveDirectDatabaseUrl, type ServerEnv } from "../src/lib/env";
+import { PrismaClient } from "@prisma/client";
+import { parseServerEnv, resolveDirectDatabaseUrl } from "../src/lib/env";
 import { hashPassword } from "../src/lib/security/password";
 import { PERMISSIONS, SYSTEM_ROLE_DEFINITIONS } from "../src/modules/auth/permissions";
-import { normalizeHostname } from "../src/modules/domains/hostname";
+import {
+  isPlatformRootDomainHostname,
+  migrateMoinhoTenantSlug,
+} from "../src/modules/tenants/migrate-moinho-slug";
 
 const seedEnv = parseServerEnv(process.env);
 const datasourceUrl = resolveDirectDatabaseUrl(seedEnv);
@@ -10,32 +13,6 @@ const datasourceUrl = resolveDirectDatabaseUrl(seedEnv);
 const prisma = new PrismaClient({
   ...(datasourceUrl ? { datasourceUrl } : {}),
 });
-
-function resolveSeedPrimaryHost(env: ServerEnv): string {
-  const isProd = env.NODE_ENV === "production" || env.APP_ENV === "production";
-  if (!isProd) {
-    return normalizeHostname(env.DEFAULT_TENANT_HOST) ?? "localhost";
-  }
-
-  let appUrlHost: string | null = null;
-  try {
-    appUrlHost = normalizeHostname(new URL(env.APP_URL).host);
-  } catch {
-    appUrlHost = null;
-  }
-
-  const candidates = [
-    normalizeHostname(env.APP_ROOT_DOMAIN),
-    appUrlHost,
-    normalizeHostname(env.DEFAULT_TENANT_HOST),
-  ];
-
-  return (
-    candidates.find((host): host is string =>
-      Boolean(host && host !== "localhost" && host !== "127.0.0.1"),
-    ) ?? "moinhocrm.vercel.app"
-  );
-}
 
 async function main() {
   const permissionRecords = new Map<string, string>();
@@ -52,48 +29,45 @@ async function main() {
     permissionRecords.set(record.key, record.id);
   }
 
+  // Reconcile legacy "moinho" tenant slug -> "moinhomaquinas" without data loss
+  const migrationResult = await migrateMoinhoTenantSlug(prisma, seedEnv);
+  if (migrationResult.status === "conflict") {
+    throw new Error(migrationResult.reason);
+  }
+
   const tenant = await prisma.tenant.upsert({
-    where: { slug: "moinho" },
+    where: { slug: "moinhomaquinas" },
     update: {
       name: "Moinho Máquinas",
       status: "ACTIVE",
+      planKey: "starter",
+      allowCustomDomains: true,
       locale: "pt-BR",
       timezone: "America/Sao_Paulo",
     },
     create: {
       name: "Moinho Máquinas",
-      slug: "moinho",
+      slug: "moinhomaquinas",
       status: "ACTIVE",
+      planKey: "starter",
+      allowCustomDomains: true,
       locale: "pt-BR",
       timezone: "America/Sao_Paulo",
     },
     select: { id: true, slug: true },
   });
 
-  const primaryHost = resolveSeedPrimaryHost(seedEnv);
-  await prisma.domain.upsert({
-    where: { hostname: primaryHost },
-    update: {
-      tenantId: tenant.id,
-      isPrimary: true,
-      status: "ACTIVE",
-      verifiedAt: new Date(),
-    },
-    create: {
-      tenantId: tenant.id,
-      hostname: primaryHost,
-      isPrimary: true,
-      status: "ACTIVE",
-      verifiedAt: new Date(),
-    },
+  // Ensure platform root hosts (localhost, *.vercel.app, APP_ROOT_DOMAIN) are NEVER bound to a tenant
+  const existingTenantDomains = await prisma.domain.findMany({
+    where: { tenantId: tenant.id },
+    select: { id: true, hostname: true },
   });
-
-  if (primaryHost !== "localhost") {
+  const rootDomainIds = existingTenantDomains
+    .filter((d) => isPlatformRootDomainHostname(d.hostname, seedEnv))
+    .map((d) => d.id);
+  if (rootDomainIds.length > 0) {
     await prisma.domain.deleteMany({
-      where: {
-        tenantId: tenant.id,
-        hostname: { in: ["localhost", "127.0.0.1"] },
-      },
+      where: { id: { in: rootDomainIds } },
     });
   }
 
@@ -190,6 +164,7 @@ async function main() {
   });
 
   const extraMoinhoUsers = [
+    { email: "admin@moinhomaquinas.com.br", name: "Admin Moinho Máquinas", roleId: adminRoleId },
     { email: "editor@moinho.local", name: "Editor Moinho", roleId: editorRoleId },
     { email: "comercial@moinho.local", name: "Comercial Moinho", roleId: commercialRoleId },
   ];
@@ -941,223 +916,8 @@ async function main() {
     }
   }
 
-  // Seed company tenant: moinhomaquinas (accessible via /moinhomaquinas or subdomain)
-  const companyTenant = await prisma.tenant.upsert({
-    where: { slug: "moinhomaquinas" },
-    update: {
-      name: "Moinho Máquinas",
-      status: "ACTIVE",
-      planKey: "starter",
-      allowCustomDomains: true,
-      locale: "pt-BR",
-      timezone: "America/Sao_Paulo",
-    },
-    create: {
-      name: "Moinho Máquinas",
-      slug: "moinhomaquinas",
-      status: "ACTIVE",
-      planKey: "starter",
-      allowCustomDomains: true,
-      locale: "pt-BR",
-      timezone: "America/Sao_Paulo",
-    },
-    select: { id: true, slug: true, name: true },
-  });
-
-  await prisma.siteSetting.upsert({
-    where: { tenantId: companyTenant.id },
-    update: {
-      brandName: "Moinho Máquinas",
-      tagline: "Soluções em fábricas e máquinas para ração, sal mineral e proteinado.",
-      contactEmail: "moinhomaquinas@gmail.com",
-    },
-    create: {
-      tenantId: companyTenant.id,
-      brandName: "Moinho Máquinas",
-      tagline: "Soluções em fábricas e máquinas para ração, sal mineral e proteinado.",
-      contactEmail: "moinhomaquinas@gmail.com",
-    },
-  });
-
-  const companyRoles = new Map<string, string>();
-  for (const roleDef of SYSTEM_ROLE_DEFINITIONS) {
-    const role = await prisma.role.upsert({
-      where: {
-        tenantId_key: {
-          tenantId: companyTenant.id,
-          key: roleDef.key,
-        },
-      },
-      update: {
-        name: roleDef.name,
-        description: roleDef.description,
-        isSystem: true,
-      },
-      create: {
-        tenantId: companyTenant.id,
-        key: roleDef.key,
-        name: roleDef.name,
-        description: roleDef.description,
-        isSystem: true,
-      },
-      select: { id: true, key: true },
-    });
-    companyRoles.set(role.key, role.id);
-
-    const permissionIds = roleDef.permissions
-      .map((key) => permissionRecords.get(key))
-      .filter((id): id is string => Boolean(id));
-
-    await prisma.rolePermission.deleteMany({
-      where: { roleId: role.id },
-    });
-
-    if (permissionIds.length > 0) {
-      await prisma.rolePermission.createMany({
-        data: permissionIds.map((permissionId) => ({
-          roleId: role.id,
-          permissionId,
-        })),
-        skipDuplicates: true,
-      });
-    }
-  }
-
-  const companyAdminRoleId = companyRoles.get("TENANT_ADMIN");
-  if (!companyAdminRoleId) {
-    throw new Error("TENANT_ADMIN role for moinhomaquinas was not seeded.");
-  }
-
-  const companyAdminUser = await prisma.user.upsert({
-    where: { email: "admin@moinhomaquinas.com.br" },
-    update: {
-      name: "Admin Moinho Máquinas",
-      passwordHash: defaultPasswordHash,
-      isActive: true,
-      isPlatformAdmin: false,
-    },
-    create: {
-      email: "admin@moinhomaquinas.com.br",
-      name: "Admin Moinho Máquinas",
-      passwordHash: defaultPasswordHash,
-      isActive: true,
-      isPlatformAdmin: false,
-    },
-    select: { id: true, email: true },
-  });
-
-  await prisma.membership.upsert({
-    where: {
-      userId_tenantId: {
-        userId: companyAdminUser.id,
-        tenantId: companyTenant.id,
-      },
-    },
-    update: {
-      roleId: companyAdminRoleId,
-      status: "ACTIVE",
-    },
-    create: {
-      userId: companyAdminUser.id,
-      tenantId: companyTenant.id,
-      roleId: companyAdminRoleId,
-      status: "ACTIVE",
-    },
-  });
-
-  await prisma.membership.upsert({
-    where: {
-      userId_tenantId: {
-        userId: adminUser.id,
-        tenantId: companyTenant.id,
-      },
-    },
-    update: {
-      roleId: companyAdminRoleId,
-      status: "ACTIVE",
-    },
-    create: {
-      userId: adminUser.id,
-      tenantId: companyTenant.id,
-      roleId: companyAdminRoleId,
-      status: "ACTIVE",
-    },
-  });
-
-  const existingCompanyHome = await prisma.page.findUnique({
-    where: { tenantId_slug: { tenantId: companyTenant.id, slug: "home" } },
-    select: { id: true },
-  });
-
-  if (!existingCompanyHome) {
-    const now = new Date();
-    const companyHome = await prisma.page.create({
-      data: {
-        tenantId: companyTenant.id,
-        title: "Início",
-        slug: "home",
-        summary: "Página inicial oficial de Moinho Máquinas.",
-        templateKey: "default",
-        status: "PUBLISHED",
-        publishedAt: now,
-        createdByUserId: companyAdminUser.id,
-        updatedByUserId: companyAdminUser.id,
-      },
-      select: { id: true, title: true, slug: true, summary: true, templateKey: true },
-    });
-
-    const heroSec = await prisma.pageSection.create({
-      data: {
-        tenantId: companyTenant.id,
-        pageId: companyHome.id,
-        type: "hero",
-        position: 0,
-        variant: "default",
-        isVisible: true,
-        data: {
-          eyebrow: "Site Oficial",
-          headline: "Moinho Máquinas",
-          subheadline:
-            "Soluções em fábricas e máquinas para ração, sal mineral e proteinado. Configure este site pelo painel administrativo.",
-          primaryCta: { label: "Equipamentos", href: "/equipamentos" },
-          secondaryCta: { label: "Contato", href: "/contato" },
-        },
-      },
-      select: { id: true, type: true, variant: true, isVisible: true, data: true },
-    });
-
-    const rev = await prisma.pageRevision.create({
-      data: {
-        tenantId: companyTenant.id,
-        pageId: companyHome.id,
-        version: 1,
-        title: companyHome.title,
-        slug: companyHome.slug,
-        summary: companyHome.summary,
-        templateKey: companyHome.templateKey,
-        status: "PUBLISHED",
-        snapshot: {
-          meta: {
-            title: companyHome.title,
-            slug: companyHome.slug,
-            summary: companyHome.summary,
-            templateKey: companyHome.templateKey,
-          },
-          sections: [heroSec],
-        } as unknown as Prisma.InputJsonValue,
-        createdByUserId: companyAdminUser.id,
-      },
-      select: { id: true },
-    });
-
-    await prisma.page.update({
-      where: { id: companyHome.id },
-      data: { publishedRevisionId: rev.id, hasUnpublishedChanges: false },
-    });
-  }
-
   console.log(
-    `Seed concluído: host=${primaryHost}, tenants=[${tenant.slug}, ${companyTenant.slug}], users=[${adminUser.email}, editor@moinho.local, comercial@moinho.local, ${companyAdminUser.email}]`,
+    `Seed concluído: tenant=${tenant.slug} (acesso via /${tenant.slug} ou subdomínio), users=[${adminUser.email}, admin@moinhomaquinas.com.br, editor@moinho.local, comercial@moinho.local]`,
   );
 }
 

@@ -215,4 +215,39 @@ describe("proxy-routing and reserved-slugs", () => {
       }),
     ).toEqual({ action: "next" });
   });
+
+  it("redirects legacy /moinho and /moinho/** paths to /moinhomaquinas with 308 when migrated", async () => {
+    const knownSlugs = new Set(["moinhomaquinas"]);
+    const tenantSlugExists = async (slug: string) => knownSlugs.has(slug);
+
+    expect(
+      await decideProxyRouting({
+        hostname: "moinhocrm.vercel.app",
+        pathname: "/moinho",
+        search: "",
+        env: PROD_VERCEL_ENV,
+        tenantSlugExists,
+      }),
+    ).toEqual({
+      action: "redirect",
+      destinationPathname: "/moinhomaquinas",
+      destinationSearch: "",
+      status: 308,
+    });
+
+    expect(
+      await decideProxyRouting({
+        hostname: "localhost:3000",
+        pathname: "/moinho/equipamentos",
+        search: "?categoria=moinhos",
+        env: LOCAL_ENV,
+        tenantSlugExists,
+      }),
+    ).toEqual({
+      action: "redirect",
+      destinationPathname: "/moinhomaquinas/equipamentos",
+      destinationSearch: "?categoria=moinhos",
+      status: 308,
+    });
+  });
 });

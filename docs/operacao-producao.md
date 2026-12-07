@@ -57,3 +57,13 @@ Todos os uploads de imagem (`JPEG`, `PNG`, `WebP`) passam automaticamente por `o
 - Auto-orientação respeitando a tag EXIF original.
 - Redimensionamento proporcional com teto de `2400px` sem ampliar imagens menores.
 
+---
+
+## 4. Migração de Tenant `moinho` → `moinhomaquinas` e Raiz SaaS
+
+A raiz da plataforma (`https://moinhocrm.vercel.app/` ou `APP_ROOT_DOMAIN`) é reservada permanentemente à **Página de Venda do MoinhoCMS** (protegida em `resolveTenantByHost` e `createTenantDomain`), enquanto o site da Moinho Máquinas opera sob `/moinhomaquinas`, subdomínio ou domínio próprio (`moinhomaquinas.com.br`).
+
+- **Notificação SMTP de leads comerciais do SaaS (opcional):** defina `PLATFORM_LEAD_NOTIFICATION_EMAIL` (ou reutilize `SMTP_FROM` / `SMTP_USER`) para receber alertas de novos pedidos enviados pela página raiz (`POST /api/public/saas-leads`).
+- **Migração de ambientes existentes:** após `npx prisma migrate deploy`, rode `pnpm db:migrate-moinhomaquinas` (idempotente) — veja o checklist completo em [`docs/ambientes-e-deploy-vercel.md`](ambientes-e-deploy-vercel.md#6-runbook-de-cutover--raiz-saas--e-migração-moinho--moinhomaquinas).
+
+

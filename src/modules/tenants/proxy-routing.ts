@@ -24,6 +24,10 @@ export type ProxyRoutingEnv = Pick<
   | "VERCEL_PROJECT_PRODUCTION_URL"
 >;
 
+export const LEGACY_TENANT_SLUG_REDIRECTS: Record<string, string> = {
+  moinho: "moinhomaquinas",
+};
+
 export type ProxyRoutingDecision =
   | { action: "next" }
   | {
@@ -32,6 +36,12 @@ export type ProxyRoutingDecision =
       rewriteSearch: string;
       tenantSlug: string;
       basePath: string;
+    }
+  | {
+      action: "redirect";
+      destinationPathname: string;
+      destinationSearch: string;
+      status: 308;
     };
 
 /**
@@ -177,6 +187,17 @@ export async function decideProxyRouting(input: {
 
   const exists = await input.tenantSlugExists(firstSegment);
   if (!exists) {
+    const legacyTarget = LEGACY_TENANT_SLUG_REDIRECTS[firstSegment];
+    if (legacyTarget && (await input.tenantSlugExists(legacyTarget))) {
+      const destinationPathname =
+        restSegments.length > 0 ? `/${legacyTarget}/${restSegments.join("/")}` : `/${legacyTarget}`;
+      return {
+        action: "redirect",
+        destinationPathname,
+        destinationSearch: input.search,
+        status: 308,
+      };
+    }
     return { action: "next" };
   }
 
