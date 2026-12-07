@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 
 export interface MediaRow {
   id: string;
@@ -14,6 +15,8 @@ export interface MediaRow {
 
 export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = extractAdminBasePathFromPathname(pathname);
   const [assets, setAssets] = useState<MediaRow[]>(initialAssets);
   const [nextCursor, setNextCursor] = useState<string | null>(
     initialAssets.length >= 50 ? (initialAssets[initialAssets.length - 1]?.id ?? null) : null,
@@ -34,7 +37,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function refreshList() {
-    const res = await fetch("/api/admin/media?limit=50");
+    const res = await adminFetch("/api/admin/media?limit=50");
     if (res.ok) {
       const data = (await res.json()) as { assets: MediaRow[]; nextCursor?: string | null };
       setAssets(data.assets);
@@ -47,7 +50,9 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
     if (!nextCursor) return;
     setIsLoadingMore(true);
     try {
-      const res = await fetch(`/api/admin/media?limit=50&cursor=${encodeURIComponent(nextCursor)}`);
+      const res = await adminFetch(
+        `/api/admin/media?limit=50&cursor=${encodeURIComponent(nextCursor)}`,
+      );
       if (res.ok) {
         const data = (await res.json()) as { assets: MediaRow[]; nextCursor?: string | null };
         setAssets((prev) => [...prev, ...data.assets]);
@@ -77,7 +82,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
         }
         formData.append("visibility", uploadVisibility);
 
-        const res = await fetch("/api/admin/media", {
+        const res = await adminFetch("/api/admin/media", {
           method: "POST",
           body: formData,
         });
@@ -120,7 +125,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
 
   async function handleSaveAlt(id: string) {
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/media/${id}`, {
+    const res = await adminFetch(`/api/admin/media/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ altText: editingAltValue.trim() || null }),
@@ -137,7 +142,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
   async function handleToggleVisibility(asset: MediaRow) {
     setErrorMessage(null);
     const nextVis = asset.visibility === "PRIVATE" ? "PUBLIC" : "PRIVATE";
-    const res = await fetch(`/api/admin/media/${asset.id}`, {
+    const res = await adminFetch(`/api/admin/media/${asset.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ visibility: nextVis }),
@@ -153,7 +158,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
   }
 
   async function handleCopyUrl(id: string) {
-    const url = `/api/media/${id}`;
+    const url = withTenantApiPath(basePath, `/api/media/${id}`);
     try {
       await navigator.clipboard.writeText(url);
       setCopiedId(id);
@@ -167,7 +172,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
     setErrorMessage(null);
     let warning = "";
     try {
-      const usageRes = await fetch(`/api/admin/media/${asset.id}/usage`);
+      const usageRes = await adminFetch(`/api/admin/media/${asset.id}/usage`);
       if (usageRes.ok) {
         const { usage } = (await usageRes.json()) as {
           usage?: { totalReferences?: number };
@@ -182,7 +187,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
     if (!window.confirm(`Deseja excluir "${asset.originalFilename}" permanentemente?${warning}`)) {
       return;
     }
-    const res = await fetch(`/api/admin/media/${asset.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/media/${asset.id}`, { method: "DELETE" });
     if (!res.ok) {
       setErrorMessage("Erro ao excluir mídia.");
       return;
@@ -358,7 +363,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                 className="flex flex-col overflow-hidden rounded-lg border border-[#D4D6D9] bg-white"
               >
                 <a
-                  href={`/api/media/${asset.id}`}
+                  href={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-40 items-center justify-center overflow-hidden bg-[#241F21]"
@@ -366,7 +371,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                   {isImage ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                      src={`/api/media/${asset.id}`}
+                      src={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                       alt={asset.altText ?? asset.originalFilename}
                       className="h-full w-full object-cover transition-transform hover:scale-105"
                       loading="lazy"
@@ -500,7 +505,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                           {isImage ? (
                             /* eslint-disable-next-line @next/next/no-img-element */
                             <img
-                              src={`/api/media/${asset.id}`}
+                              src={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                               alt={asset.altText ?? asset.originalFilename}
                               className="h-full w-full object-cover"
                             />
@@ -509,7 +514,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                           )}
                         </div>
                         <a
-                          href={`/api/media/${asset.id}`}
+                          href={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="font-medium text-[#A34C00] underline hover:text-[#241F21]"

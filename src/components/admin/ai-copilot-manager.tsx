@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ReadableAIOutput } from "@/components/admin/ai-assist-button";
+import { adminFetch } from "@/lib/admin/paths";
 import {
   AI_PROVIDERS,
   AI_TASK_LABELS,
@@ -64,7 +65,7 @@ export function AICopilotManager({
   const [isGenerating, setIsGenerating] = useState(false);
 
   async function reloadGenerations() {
-    const res = await fetch("/api/admin/ai/generations");
+    const res = await adminFetch("/api/admin/ai/generations");
     if (res.ok) {
       const body = (await res.json()) as { generations: AIGenerationRow[] };
       setGenerations(body.generations);
@@ -87,7 +88,7 @@ export function AICopilotManager({
       payload.apiKey = apiKey.trim();
     }
 
-    const res = await fetch("/api/admin/ai/config", {
+    const res = await adminFetch("/api/admin/ai/config", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -119,7 +120,7 @@ export function AICopilotManager({
         .map((line) => line.trim())
         .filter(Boolean);
 
-      const res = await fetch("/api/admin/ai/generations", {
+      const res = await adminFetch("/api/admin/ai/generations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -149,7 +150,7 @@ export function AICopilotManager({
   }
 
   async function handleReview(id: string, decision: "ACCEPTED" | "DISCARDED") {
-    const res = await fetch(`/api/admin/ai/generations/${id}/review`, {
+    const res = await adminFetch(`/api/admin/ai/generations/${id}/review`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ decision }),

@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import type { ThemeKey } from "@/modules/themes/registry";
 
 export function QuoteRequestForm({
   productId,
   productName,
   source = "contact-form",
   variant = "default",
+  themeKey = "industrial-default",
   whatsappHref,
   basePath = "",
 }: {
@@ -15,6 +17,7 @@ export function QuoteRequestForm({
   productName?: string;
   source?: string;
   variant?: "default" | "sidebar";
+  themeKey?: ThemeKey;
   whatsappHref?: string;
   basePath?: string;
 }) {
@@ -31,6 +34,7 @@ export function QuoteRequestForm({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isSidebar = variant === "sidebar";
+  const isAqua = themeKey === "aqua-clean";
   const resolvedWhatsappHref = whatsappHref
     ? productName
       ? `${whatsappHref}?text=${encodeURIComponent(`Tenho interesse no equipamento ${productName}`)}`
@@ -257,7 +261,9 @@ export function QuoteRequestForm({
           type="submit"
           disabled={status === "submitting"}
           className={`rounded px-5 py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-60 ${
-            isSidebar ? "w-full bg-[#F58321] text-[#241F21]" : "bg-[#F58321] text-[#241F21]"
+            isSidebar ? "w-full " : ""
+          }${
+            isAqua ? "bg-[#005BC0] text-white hover:bg-[#0B2D6B]" : "bg-[#F58321] text-[#241F21]"
           }`}
         >
           {status === "submitting"

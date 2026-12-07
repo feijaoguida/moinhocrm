@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminFetch } from "@/lib/admin/paths";
 
 export interface MenuData {
   id: string;
@@ -168,7 +169,7 @@ export function MenusManager({
     setErrorMessage(null);
     setIsSaving(true);
     try {
-      const res = await fetch("/api/admin/menus", {
+      const res = await adminFetch("/api/admin/menus", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: activeKey, name: current.name, items: current.items }),

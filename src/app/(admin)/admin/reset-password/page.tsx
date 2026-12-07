@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { adminFetch, resolveClientTenantBasePath, withAdminPath } from "@/lib/admin/paths";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -26,7 +27,7 @@ function ResetPasswordForm() {
     }
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/reset-password", {
+      const res = await adminFetch("/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword }),
@@ -62,7 +63,7 @@ function ResetPasswordForm() {
               Senha redefinida com sucesso! Faça login com sua nova senha.
             </p>
             <Link
-              href="/admin/login"
+              href={withAdminPath(resolveClientTenantBasePath(), "/login")}
               className="block w-full rounded-md bg-[#F58321] py-2.5 text-center text-xs font-bold uppercase text-[#241F21]"
             >
               Ir para o login

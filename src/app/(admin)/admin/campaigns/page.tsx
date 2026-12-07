@@ -1,26 +1,25 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { CampaignsManager } from "@/components/admin/campaigns-manager";
 import { prisma } from "@/lib/prisma";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listBanners, listProjectCases, listPromotions } from "@/modules/campaigns/service";
 import { listMediaAssets } from "@/modules/media/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminCampaignsContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext(["campaigns.manage", "articles.manage"]);
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "campaigns.manage")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Campanhas">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Campanhas">
         <p className="text-sm text-red-600">Sem permissão para gerenciar campanhas.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [banners, promotions, projects, assets, pages] = await Promise.all([
     listBanners(auth.tenantId),
@@ -45,6 +44,7 @@ async function AdminCampaignsContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Campanhas & Cases"
       description="Gerencie banners, promoções comerciais reais e projetos/cases com textos e imagens."
     >

@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 
 export interface MediaAssetItem {
   id: string;
@@ -59,6 +61,7 @@ function MediaPickerModalContent({
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const basePath = extractAdminBasePathFromPathname(usePathname());
 
   useEffect(() => {
     let active = true;
@@ -71,7 +74,7 @@ function MediaPickerModalContent({
       if (search.trim()) {
         params.set("search", search.trim());
       }
-      const res = await fetch(`/api/admin/media?${params.toString()}`);
+      const res = await adminFetch(`/api/admin/media?${params.toString()}`);
       if (res.ok && active) {
         const data = (await res.json()) as { assets: MediaAssetItem[] };
         setAssets(data.assets);
@@ -95,7 +98,7 @@ function MediaPickerModalContent({
         const formData = new FormData();
         formData.append("file", file);
         formData.append("altText", file.name.replace(/\.[^.]+$/, ""));
-        const res = await fetch("/api/admin/media", {
+        const res = await adminFetch("/api/admin/media", {
           method: "POST",
           body: formData,
         });
@@ -291,7 +294,7 @@ function MediaPickerModalContent({
                       {isImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={`/api/media/${asset.id}`}
+                          src={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                           alt={asset.altText ?? asset.originalFilename}
                           className="h-full w-full object-cover"
                           loading="lazy"

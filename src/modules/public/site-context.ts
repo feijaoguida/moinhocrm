@@ -3,6 +3,7 @@ import { buildBaseOrigin } from "@/modules/seo/metadata";
 import { getTenantSiteSettings } from "@/modules/seo/service";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
 import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
+import { normalizeThemeKey, resolveTenantDefaultLogos } from "@/modules/themes/registry";
 
 export function buildWhatsappHref(
   whatsappNumber?: string | null,
@@ -41,21 +42,28 @@ export async function loadPublicSiteContext() {
   const basePath = tenant.basePath;
   const siteUrl = `${baseOrigin}${basePath}`;
   const brandName = settings.brandName?.trim() || tenant.name;
+  const themeKey = normalizeThemeKey(settings.themeKey);
+  const defaultLogos = resolveTenantDefaultLogos(themeKey, tenant.slug);
   const whatsappHref = buildWhatsappHref(settings.whatsappNumber, settings.contactPhone);
   const logoUrl = settings.logoMediaId
     ? withBasePath(basePath, `/api/media/${settings.logoMediaId}`)
-    : "/images/moinho/logo-moinho.webp";
+    : defaultLogos.light;
+  const darkLogoUrl = settings.logoMediaId
+    ? withBasePath(basePath, `/api/media/${settings.logoMediaId}`)
+    : defaultLogos.dark;
   const socialLinks = extractSafeSocialLinks(settings.socialLinks);
 
   return {
     tenant,
     settings,
+    themeKey,
     brandName,
     baseOrigin,
     basePath,
     siteUrl,
     whatsappHref,
     logoUrl,
+    darkLogoUrl,
     socialLinks,
     menuItems: headerMenu?.items ?? [],
     footerMenuItems: footerMenu?.items ?? [],
@@ -66,6 +74,7 @@ export type PublicSiteContext = NonNullable<Awaited<ReturnType<typeof loadPublic
 
 export function shellPropsFromContext(ctx: PublicSiteContext) {
   return {
+    themeKey: ctx.themeKey,
     brandName: ctx.brandName,
     baseOrigin: ctx.baseOrigin,
     basePath: ctx.basePath,
@@ -73,6 +82,7 @@ export function shellPropsFromContext(ctx: PublicSiteContext) {
     contactPhone: ctx.settings.contactPhone,
     whatsappHref: ctx.whatsappHref,
     logoUrl: ctx.logoUrl,
+    darkLogoUrl: ctx.darkLogoUrl,
     address: ctx.settings.address,
     tagline: ctx.settings.tagline,
     socialLinks: ctx.socialLinks,

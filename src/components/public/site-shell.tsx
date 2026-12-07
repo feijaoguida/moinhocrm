@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FloatingWhatsappButton } from "@/components/public/floating-whatsapp-button";
 import { MobileNav } from "@/components/public/mobile-nav";
 import { JsonLdScript } from "@/components/seo/json-ld-script";
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/modules/seo/json-ld";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import type { ThemeKey } from "@/modules/themes/registry";
 
 export interface PublicMenuItem {
   id: string;
@@ -25,6 +27,7 @@ const FALLBACK_NAV: readonly { label: string; href: string }[] = [
 ];
 
 export function PublicSiteShell({
+  themeKey = "industrial-default",
   brandName,
   baseOrigin,
   basePath = "",
@@ -32,6 +35,7 @@ export function PublicSiteShell({
   contactPhone,
   whatsappHref: explicitWhatsappHref,
   logoUrl,
+  darkLogoUrl,
   address,
   tagline,
   socialLinks,
@@ -39,6 +43,7 @@ export function PublicSiteShell({
   footerMenuItems,
   children,
 }: {
+  themeKey?: ThemeKey;
   brandName: string;
   baseOrigin: string;
   basePath?: string;
@@ -46,6 +51,7 @@ export function PublicSiteShell({
   contactPhone?: string | null;
   whatsappHref?: string | null;
   logoUrl?: string | null;
+  darkLogoUrl?: string | null;
   address?: string | null;
   tagline?: string | null;
   socialLinks?: Record<string, string>;
@@ -53,6 +59,7 @@ export function PublicSiteShell({
   footerMenuItems?: readonly PublicMenuItem[];
   children: ReactNode;
 }) {
+  const isAqua = themeKey === "aqua-clean";
   const rawNavItems =
     menuItems.length > 0
       ? menuItems
@@ -98,14 +105,162 @@ export function PublicSiteShell({
 
   const phoneDigits = contactPhone?.replace(/\D+/g, "") ?? "";
   const homeHref = withBasePath(basePath, "/");
-  const contactHref = withBasePath(basePath, "/contato");
+  const contactHref = withBasePath(basePath, isAqua ? "/sobre-contato#orcamento" : "/contato");
   const siteUrl = `${baseOrigin}${basePath}`;
   const whatsappHref =
     explicitWhatsappHref ??
     (phoneDigits.length >= 10
       ? `https://wa.me/${phoneDigits.length <= 11 ? `55${phoneDigits}` : phoneDigits}`
-      : contactHref);
-  const resolvedLogo = logoUrl || "/images/moinho/logo-moinho.webp";
+      : isAqua
+        ? null
+        : contactHref);
+  const resolvedLogo = logoUrl || null;
+  const resolvedDarkLogo = darkLogoUrl || resolvedLogo;
+
+  if (isAqua) {
+    return (
+      <div
+        data-theme="aqua-clean"
+        className="flex min-h-screen flex-col bg-white text-[#0B2D6B] font-sans selection:bg-[#E6F4FF] selection:text-[#0B2D6B]"
+      >
+        <JsonLdScript
+          data={buildOrganizationJsonLd({
+            name: brandName,
+            url: siteUrl,
+            email: contactEmail,
+            phone: contactPhone,
+          })}
+        />
+        <JsonLdScript data={buildWebSiteJsonLd({ name: brandName, url: siteUrl })} />
+
+        <header className="sticky top-0 z-30 border-b border-[#DCE2F3] bg-white">
+          <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+            <Link
+              href={homeHref}
+              className="flex shrink-0 items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF]"
+              aria-label={`${brandName} — Página inicial`}
+            >
+              {resolvedLogo ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={resolvedLogo} alt={brandName} className="h-11 w-auto object-contain" />
+              ) : (
+                <span className="font-display text-xl font-bold text-[#0B2D6B]">{brandName}</span>
+              )}
+            </Link>
+
+            <nav aria-label="Navegação principal" className="hidden items-center gap-6 lg:flex">
+              {navLinks.map((item, idx) =>
+                item.openInNewTab ? (
+                  <a
+                    key={`${item.href}-${idx}`}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[15px] font-semibold text-[#404754] transition-colors duration-150 hover:text-[#005BC0]"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={`${item.href}-${idx}`}
+                    href={item.href}
+                    className={`text-[15px] font-semibold transition-colors duration-150 hover:text-[#005BC0] ${
+                      idx === 0 ? "text-[#0B2D6B]" : "text-[#404754]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              <Link
+                href={contactHref}
+                className="hidden items-center justify-center rounded-lg bg-[#005BC0] px-6 py-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B2D6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] focus-visible:ring-offset-2 sm:inline-flex"
+              >
+                Solicitar orçamento
+              </Link>
+              <MobileNav items={navLinks} contactHref={contactHref} themeKey={themeKey} />
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1">{children}</main>
+
+        <footer className="bg-[#0B2D6B] pb-24 pt-12 text-white">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 md:grid-cols-12 md:px-6">
+            <div className="flex flex-col gap-4 md:col-span-5">
+              <div className="flex items-center gap-2">
+                {resolvedDarkLogo ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={resolvedDarkLogo}
+                    alt={`${brandName} — Versão Fundo Escuro`}
+                    className="h-10 w-auto object-contain"
+                  />
+                ) : (
+                  <span className="font-display text-2xl font-bold text-white">{brandName}</span>
+                )}
+              </div>
+              <p className="max-w-sm text-sm leading-5 text-white/80">
+                {tagline ||
+                  "Água de qualidade para todos os espaços. Mais de 10 anos atendendo escolas, igrejas, empresas e residências em Goiás e em todo o Brasil."}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-2 md:col-span-3">
+              <h3 className="text-base font-semibold text-white">Navegação</h3>
+              <ul className="flex flex-col gap-1.5 text-sm text-white/80">
+                {footerLinks.map((item, idx) => (
+                  <li key={`${item.href}-foot-${idx}`}>
+                    {item.openInNewTab ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-white"
+                      >
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link href={item.href} className="hover:text-white">
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col gap-2 md:col-span-4">
+              <h3 className="text-base font-semibold text-white">Atendimento e Sede</h3>
+              <p className="text-sm text-white/80">
+                {address || "Trindade, Goiás — Despacho para todo o Brasil"}
+              </p>
+              {contactEmail ? (
+                <p className="text-sm text-white/80">E-mail: {contactEmail}</p>
+              ) : null}
+              {contactPhone ? (
+                <p className="text-sm text-white/80">Telefone / WhatsApp: {contactPhone}</p>
+              ) : (
+                <p className="text-sm text-white/70">
+                  WhatsApp e telefone configuráveis no painel do projeto.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="mx-auto mt-8 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-white/15 px-4 pt-6 text-sm text-white/70 sm:flex-row md:px-6">
+            <p>© {brandName}. Todos os direitos reservados.</p>
+            <p>Qualidade, bem-estar e água sempre ao seu alcance.</p>
+          </div>
+        </footer>
+
+        <FloatingWhatsappButton whatsappHref={whatsappHref} brandName={brandName} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#241F21]">
@@ -122,12 +277,18 @@ export function PublicSiteShell({
       <header className="sticky top-0 z-40 border-b border-[#D4D6D9] bg-white">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 lg:px-6">
           <Link href={homeHref} className="flex shrink-0 items-center" aria-label={brandName}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={resolvedLogo}
-              alt={brandName}
-              className="h-10 w-auto object-contain md:h-11"
-            />
+            {resolvedLogo ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={resolvedLogo}
+                alt={brandName}
+                className="h-10 w-auto object-contain md:h-11"
+              />
+            ) : (
+              <span className="font-display text-2xl font-bold uppercase tracking-tight text-[#241F21]">
+                {brandName}
+              </span>
+            )}
           </Link>
 
           <nav aria-label="Navegação principal" className="hidden items-center gap-6 lg:flex">
@@ -206,7 +367,7 @@ export function PublicSiteShell({
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
-            {whatsappHref.startsWith("https://") ? (
+            {whatsappHref?.startsWith("https://") ? (
               <a
                 href={whatsappHref}
                 target="_blank"

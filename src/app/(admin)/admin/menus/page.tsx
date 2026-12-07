@@ -1,31 +1,31 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { MenusManager } from "@/components/admin/menus-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listMenus } from "@/modules/menus/service";
 import { listPages } from "@/modules/pages/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminMenusContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext(["pages.read", "pages.update", "settings.manage"]);
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "pages.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Menus">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Menus">
         <p className="text-sm text-red-600">Sem permissão para visualizar menus.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [menus, pages] = await Promise.all([listMenus(auth.tenantId), listPages(auth.tenantId)]);
 
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Menus de Navegação"
       description="Configure os links do cabeçalho e rodapé com reordenação e seleção de páginas."
     >

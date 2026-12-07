@@ -85,6 +85,14 @@ async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ pla
     : [];
 
   const dynamicData = {
+    themeKey: ctx.themeKey,
+    tenantSlug: ctx.tenant.slug,
+    siteSettings: {
+      brandName: ctx.brandName,
+      contactEmail: ctx.settings.contactEmail,
+      contactPhone: ctx.settings.contactPhone,
+      address: ctx.settings.address,
+    },
     products,
     categories,
     projects,

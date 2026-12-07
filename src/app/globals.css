@@ -13,3 +13,25 @@
   --color-brand-muted: #5c5c5c;
   --color-brand-dark-muted: #b8b5b7;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+[data-theme="aqua-clean"] {
+  --font-display: var(--font-wix-madefor), sans-serif;
+  --font-sans: var(--font-instrument-sans), sans-serif;
+  --font-mono: var(--font-red-hat-mono), monospace;
+  --color-primary: #0b2d6b;
+  --color-action: #005bc0;
+  --color-azul-principal: #007bff;
+  --color-azul-agua: #25b8e8;
+  --color-primary-container: #e6f4ff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f8fafc;
+  --color-outline-subtle: #dce2f3;
+  --color-outline: #c0c7d6;
+  --color-text-secondary: #404754;
+  --color-text-muted: #585f6c;
+  --color-whatsapp: #15803d;
+}

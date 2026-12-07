@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { adminFetch } from "@/lib/admin/paths";
 
 export interface AuditLogRow {
   id: string;
@@ -38,7 +39,7 @@ export function AuditViewer({ initialLogs }: { initialLogs: AuditLogRow[] }) {
       if (to) params.set("to", to);
       params.set("limit", "60");
       if (cursor) params.set("cursor", cursor);
-      const res = await fetch(`/api/admin/audit?${params.toString()}`);
+      const res = await adminFetch(`/api/admin/audit?${params.toString()}`);
       if (res.ok) {
         const body = (await res.json()) as {
           logs: AuditLogRow[];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { adminFetch } from "@/lib/admin/paths";
 import type { AITaskType } from "@/modules/ai/metadata";
 
 const FIELD_LABELS: Record<string, string> = {
@@ -115,7 +116,7 @@ export function AiAssistButton({
     setResult(null);
 
     try {
-      const res = await fetch("/api/admin/ai/generations", {
+      const res = await adminFetch("/api/admin/ai/generations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -155,7 +156,7 @@ export function AiAssistButton({
 
   async function handleApply() {
     if (!result) return;
-    await fetch(`/api/admin/ai/generations/${result.id}/review`, {
+    await adminFetch(`/api/admin/ai/generations/${result.id}/review`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ decision: "ACCEPTED" }),

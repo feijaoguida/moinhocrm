@@ -105,36 +105,38 @@ Quando o domínio oficial da plataforma for comprado (ex.: `sistemasaas.com.br`)
 
 ---
 
-## 5. Operação do Super Admin (`/backoffice`)
+## 5. Operação do Super Admin (`/backoffice`) e Isolamento do `/admin`
 
-- **Acesso:** `/backoffice/login` (exclusivo para usuários com `User.isPlatformAdmin = true`).
-- **Provisionamento de clientes:** em `/backoffice/tenants`, cadastre a empresa, o slug e o administrador inicial do cliente. O tenant já nasce com papéis RBAC (`TENANT_ADMIN`, `EDITOR`, `COMMERCIAL`), `SiteSetting` e página inicial publicada.
-- **Gestão e suporte:** em `/backoffice/tenants/[id]`, é possível suspender/reativar o tenant (encerrando sessões ativas imediatamente), conectar/verificar domínios em nome do cliente e acessar o `/admin` do tenant com trilha auditada.
+- **Acesso independente do Super Admin:** `/backoffice/login` (`POST /api/backoffice/auth/login`), exclusivo para usuários com `User.isPlatformAdmin = true`. Super Admins operam com `SessionScope.PLATFORM` (`activeTenantId = null`) e **não possuem vínculos `Membership` em tenants**.
+- **Provisionamento e CRUD completo de clientes:** em `/backoffice/tenants`, cadastre empresa, slug e administrador inicial. Em `/backoffice/tenants/[id]`, o Super Admin edita dados (inclusive `slug`, `locale` e `timezone`), gerencia domínios DNS, realiza CRUD completo dos usuários do tenant e pode excluir o tenant permanentemente digitando o `confirmSlug`.
+- **Modo Suporte auditado:** ao acionar **"Acessar Admin em Modo Suporte"** em `/backoffice/tenants/[id]`, a sessão muda temporariamente para `SessionScope.PLATFORM_IMPERSONATION` sem criar `Membership`, abrindo `/<slug>/admin` com banner laranja de suporte e botão para encerrar e retornar ao `/backoffice`.
+- **Acesso exclusivo de `/admin` por empresa/domínio:** o `/admin` na raiz da plataforma (`https://moinhocrm.vercel.app/admin` ou `http://localhost:3000/admin`) exibe apenas tela neutra orientando acesso via `/<slug>/admin`, `<slug>.dominio/admin` ou `<dominio-proprio>/admin`. Login e sessão validam estritamente `session.activeTenantId === requestTenant.tenantId`.
 - **Leads Comerciais do SaaS:** em `/backoffice/leads`, o Super Admin acompanha todas as solicitações recebidas pela página de venda do SaaS na raiz (`/`), registra notas/status e pode acionar **"+ Provisionar Tenant"** com os dados pré-preenchidos.
 
 ---
 
-## 6. Runbook de Cutover — Raiz SaaS (`/`) e Migração `moinho` → `moinhomaquinas`
+## 6. Runbook de Cutover — Raiz SaaS (`/`), Migração `moinho` → `moinhomaquinas` e Fase 15
 
-Ao publicar a Fase 14 em **Homologação** (`staging`) e depois em **Produção** (`main`), execute nesta ordem apontando para o banco Neon do respectivo ambiente:
+Ao publicar em **Homologação** (`staging`) e depois em **Produção** (`main`), execute nesta ordem apontando para o banco Neon do respectivo ambiente:
 
-1. **Aplicar migrations pendentes (cria a tabela `PlatformLead`):**
+1. **Aplicar migrations pendentes (`PlatformLead` e `SessionScope`):**
    ```bash
    npx prisma migrate deploy
    ```
-2. **Executar a migração idempotente do tenant `moinho` → `moinhomaquinas`:**
+2. **Executar os scripts idempotentes de cutover e desacoplamento de Super Admins:**
    ```bash
    pnpm db:migrate-moinhomaquinas
+   pnpm db:detach-superadmin-memberships
    ```
-   - Renomeia in-place `slug: "moinho"` → `"moinhomaquinas"` preservando 100% de páginas, produtos, categorias, artigos, mídias, menus, leads e usuários.
-   - Caso já exista um tenant starter vazio `"moinhomaquinas"` criado por seeds anteriores, preserva os usuários/memberships (como `admin@moinhomaquinas.com.br`) e eventuais domínios customizados reais antes de liberar o slug.
-   - Remove da tabela `Domain` vínculos com hosts raiz da plataforma (`localhost`, `moinhocrm.vercel.app`, `moinhocrm-homolog.vercel.app`, `APP_ROOT_DOMAIN`).
+   - `db:migrate-moinhomaquinas`: renomeia `slug: "moinho"` → `"moinhomaquinas"` e remove vínculos de `Domain` em hosts raiz da plataforma.
+   - `db:detach-superadmin-memberships`: remove vínculos `Membership` residuais de contas `User.isPlatformAdmin = true` e reseta sessões `PLATFORM`.
 3. **Smoke test pós-deploy:**
    - `https://moinhocrm.vercel.app/` → exibe a **Página de Venda do MoinhoCMS**.
-   - `https://moinhocrm.vercel.app/moinhomaquinas` → exibe o **site completo da Moinho Máquinas**, preservando `/moinhomaquinas` em toda a navegação interna (`/moinhomaquinas/equipamentos`, `/moinhomaquinas/projetos`, `/moinhomaquinas/contato`).
+   - `https://moinhocrm.vercel.app/admin` → bloqueado com tela neutra exigindo `/<slug>/admin` ou domínio próprio.
+   - `https://moinhocrm.vercel.app/moinhomaquinas` → exibe o **site completo da Moinho Máquinas**.
+   - `https://moinhocrm.vercel.app/moinhomaquinas/admin/login` → autentica apenas usuários vinculados ao tenant `moinhomaquinas` (rejeita usuários de outras empresas e Super Admins).
+   - `https://moinhocrm.vercel.app/backoffice/login` → autentica o Super Admin independente para CRUD de tenants e usuários.
    - `https://moinhocrm.vercel.app/moinho` → redireciona com HTTP `308` para `/moinhomaquinas`.
-   - `https://moinhocrm.vercel.app/robots.txt` e `/sitemap.xml` → retornam SEO da raiz SaaS.
-   - `https://moinhocrm.vercel.app/moinhomaquinas/robots.txt` e `/moinhomaquinas/sitemap.xml` → retornam SEO isolado do tenant `moinhomaquinas`.
-   - `https://moinhocrm.vercel.app/backoffice/leads` → lista os leads comerciais captados pelo formulário da raiz (`/`).
+   - `https://moinhocrm.vercel.app/robots.txt` e `/sitemap.xml` → retornam SEO da raiz SaaS; `/moinhomaquinas/robots.txt` e `/moinhomaquinas/sitemap.xml` retornam SEO do tenant.
 
 

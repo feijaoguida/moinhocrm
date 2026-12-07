@@ -1,24 +1,24 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { AICopilotManager } from "@/components/admin/ai-copilot-manager";
 import { getTenantAIConfig, listAIGenerations } from "@/modules/ai/service";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminAIContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("ai.use");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "ai.use")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Assistente de IA">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Assistente de IA">
         <p className="text-sm text-red-600">Sem permissão para utilizar o assistente de IA.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [config, generations] = await Promise.all([
     getTenantAIConfig(auth.tenantId),
@@ -28,6 +28,7 @@ async function AdminAIContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Copiloto Editorial de IA"
       description="Gere sugestões estruturadas em estado de rascunho para revisão humana obrigatória."
     >

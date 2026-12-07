@@ -1,8 +1,8 @@
 # PROGRESS.md . Controle de fases e tarefas
 
-**Status geral:** Fases 00–14 concluídas (Ondas 1–4 + SaaS Multi-Tenant Domains & `/backoffice` + Página de Venda do SaaS na raiz `/` & Migração `moinhomaquinas` 100% implementadas, testadas e verificadas).
-**Fase ativa:** Nenhuma (Fase 14 concluída).
-**Tarefa ativa:** Nenhuma.
+**Status geral:** Fases 00–15 concluídas; plataforma SaaS com raízes independentes, `/backoffice` para governança global de plataforma e `/<slug>/admin` estritamente isolado por tenant/domínio.
+**Fase ativa:** Fase 15 — Strict Tenant Admin & Independent Backoffice Governance (Concluída).
+**Tarefa ativa:** Nenhuma (`15-05` concluída).
 
 ## Regras de progresso
 - Uma tarefa ativa por vez.
@@ -29,6 +29,7 @@
 | 12 | Production Readiness (Onda 4) | Concluída | Auth self-service, `/admin/domains` + multi-tenant UI, S3/R2 + Sharp + Cron ops e E2E Playwright |
 | 13 | SaaS Multi-Tenant Domains & Backoffice | Concluída | Roteamento híbrido (path/subdomínio/domínio próprio), Vercel Domains API + DNS Registro.br, `/backoffice` Super Admin e 3 ambientes (Local/Homolog/Prod) |
 | 14 | SaaS Root Landing & `moinhomaquinas` Migration | Concluída | Migrar `moinho` → `moinhomaquinas`, desvincular raiz da plataforma, publicar Página de Venda do SaaS em `/`, captar `PlatformLead` no `/backoffice/leads` e atualizar testes/cutover |
+| 15 | Strict Tenant Admin & Independent Backoffice | Concluída | Desacoplar Super Admin de tenants (`SessionScope`), restringir `/admin` a `/<slug>/admin` ou domínio do tenant com isolamento total de sessão/usuários, e entregar CRUD completo de tenants e usuários no `/backoffice` |
 
 ## Concluído
 - Definição inicial do produto e do escopo.
@@ -93,13 +94,19 @@
 - 14-03 . Página de venda do SaaS **MoinhoCMS** na raiz (`/`) com módulos SSR em `src/components/saas/*`, vitrine navegável para `/moinhomaquinas`, planos sob consulta, FAQ e JSON-LD factual (`Organization`, `SoftwareApplication`, `FAQPage`).
 - 14-04 . Migration `20261207100000_add_platform_leads` (`PlatformLead`), serviço `src/modules/saas/leads-service.ts`, `POST /api/public/saas-leads` (CSRF, rate limit, honeypot, LGPD, SMTP), `SaasLeadForm`, APIs `/api/backoffice/leads/**`, inbox `/backoffice/leads` e conversão pré-preenchida em `/backoffice/tenants?fromLead=<id>`.
 - 14-05 . Atualização dos testes Vitest e Playwright para `/moinhomaquinas`, nova spec `e2e/saas-landing-and-moinhomaquinas.spec.ts`, runbook de cutover em `docs/ambientes-e-deploy-vercel.md` e `docs/operacao-producao.md`, e gate final (`pnpm check`, `pnpm build`, `pnpm test:e2e`) 100% verde.
+- Planejamento da Fase 15 documentado em `docs/plano-acao-isolamento-admin-e-governanca-backoffice.md`, SpecKit `specs/005-strict-tenant-admin-and-backoffice-governance/` (`spec.md`, `plan.md`, `data-model.md`, `tasks.md`), Harness `harness/tasks/phase-15-strict-tenant-admin-and-backoffice-governance/` (`15-01`..`15-05`) e `ADR-023`.
+- 15-01 . Migration `20261207110000_add_session_scope` (`SessionScope`), `PlatformAuthContext`, `POST /api/backoffice/auth/login`, script `pnpm db:detach-superadmin-memberships`, remoção de vínculo automático de Super Admin no `seed.ts`/`provisionTenantFromBackoffice()` e resiliência em `getBackofficeOverview()`.
+- 15-02 . Reescrita de `/<slug>/admin/**` + `/<slug>/api/admin/**` + `/<slug>/api/auth/**` em `proxy-routing.ts`, bloqueio neutro em `/admin` raiz (`AdminTenantRequired`), `loginWithPassword` e `getCurrentAuthContext` estritamente presos a `requestTenant.tenantId` e testes Vitest de isolamento cross-tenant.
+- 15-03 . Propagação completa de `basePath` (`adminFetch`, `withAdminPath`, páginas e todos os managers do `/admin`), remoção de `/admin/tenants` / `switch-tenant` / logo hardcoded, banner de modo suporte no `AdminShell` e endurecimento de `users/service.ts` contra `isPlatformAdmin` e vazamento entre domínios.
+- 15-04 . CRUD completo no `/backoffice/tenants/[id]`: edição de `slug`/`locale`/`timezone` (`PATCH`), exclusão permanente segura com `confirmSlug` (`DELETE`), CRUD completo de usuários do tenant (`/api/backoffice/tenants/[id]/users/**`) e Modo Suporte via `PLATFORM_IMPERSONATION` + `/api/backoffice/impersonation/exit`.
+- 15-05 . Atualização das specs Playwright existentes para `/<slug>/admin/login`, nova suíte `e2e/strict-tenant-admin-isolation.spec.ts`, documentação operacional e gate final (`pnpm format`, `pnpm check`, `pnpm build`, `pnpm test:e2e`) 100% verde.
 
 ## Em andamento
-- Nenhuma tarefa técnica pendente.
+- Nenhuma tarefa em execução.
 
 ## Próximas tarefas
-- Executar em Homologação e Produção na Vercel + Neon o runbook de cutover da Fase 14 (`npx prisma migrate deploy` + `pnpm db:migrate-moinhomaquinas`).
-- Evolução futura (fora do escopo da Fase 14): cobrança/planos pagos com gateway de pagamento sobre `Tenant.planKey` e `Tenant.allowCustomDomains`.
+- Executar em Homologação e Produção na Vercel + Neon os runbooks das Fases 14 e 15.
+- Evolução futura (fora do escopo atual): cobrança/planos pagos com gateway de pagamento sobre `Tenant.planKey` e `Tenant.allowCustomDomains`.
 - Validar e substituir os textos, especificações e imagens do protótipo Google Stitch pelos dados definitivos da Moinho Máquinas via painel `/admin`, quando confirmados pela engenharia/negócio.
 
 ## Bloqueios e pendências de negócio

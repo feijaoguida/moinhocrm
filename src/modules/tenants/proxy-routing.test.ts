@@ -160,6 +160,50 @@ describe("proxy-routing and reserved-slugs", () => {
     ).toEqual({ action: "next" });
     expect(lookupCount).toBe(0);
 
+    // Backoffice stays strictly on platform root (never rewritten under /<slug>/backoffice)
+    expect(
+      await decideProxyRouting({
+        hostname: "moinhocrm.vercel.app",
+        pathname: "/empresa1/backoffice",
+        search: "",
+        env: PROD_VERCEL_ENV,
+        tenantSlugExists,
+      }),
+    ).toEqual({ action: "next" });
+
+    // Tenant-scoped admin & auth routes rewrite with basePath
+    expect(
+      await decideProxyRouting({
+        hostname: "moinhocrm.vercel.app",
+        pathname: "/empresa1/admin/pages",
+        search: "",
+        env: PROD_VERCEL_ENV,
+        tenantSlugExists,
+      }),
+    ).toEqual({
+      action: "rewrite",
+      rewritePathname: "/admin/pages",
+      rewriteSearch: "",
+      tenantSlug: "empresa1",
+      basePath: "/empresa1",
+    });
+
+    expect(
+      await decideProxyRouting({
+        hostname: "moinhocrm.vercel.app",
+        pathname: "/empresa1/api/auth/login",
+        search: "",
+        env: PROD_VERCEL_ENV,
+        tenantSlugExists,
+      }),
+    ).toEqual({
+      action: "rewrite",
+      rewritePathname: "/api/auth/login",
+      rewriteSearch: "",
+      tenantSlug: "empresa1",
+      basePath: "/empresa1",
+    });
+
     // Known tenant root and nested path rewrite cleanly
     expect(
       await decideProxyRouting({

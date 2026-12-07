@@ -43,4 +43,3 @@ describe("isPlatformRootDomainHostname", () => {
     expect(isPlatformRootDomainHostname("cliente1.moinhocms.com.br", CUSTOM_SAAS_ENV)).toBe(false);
   });
 });
-

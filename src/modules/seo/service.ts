@@ -4,6 +4,7 @@ import { AppDomainError } from "@/lib/http/route-errors";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/modules/audit/service";
 import type { AuthContext } from "@/modules/auth/types";
+import { THEME_KEYS } from "@/modules/themes/registry";
 
 export const updateSiteSettingsSchema = z.object({
   brandName: z.string().trim().max(120).nullable().optional(),
@@ -50,6 +51,7 @@ export const updateSiteSettingsSchema = z.object({
     .nullable()
     .optional()
     .or(z.literal("").transform(() => null)),
+  themeKey: z.enum(THEME_KEYS).optional(),
 });
 
 export const createRedirectSchema = z.object({
@@ -206,6 +208,7 @@ export async function updateTenantSiteSettings(
         data.ga4MeasurementId !== undefined ? data.ga4MeasurementId : current.ga4MeasurementId,
       gtmContainerId:
         data.gtmContainerId !== undefined ? data.gtmContainerId : current.gtmContainerId,
+      themeKey: data.themeKey ?? current.themeKey,
     },
     create: {
       tenantId: ctx.tenantId,
@@ -224,6 +227,7 @@ export async function updateTenantSiteSettings(
       googleSiteVerification: data.googleSiteVerification ?? null,
       ga4MeasurementId: data.ga4MeasurementId ?? null,
       gtmContainerId: data.gtmContainerId ?? null,
+      themeKey: data.themeKey ?? "industrial-default",
     },
     select: {
       brandName: true,

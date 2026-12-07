@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireBackofficePageAuth } from "@/modules/backoffice/page-guard";
 import { getBackofficeOverview } from "@/modules/backoffice/service";
 
 function MetricCard({ label, value, hint }: { label: string; value: number; hint?: string }) {
@@ -16,12 +15,8 @@ function MetricCard({ label, value, hint }: { label: string; value: number; hint
 }
 
 async function BackofficeDashboardContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/backoffice/login");
-  }
-
-  if (!auth.isPlatformAdmin) {
+  const gate = await requireBackofficePageAuth();
+  if (gate.status === "forbidden") {
     return (
       <main className="mx-auto max-w-xl px-6 py-20 text-center">
         <div className="space-y-4 rounded-xl border border-red-200 bg-white p-8">
@@ -32,15 +27,16 @@ async function BackofficeDashboardContent() {
             O Backoffice SaaS é exclusivo para administradores da plataforma (Super Admin).
           </p>
           <Link
-            href="/admin"
+            href="/"
             className="inline-block rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
           >
-            Voltar ao meu Painel CMS
+            Voltar ao início
           </Link>
         </div>
       </main>
     );
   }
+  const { auth } = gate;
 
   const overview = await getBackofficeOverview();
 

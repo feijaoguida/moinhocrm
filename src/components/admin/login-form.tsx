@@ -4,7 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export function LoginForm({ redirectTo = "/admin" }: { redirectTo?: string }) {
+export function LoginForm({
+  redirectTo = "/admin",
+  loginEndpoint = "/api/auth/login",
+  forgotPasswordHref = "/admin/forgot-password",
+  showForgotPassword = true,
+  emailPlaceholder = "contato@empresa.com.br",
+}: {
+  redirectTo?: string;
+  loginEndpoint?: string;
+  forgotPasswordHref?: string;
+  showForgotPassword?: boolean;
+  emailPlaceholder?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,7 +29,7 @@ export function LoginForm({ redirectTo = "/admin" }: { redirectTo?: string }) {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(loginEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -60,7 +72,7 @@ export function LoginForm({ redirectTo = "/admin" }: { redirectTo?: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="mt-1 block w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] shadow-2xs focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
-          placeholder="admin@moinho.local"
+          placeholder={emailPlaceholder}
         />
       </div>
 
@@ -100,14 +112,16 @@ export function LoginForm({ redirectTo = "/admin" }: { redirectTo?: string }) {
         {isSubmitting ? "Entrando..." : "Entrar no Painel"}
       </button>
 
-      <div className="text-center">
-        <Link
-          href="/admin/forgot-password"
-          className="text-xs font-semibold text-[#A34C00] hover:underline"
-        >
-          Esqueci minha senha
-        </Link>
-      </div>
+      {showForgotPassword ? (
+        <div className="text-center">
+          <Link
+            href={forgotPasswordHref}
+            className="text-xs font-semibold text-[#A34C00] hover:underline"
+          >
+            Esqueci minha senha
+          </Link>
+        </div>
+      ) : null}
     </form>
   );
 }

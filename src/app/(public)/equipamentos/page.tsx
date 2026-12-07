@@ -10,14 +10,17 @@ import { loadPublicSiteContext, shellPropsFromContext } from "@/modules/public/s
 import { buildBreadcrumbJsonLd } from "@/modules/seo/json-ld";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import { resolveProductFallbackImageUrl, type ThemeKey } from "@/modules/themes/registry";
 
-function resolveEquipmentImage(slug: string, basePath: string, mediaAssetId?: string): string {
+function resolveEquipmentImage(
+  slug: string,
+  basePath: string,
+  themeKey: ThemeKey,
+  tenantSlug: string,
+  mediaAssetId?: string,
+): string {
   if (mediaAssetId) return withBasePath(basePath, `/api/media/${mediaAssetId}`);
-  if (slug.includes("misturador")) return "/images/moinho/misturador-mh1000.jpg";
-  if (slug.includes("silo") || slug.includes("rosca")) return "/images/moinho/silos-fabrica.jpg";
-  if (slug.includes("unidade") || slug.includes("linha"))
-    return "/images/moinho/linha-integrada.jpg";
-  return "/images/moinho/moinho-mm500.jpg";
+  return resolveProductFallbackImageUrl(slug, themeKey, tenantSlug);
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,6 +49,7 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
     getActiveBanners(ctx.tenant.tenantId, "catalog-top"),
     getActivePromotions(ctx.tenant.tenantId),
   ]);
+  const isAqua = ctx.themeKey === "aqua-clean";
 
   return (
     <PublicSiteShell {...shellPropsFromContext(ctx)}>
@@ -72,18 +76,35 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
         ])}
       />
 
-      <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
+      <section
+        className={
+          isAqua
+            ? "border-b border-[#DCE2F3] bg-[#F8FAFC] px-4 py-14 text-[#0B2D6B] lg:px-6"
+            : "border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6"
+        }
+      >
         <div className="mx-auto max-w-7xl space-y-3">
-          <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
+          <nav
+            aria-label="Breadcrumb"
+            className={`text-xs font-semibold ${isAqua ? "text-[#585F6C]" : "text-[#B8B5B7]"}`}
+          >
+            <Link
+              href={withBasePath(ctx.basePath, "/")}
+              className={isAqua ? "hover:text-[#005BC0]" : "hover:text-white"}
+            >
               Início
             </Link>{" "}
-            / <span className="text-[#F58321]">Equipamentos</span>
+            /{" "}
+            <span className={isAqua ? "text-[#0B2D6B]" : "text-[#F58321]"}>
+              {isAqua ? "Produtos" : "Equipamentos"}
+            </span>
           </nav>
-          <h1 className="font-display text-4xl font-bold uppercase tracking-tight md:text-5xl">
-            Catálogo de Equipamentos Industriais
+          <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
+            {isAqua
+              ? `Catálogo de Soluções — ${ctx.brandName}`
+              : "Catálogo de Equipamentos Industriais"}
           </h1>
-          <p className="max-w-2xl text-base text-[#F2F3F4]">
+          <p className={`max-w-2xl text-base ${isAqua ? "text-[#404754]" : "text-[#F2F3F4]"}`}>
             Consulte as linhas publicadas e solicite atendimento técnico para sua operação.
           </p>
         </div>
@@ -130,7 +151,15 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
           <div className="flex flex-wrap gap-2">
             <Link
               href={withBasePath(ctx.basePath, "/equipamentos")}
-              className={`rounded border px-4 py-2 text-xs font-semibold uppercase tracking-wide ${!categoria ? "border-[#F58321] bg-[#F58321] text-[#241F21]" : "border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"}`}
+              className={`rounded border px-4 py-2 text-xs font-semibold uppercase tracking-wide ${
+                !categoria
+                  ? isAqua
+                    ? "border-[#0B2D6B] bg-[#0B2D6B] text-white"
+                    : "border-[#F58321] bg-[#F58321] text-[#241F21]"
+                  : isAqua
+                    ? "border-[#DCE2F3] bg-white text-[#0B2D6B] hover:bg-[#E6F4FF]"
+                    : "border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"
+              }`}
             >
               Todos
             </Link>
@@ -141,7 +170,15 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                   ctx.basePath,
                   `/equipamentos?categoria=${encodeURIComponent(cat.slug)}`,
                 )}
-                className={`rounded border px-4 py-2 text-xs font-semibold uppercase tracking-wide ${categoria === cat.slug ? "border-[#F58321] bg-[#F58321] text-[#241F21]" : "border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"}`}
+                className={`rounded border px-4 py-2 text-xs font-semibold uppercase tracking-wide ${
+                  categoria === cat.slug
+                    ? isAqua
+                      ? "border-[#0B2D6B] bg-[#0B2D6B] text-white"
+                      : "border-[#F58321] bg-[#F58321] text-[#241F21]"
+                    : isAqua
+                      ? "border-[#DCE2F3] bg-white text-[#0B2D6B] hover:bg-[#E6F4FF]"
+                      : "border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"
+                }`}
               >
                 {cat.name}
               </Link>
@@ -160,15 +197,23 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
               const imageUrl = resolveEquipmentImage(
                 product.slug,
                 ctx.basePath,
+                ctx.themeKey,
+                ctx.tenant.slug,
                 product.images[0]?.mediaAssetId,
               );
               return (
                 <article
                   key={product.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-lg border border-[#D4D6D9] bg-white transition-shadow hover:shadow-md"
+                  className={`flex flex-col justify-between overflow-hidden rounded-lg border bg-white transition-shadow hover:shadow-md ${
+                    isAqua ? "border-[#DCE2F3]" : "border-[#D4D6D9]"
+                  }`}
                 >
                   <div>
-                    <div className="aspect-[4/3] overflow-hidden border-b border-[#D4D6D9] bg-[#F2F3F4]">
+                    <div
+                      className={`aspect-[4/3] overflow-hidden border-b ${
+                        isAqua ? "border-[#DCE2F3] bg-[#F8FAFC]" : "border-[#D4D6D9] bg-[#F2F3F4]"
+                      }`}
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={imageUrl}
@@ -179,11 +224,19 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                     </div>
                     <div className="p-5">
                       {product.category ? (
-                        <p className="text-xs font-semibold uppercase tracking-wider text-[#A34C00]">
+                        <p
+                          className={`text-xs font-semibold uppercase tracking-wider ${
+                            isAqua ? "text-[#005BC0]" : "text-[#A34C00]"
+                          }`}
+                        >
                           {product.category.name}
                         </p>
                       ) : null}
-                      <h2 className="mt-1 text-lg font-semibold text-[#241F21]">
+                      <h2
+                        className={`mt-1 text-lg font-semibold ${
+                          isAqua ? "text-[#0B2D6B]" : "text-[#241F21]"
+                        }`}
+                      >
                         <Link
                           href={withBasePath(ctx.basePath, `/equipamentos/${product.slug}`)}
                           className="hover:underline"
@@ -192,7 +245,11 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                         </Link>
                       </h2>
                       {product.summary ? (
-                        <p className="mt-2 text-sm leading-relaxed text-[#5C5C5C]">
+                        <p
+                          className={`mt-2 text-sm leading-relaxed ${
+                            isAqua ? "text-[#404754]" : "text-[#5C5C5C]"
+                          }`}
+                        >
                           {product.summary}
                         </p>
                       ) : null}
@@ -201,13 +258,24 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
                   <div className="flex gap-2 px-5 pb-5">
                     <Link
                       href={withBasePath(ctx.basePath, `/equipamentos/${product.slug}`)}
-                      className="flex-1 rounded border border-[#D4D6D9] bg-[#F2F3F4] px-4 py-2 text-center text-xs font-semibold uppercase tracking-wide text-[#241F21] hover:bg-[#E5E7EB]"
+                      className={`flex-1 rounded border px-4 py-2 text-center text-xs font-semibold uppercase tracking-wide ${
+                        isAqua
+                          ? "border-[#DCE2F3] bg-[#F8FAFC] text-[#0B2D6B] hover:bg-[#E6F4FF]"
+                          : "border-[#D4D6D9] bg-[#F2F3F4] text-[#241F21] hover:bg-[#E5E7EB]"
+                      }`}
                     >
                       Ver Detalhes
                     </Link>
                     <Link
-                      href={withBasePath(ctx.basePath, "/contato")}
-                      className="rounded bg-[#F58321] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#241F21] hover:opacity-90"
+                      href={withBasePath(
+                        ctx.basePath,
+                        isAqua ? "/sobre-contato#orcamento" : "/contato",
+                      )}
+                      className={`rounded px-4 py-2 text-xs font-semibold uppercase tracking-wide ${
+                        isAqua
+                          ? "bg-[#005BC0] text-white hover:bg-[#0B2D6B]"
+                          : "bg-[#F58321] text-[#241F21] hover:opacity-90"
+                      }`}
                     >
                       Orçamento
                     </Link>
@@ -219,21 +287,29 @@ async function CatalogContent({ searchParams }: { searchParams: Promise<{ catego
         )}
       </section>
 
-      <section className="bg-[#241F21] px-4 py-12 text-white lg:px-6">
+      <section
+        className={
+          isAqua
+            ? "bg-[#0B2D6B] px-4 py-12 text-white lg:px-6"
+            : "bg-[#241F21] px-4 py-12 text-white lg:px-6"
+        }
+      >
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6">
           <div>
             <h2 className="font-display text-3xl font-bold uppercase">
               Precisa de um equipamento sob medida?
             </h2>
-            <p className="mt-1 text-sm text-[#B8B5B7]">
-              Nossa equipe dimensiona potência, granulometria e integração com sua linha.
+            <p className={`mt-1 text-sm ${isAqua ? "text-white/80" : "text-[#B8B5B7]"}`}>
+              Nossa equipe orienta a escolha conforme a necessidade do seu ambiente.
             </p>
           </div>
           <Link
-            href={withBasePath(ctx.basePath, "/contato")}
-            className="rounded bg-[#F58321] px-6 py-3 text-sm font-semibold text-[#241F21]"
+            href={withBasePath(ctx.basePath, isAqua ? "/sobre-contato#orcamento" : "/contato")}
+            className={`rounded px-6 py-3 text-sm font-semibold ${
+              isAqua ? "bg-[#005BC0] text-white hover:bg-[#007BFF]" : "bg-[#F58321] text-[#241F21]"
+            }`}
           >
-            Falar com Engenharia
+            Solicitar Orçamento
           </Link>
         </div>
       </section>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminFetch } from "@/lib/admin/paths";
 
 export interface MemberRow {
   id: string;
@@ -50,7 +51,7 @@ export function UsersManager({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function refreshMembers() {
-    const res = await fetch("/api/admin/users");
+    const res = await adminFetch("/api/admin/users");
     if (res.ok) {
       const body = (await res.json()) as { members: MemberRow[] };
       setMembers(body.members);
@@ -64,7 +65,7 @@ export function UsersManager({
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/admin/users", {
+      const res = await adminFetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, roleId }),
@@ -92,7 +93,7 @@ export function UsersManager({
   ) {
     setMessage(null);
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/users/${membershipId}`, {
+    const res = await adminFetch(`/api/admin/users/${membershipId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

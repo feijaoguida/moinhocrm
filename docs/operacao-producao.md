@@ -64,6 +64,14 @@ Todos os uploads de imagem (`JPEG`, `PNG`, `WebP`) passam automaticamente por `o
 A raiz da plataforma (`https://moinhocrm.vercel.app/` ou `APP_ROOT_DOMAIN`) é reservada permanentemente à **Página de Venda do MoinhoCMS** (protegida em `resolveTenantByHost` e `createTenantDomain`), enquanto o site da Moinho Máquinas opera sob `/moinhomaquinas`, subdomínio ou domínio próprio (`moinhomaquinas.com.br`).
 
 - **Notificação SMTP de leads comerciais do SaaS (opcional):** defina `PLATFORM_LEAD_NOTIFICATION_EMAIL` (ou reutilize `SMTP_FROM` / `SMTP_USER`) para receber alertas de novos pedidos enviados pela página raiz (`POST /api/public/saas-leads`).
-- **Migração de ambientes existentes:** após `npx prisma migrate deploy`, rode `pnpm db:migrate-moinhomaquinas` (idempotente) — veja o checklist completo em [`docs/ambientes-e-deploy-vercel.md`](ambientes-e-deploy-vercel.md#6-runbook-de-cutover--raiz-saas--e-migração-moinho--moinhomaquinas).
+- **Migração de ambientes existentes:** após `npx prisma migrate deploy`, rode `pnpm db:migrate-moinhomaquinas` e `pnpm db:detach-superadmin-memberships` (ambos idempotentes) — veja o checklist completo em [`docs/ambientes-e-deploy-vercel.md`](ambientes-e-deploy-vercel.md#6-runbook-de-cutover--raiz-saas--migração-moinho--moinhomaquinas-e-fase-15).
+
+---
+
+## 5. Governança Independente `/backoffice` e Isolamento Estrito `/<slug>/admin`
+
+- **Super Admin independente (`SessionScope.PLATFORM`):** autentica-se exclusivamente em `/backoffice/login` (`POST /api/backoffice/auth/login`) sem qualquer vínculo `Membership` em tenants (`pnpm db:detach-superadmin-memberships` remove vínculos legados).
+- **Painel `/admin` preso ao domínio/slug:** o acesso administrativo de clientes ocorre apenas via `/<slug>/admin`, `<slug>.<APP_ROOT_DOMAIN>/admin` ou `<dominio-proprio>/admin`. A rota `/admin` na raiz da plataforma não permite login nem exibe dados de tenants.
+- **Modo Suporte auditado (`SessionScope.PLATFORM_IMPERSONATION`):** o Super Admin entra no painel de um tenant pelo botão **"Acessar Admin em Modo Suporte →"** em `/backoffice/tenants/[id]` e encerra pelo banner laranja via `POST /api/backoffice/impersonation/exit`, sem gravar `Membership` na base do cliente.
 
 

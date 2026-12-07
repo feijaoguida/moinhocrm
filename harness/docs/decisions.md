@@ -132,6 +132,13 @@
 - **Alternativas:** Criar um segundo tenant duplicado `"moinhomaquinas"` (perderia dados editados em produção) ou reutilizar a tabela `Lead` com `tenantId` nulo (enfraqueceria o isolamento multi-tenant do Princípio I).
 - **Consequências:** Zero perda de conteúdo na migração de ambientes já publicados, isolamento total entre leads comerciais do SaaS e leads dos clientes, e SEO independente entre a raiz SaaS e os sites dos tenants.
 
+## ADR-023 — Super Admin Desacoplado (`SessionScope`), Admin Restrito ao Domínio do Tenant e Governança Completa no `/backoffice` (`15-01`–`15-04`)
+- **Contexto:** A auditoria pós-Fase 14 identificou que o Super Admin (`isPlatformAdmin`) ainda precisava de `Membership` em um tenant para autenticar, o `/admin` rodava na raiz da plataforma sem validar o tenant da URL/domínio (permitindo acesso cruzado e exibindo `/admin/tenants`, `switch-tenant` e botão Backoffice), e o `/backoffice` não possuía edição de `slug`, exclusão segura de tenants nem CRUD completo de usuários do cliente.
+- **Decisão:** (1) Introduzir `enum SessionScope` (`PLATFORM`, `TENANT`, `PLATFORM_IMPERSONATION`) em `Session`, permitindo que o Super Admin opere no `/backoffice` via `/api/backoffice/auth/login` sem nenhuma `Membership` em clientes; (2) Restringir `/admin/**`, `/api/admin/**` e `/api/auth/**` exclusivamente ao contexto do tenant resolvido por domínio/subdomínio ou `/<slug>/admin/**` via `src/proxy.ts`, validando no login e em toda requisição que `session.activeTenantId === requestTenant.tenantId`; (3) Remover `/admin/tenants`, `switch-tenant`, logo hardcoded e exposição de contas `isPlatformAdmin` do painel do cliente; (4) Concentrar no `/backoffice/tenants/[id]` o CRUD completo de tenants (edição de `slug` e `DELETE` com `confirmSlug`), CRUD de usuários do tenant e modo suporte temporário `PLATFORM_IMPERSONATION` sem criar `Membership`.
+- **Alternativas:** Manter `Membership` fantasma do Super Admin em todo novo tenant ou continuar servindo `/admin` na raiz usando `activeTenantId` apenas do cookie.
+- **Consequências:** Separação real entre governança de plataforma (`/backoffice`) e administração isolada de cada empresa (`/<slug>/admin` ou `<domínio>/admin`), impossibilitando acesso cruzado entre tenants ou descoberta de contas da plataforma pelo cliente.
+
+
 
 
 

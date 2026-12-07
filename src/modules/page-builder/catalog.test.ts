@@ -7,8 +7,8 @@ import {
 } from "@/modules/page-builder/catalog";
 
 describe("page builder section catalog", () => {
-  it("validates default data for all 15 registered section types", () => {
-    expect(SECTION_TYPES).toHaveLength(15);
+  it("validates default data for all 17 registered section types", () => {
+    expect(SECTION_TYPES).toHaveLength(17);
 
     for (const type of SECTION_TYPES) {
       const result = validateSectionInput({ type });
@@ -16,6 +16,36 @@ describe("page builder section catalog", () => {
       expect(result.schemaVersion).toBe(SECTION_CATALOG[type].schemaVersion);
       expect(result.variant).toBe("default");
     }
+  });
+
+  it("validates segments_showcase and quote_form variants", () => {
+    const segs = validateSectionInput({
+      type: "segments_showcase",
+      variant: "tabs",
+      data: {
+        heading: "Segmentos",
+        items: [
+          {
+            key: "escolas",
+            label: "Escolas",
+            title: "Bebedouros para Escolas",
+            summary: "Atendimento para pátios e corredores.",
+          },
+        ],
+      },
+    });
+    expect(segs.variant).toBe("tabs");
+
+    const quote = validateSectionInput({
+      type: "quote_form",
+      variant: "home",
+      data: {
+        sectionId: "orcamento",
+        heading: "Solicite orçamento",
+        submitLabel: "Enviar",
+      },
+    });
+    expect(quote.variant).toBe("home");
   });
 
   it("rejects unregistered section types and unsupported variants", () => {

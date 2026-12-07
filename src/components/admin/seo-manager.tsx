@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { adminFetch } from "@/lib/admin/paths";
 
 export interface SeoSettingsData {
   brandName: string | null;
@@ -59,7 +60,7 @@ export function SeoManager({
     setMessage(null);
     setErrorMessage(null);
 
-    const res = await fetch("/api/admin/seo/settings", {
+    const res = await adminFetch("/api/admin/seo/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -89,7 +90,7 @@ export function SeoManager({
   }
 
   async function reloadRedirects() {
-    const res = await fetch("/api/admin/seo/redirects");
+    const res = await adminFetch("/api/admin/seo/redirects");
     if (res.ok) {
       const body = (await res.json()) as { redirects: RedirectRow[] };
       setRedirects(body.redirects);
@@ -102,7 +103,7 @@ export function SeoManager({
     setMessage(null);
     setErrorMessage(null);
 
-    const res = await fetch("/api/admin/seo/redirects", {
+    const res = await adminFetch("/api/admin/seo/redirects", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fromPath, toPath, statusCode }),
@@ -122,7 +123,7 @@ export function SeoManager({
   }
 
   async function handleDeleteRedirect(id: string) {
-    const res = await fetch(`/api/admin/seo/redirects/${id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/seo/redirects/${id}`, { method: "DELETE" });
     if (res.ok) {
       await reloadRedirects();
     }

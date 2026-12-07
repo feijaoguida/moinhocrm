@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   getSectionSummary,
   renderSectionMiniPreview,
   SectionVisualForm,
 } from "@/components/admin/section-visual-form";
 import { SeoFieldsPanel, type SeoFieldsValue } from "@/components/admin/seo-fields-panel";
+import { adminFetch, extractAdminBasePathFromPathname, withAdminPath } from "@/lib/admin/paths";
 import {
   PAGE_TEMPLATE_OPTIONS,
   SECTION_METADATA,
@@ -59,6 +60,14 @@ const SECTION_INSERTER_DESCRIPTIONS: Record<
   articles_grid: {
     category: "Catálogo",
     desc: "Listagem dinâmica dos últimos artigos técnicos publicados.",
+  },
+  segments_showcase: {
+    category: "Estrutura",
+    desc: "Grade ou abas interativas para apresentar segmentos de atendimento.",
+  },
+  quote_form: {
+    category: "Estrutura",
+    desc: "Seção completa de orçamento integrada ao funil de leads e WhatsApp.",
   },
 };
 
@@ -295,7 +304,7 @@ export function PageBuilderEditor({
     setRevisionsOpen(true);
     setLoadingRevisions(true);
     try {
-      const res = await fetch(`/api/admin/pages/${pageId}/revisions`);
+      const res = await adminFetch(`/api/admin/pages/${pageId}/revisions`);
       if (res.ok) {
         const body = (await res.json()) as { revisions: PageRevisionSummary[] };
         setRevisions(body.revisions);
@@ -310,7 +319,7 @@ export function PageBuilderEditor({
     setMessage(null);
     setIsPublishing(true);
     try {
-      const res = await fetch(`/api/admin/pages/${pageId}/publish`, { method: "POST" });
+      const res = await adminFetch(`/api/admin/pages/${pageId}/publish`, { method: "POST" });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as {
           error?: { message?: string };
@@ -337,7 +346,7 @@ export function PageBuilderEditor({
     }
     setErrorMessage(null);
     setMessage(null);
-    const res = await fetch(`/api/admin/pages/${pageId}/revisions/${revisionId}/restore`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/revisions/${revisionId}/restore`, {
       method: "POST",
     });
     if (!res.ok) {
@@ -372,7 +381,7 @@ export function PageBuilderEditor({
   }
 
   async function reloadSections(preferredSelectId?: string) {
-    const res = await fetch(`/api/admin/pages/${pageId}/sections`);
+    const res = await adminFetch(`/api/admin/pages/${pageId}/sections`);
     if (res.ok) {
       const body = (await res.json()) as { sections: SectionRow[] };
       setSections(body.sections);
@@ -393,7 +402,7 @@ export function PageBuilderEditor({
   async function handleAddSection(type: SectionType) {
     setErrorMessage(null);
     setMessage(null);
-    const res = await fetch(`/api/admin/pages/${pageId}/sections`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/sections`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type }),
@@ -434,7 +443,7 @@ export function PageBuilderEditor({
         }
       }
 
-      const res = await fetch(`/api/admin/pages/${pageId}/sections/${editingId}`, {
+      const res = await adminFetch(`/api/admin/pages/${pageId}/sections/${editingId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -462,7 +471,7 @@ export function PageBuilderEditor({
 
   async function persistOrder(reordered: SectionRow[]) {
     setSections(reordered);
-    const res = await fetch(`/api/admin/pages/${pageId}/sections/reorder`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/sections/reorder`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderedSectionIds: reordered.map((s) => s.id) }),
@@ -508,7 +517,7 @@ export function PageBuilderEditor({
 
   async function handleToggleVisibility(section: SectionRow) {
     const nextVisible = !section.isVisible;
-    const res = await fetch(`/api/admin/pages/${pageId}/sections/${section.id}`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/sections/${section.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ isVisible: nextVisible }),
@@ -524,7 +533,7 @@ export function PageBuilderEditor({
   }
 
   async function handleDuplicate(sectionId: string) {
-    const res = await fetch(`/api/admin/pages/${pageId}/sections/${sectionId}/duplicate`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/sections/${sectionId}/duplicate`, {
       method: "POST",
     });
     if (res.ok) {
@@ -538,7 +547,7 @@ export function PageBuilderEditor({
     if (!window.confirm("Tem certeza que deseja excluir este bloco da página?")) {
       return;
     }
-    const res = await fetch(`/api/admin/pages/${pageId}/sections/${sectionId}`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/sections/${sectionId}`, {
       method: "DELETE",
     });
     if (res.ok) {
@@ -557,7 +566,7 @@ export function PageBuilderEditor({
     }
     setErrorMessage(null);
     setMessage(null);
-    const res = await fetch(`/api/admin/pages/${pageId}/template`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/template`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ templateKey }),
@@ -574,7 +583,7 @@ export function PageBuilderEditor({
 
   async function handlePreview() {
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/pages/${pageId}/preview-token`, {
+    const res = await adminFetch(`/api/admin/pages/${pageId}/preview-token`, {
       method: "POST",
     });
     if (!res.ok) {
@@ -591,7 +600,7 @@ export function PageBuilderEditor({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4 shadow-2xs">
         <div className="space-y-0.5">
           <Link
-            href="/admin/pages"
+            href={withAdminPath(extractAdminBasePathFromPathname(usePathname()), "/pages")}
             className="text-xs font-semibold text-[#A34C00] hover:underline"
           >
             ← Voltar para Páginas
@@ -1144,7 +1153,7 @@ export function PageBuilderEditor({
                 setMessage(null);
                 setIsSaving(true);
                 try {
-                  const res = await fetch(`/api/admin/pages/${pageId}`, {
+                  const res = await adminFetch(`/api/admin/pages/${pageId}`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({

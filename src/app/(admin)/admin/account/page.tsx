@@ -1,18 +1,20 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AccountSecurityForm } from "@/components/admin/account-security-form";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 
 async function AdminAccountContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext();
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
+  const { auth, tenant } = gate;
 
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Minha Conta"
       description="Gerencie a segurança do seu acesso ao painel administrativo."
     >

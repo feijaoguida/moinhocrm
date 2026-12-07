@@ -25,4 +25,3 @@ describe("SaaS root SEO helpers", () => {
     expect(sitemap).toContain(`<loc>${origin}/</loc>`);
   });
 });
-

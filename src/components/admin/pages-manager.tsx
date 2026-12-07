@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SeoFieldsPanel, type SeoFieldsValue } from "@/components/admin/seo-fields-panel";
+import { adminFetch, extractAdminBasePathFromPathname, withAdminPath } from "@/lib/admin/paths";
 
 export interface PageRow {
   id: string;
@@ -62,9 +63,10 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [schedulingPage, setSchedulingPage] = useState<PageRow | null>(null);
   const [scheduleDateTime, setScheduleDateTime] = useState("");
+  const basePath = extractAdminBasePathFromPathname(usePathname());
 
   async function refreshList() {
-    const res = await fetch("/api/admin/pages");
+    const res = await adminFetch("/api/admin/pages");
     if (res.ok) {
       const data = (await res.json()) as { pages: PageRow[] };
       setPages(data.pages);
@@ -78,7 +80,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
     setMessage(null);
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/admin/pages", {
+      const res = await adminFetch("/api/admin/pages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -129,7 +131,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
     setMessage(null);
     setIsSubmitting(true);
     try {
-      const res = await fetch(`/api/admin/pages/${editingPage.id}`, {
+      const res = await adminFetch(`/api/admin/pages/${editingPage.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -167,7 +169,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
   ) {
     setErrorMessage(null);
     setMessage(null);
-    const res = await fetch(`/api/admin/pages/${id}/status`, {
+    const res = await adminFetch(`/api/admin/pages/${id}/status`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status, ...(scheduledFor ? { scheduledFor } : {}) }),
@@ -200,7 +202,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
 
   async function handleDuplicate(id: string) {
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/pages/${id}/duplicate`, {
+    const res = await adminFetch(`/api/admin/pages/${id}/duplicate`, {
       method: "POST",
     });
     if (!res.ok) {
@@ -215,7 +217,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
     const actionLabel = page.status === "PUBLISHED" ? "arquivar" : "excluir";
     let warning = "";
     try {
-      const usageRes = await fetch(`/api/admin/pages/${page.id}/usage`);
+      const usageRes = await adminFetch(`/api/admin/pages/${page.id}/usage`);
       if (usageRes.ok) {
         const { usage } = (await usageRes.json()) as {
           usage?: {
@@ -237,7 +239,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
       return;
     }
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/pages/${page.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/pages/${page.id}`, { method: "DELETE" });
     if (!res.ok) {
       setErrorMessage("Não foi possível arquivar/excluir a página.");
       return;
@@ -383,7 +385,7 @@ export function PagesManager({ initialPages }: { initialPages: PageRow[] }) {
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Link
-                          href={`/admin/pages/${page.id}`}
+                          href={withAdminPath(basePath, `/pages/${page.id}`)}
                           className="rounded bg-[#F58321] px-3 py-1 text-xs font-bold text-[#241F21] hover:opacity-90"
                         >
                           Editor Visual

@@ -18,7 +18,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
-    "db:migrate-moinhomaquinas": "tsx prisma/scripts/migrate-moinho-to-moinhomaquinas.ts"
+    "db:seed-jcbebedouros": "tsx prisma/scripts/seed-jcbebedouros.ts",
+    "db:migrate-moinhomaquinas": "tsx prisma/scripts/migrate-moinho-to-moinhomaquinas.ts",
+    "db:detach-superadmin-memberships": "tsx prisma/scripts/detach-superadmin-memberships.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1185.0",

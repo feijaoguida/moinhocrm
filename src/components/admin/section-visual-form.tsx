@@ -1366,5 +1366,144 @@ export function SectionVisualForm({
           />
         </div>
       );
+    case "segments_showcase": {
+      const items = arr(data.items);
+      return (
+        <div className="space-y-4">
+          <Field label="Título *">
+            <input
+              type="text"
+              required
+              value={str(data.heading)}
+              onChange={(e) => setField("heading", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+          <Field label="Subtítulo (opcional)">
+            <textarea
+              rows={2}
+              value={str(data.subheading)}
+              onChange={(e) => setField("subheading", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+          <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
+            <div className="flex items-center justify-between">
+              <span className={labelCls}>Segmentos ({items.length})</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setField("items", [
+                    ...items,
+                    {
+                      key: `segmento-${items.length + 1}`,
+                      label: "Novo Segmento",
+                      title: "Título do segmento",
+                      summary: "Resumo de aplicação.",
+                    },
+                  ])
+                }
+                className="rounded bg-[#241F21] px-2.5 py-1 text-[11px] font-semibold text-white"
+              >
+                + Adicionar
+              </button>
+            </div>
+            {items.map((item, idx) => (
+              <div key={idx} className="space-y-2 rounded border border-[#D4D6D9] bg-white p-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-[#5C5C5C]">
+                    Segmento #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setField(
+                        "items",
+                        items.filter((_, itemIdx) => itemIdx !== idx),
+                      )
+                    }
+                    className="text-[11px] font-semibold text-red-700 hover:underline"
+                  >
+                    Remover
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={str(item.label)}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[idx] = { ...item, label: e.target.value };
+                    setField("items", next);
+                  }}
+                  placeholder="Rótulo da aba/card"
+                  className={inputCls}
+                />
+                <input
+                  type="text"
+                  value={str(item.title)}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[idx] = { ...item, title: e.target.value };
+                    setField("items", next);
+                  }}
+                  placeholder="Título"
+                  className={inputCls}
+                />
+                <textarea
+                  rows={2}
+                  value={str(item.summary)}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[idx] = { ...item, summary: e.target.value };
+                    setField("items", next);
+                  }}
+                  placeholder="Resumo"
+                  className={inputCls}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    case "quote_form":
+      return (
+        <div className="space-y-4">
+          <Field label="Título da Seção *">
+            <input
+              type="text"
+              required
+              value={str(data.heading)}
+              onChange={(e) => setField("heading", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+          <Field label="Descrição">
+            <textarea
+              rows={3}
+              value={str(data.description)}
+              onChange={(e) => setField("description", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+          <Field label="Título do Bloco WhatsApp (opcional)">
+            <input
+              type="text"
+              value={str(data.calloutTitle)}
+              onChange={(e) => setField("calloutTitle", e.target.value)}
+              className={inputCls}
+            />
+          </Field>
+          <Field label="Texto do Botão Enviar">
+            <input
+              type="text"
+              value={str(data.submitLabel)}
+              onChange={(e) => setField("submitLabel", e.target.value)}
+              placeholder="Enviar solicitação de orçamento"
+              className={inputCls}
+            />
+          </Field>
+        </div>
+      );
   }
 }

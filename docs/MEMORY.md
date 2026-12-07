@@ -38,12 +38,17 @@
 - `pnpm lint`, `pnpm typecheck`, `pnpm format`, `pnpm format:check`, `pnpm test`, `pnpm test:watch`, `pnpm check`
 - `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed`
 
-## Spec Kit e Harness (Fases 09–14)
+## Spec Kit e Harness (Fases 09–15)
 - **Constituição Spec Kit:** `.specify/memory/constitution.md`
-- **Especificações Spec Kit:** `specs/001-cms-usability-governance/`, `specs/002-cms-parity-production/`, `specs/003-saas-multitenant-domains-backoffice/` e `specs/004-saas-landing-and-moinhomaquinas-migration/`.
-- **Harness de execução:** `harness/tasks/phase-09-*` até `harness/tasks/phase-14-saas-landing-and-tenant-migration/` e ADRs `016`–`022` em `harness/docs/decisions.md`.
+- **Especificações Spec Kit:** `specs/001-cms-usability-governance/`, `specs/002-cms-parity-production/`, `specs/003-saas-multitenant-domains-backoffice/`, `specs/004-saas-landing-and-moinhomaquinas-migration/` e `specs/005-strict-tenant-admin-and-backoffice-governance/`.
+- **Harness de execução:** `harness/tasks/phase-09-*` até `harness/tasks/phase-15-strict-tenant-admin-and-backoffice-governance/` e ADRs `016`–`023` em `harness/docs/decisions.md`.
 - **Raiz SaaS vs. Tenant `moinhomaquinas` (Fase 14 / ADR-022):**
   - Hosts raiz da plataforma (`localhost`, `127.0.0.1`, `*.vercel.app`, `APP_ROOT_DOMAIN`) nunca resolvem um tenant sem prefixo `/<slug>` (`resolveTenantByHost` retorna `null` e `createTenantDomain` rejeita com `PLATFORM_ROOT_HOST_RESERVED`).
   - A raiz `/` serve a **Página de Venda do MoinhoCMS** (`src/components/saas/*`, `src/modules/saas/{seo,landing-content,leads-service}.ts`) com `robots.txt`/`sitemap.xml` próprios e captação comercial isolada em `PlatformLead` (`POST /api/public/saas-leads`, triagem em `/backoffice/leads` e conversão pré-preenchida em `/backoffice/tenants?fromLead=<id>`).
   - O site da Moinho Máquinas opera sob `slug: "moinhomaquinas"` (`/moinhomaquinas`, `moinhomaquinas.localhost:3000`, `moinhocrm.vercel.app/moinhomaquinas` e futuro domínio próprio), com redirect permanente `308` de `/moinho/**` → `/moinhomaquinas/**` em `src/proxy.ts` e script idempotente `pnpm db:migrate-moinhomaquinas`.
   - Sob `cacheComponents: true` + `partialPrefetching: true`, evitar `new Date()` síncrono em Server Components da raiz `/` (como rodapé) para não disparar aviso de prerender no Next.js 16.5.
+- **Isolamento Estrito `/<slug>/admin` e Governança Independente `/backoffice` (Fase 15 / ADR-023):**
+  - `SessionScope` (`PLATFORM`, `TENANT`, `PLATFORM_IMPERSONATION`) separa sessões globais de plataforma (`PlatformAuthContext`) de sessões de cliente (`AuthContext`). O Super Admin (`admin@moinho.local`) opera com **0 memberships** em tenants e autentica-se em `/backoffice/login` (`POST /api/backoffice/auth/login`); `pnpm db:detach-superadmin-memberships` limpa vínculos residuais de ambientes legados.
+  - `/admin/**`, `/api/admin/**` e `/api/auth/login` só funcionam com tenant resolvido via `/<slug>/admin`, subdomínio ou domínio próprio (`proxy-routing.ts` + `requireAdminPageContext` + `loginWithPassword`). Sessões/cookies de outro tenant recebem `403 TENANT_MISMATCH` na API e redirecionamento na UI; `/admin` na raiz mostra tela neutra (`AdminTenantRequired`).
+  - `/admin` teve `/admin/tenants`, `switch-tenant`, `"Backoffice SaaS"` e logo hardcoded removidos, propaga `basePath` em todas as telas e chamadas `adminFetch()`, e filtra `isPlatformAdmin: false` em `src/modules/users/service.ts`.
+  - `/backoffice/tenants/[id]` centraliza CRUD completo de tenant (edição de `slug`/`locale`/`timezone` + `DELETE` com `confirmSlug`), CRUD completo de usuários do tenant (`/api/backoffice/tenants/[id]/users/**`) e Modo Suporte via `PLATFORM_IMPERSONATION` + `POST /api/backoffice/impersonation/exit`.

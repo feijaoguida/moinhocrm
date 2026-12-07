@@ -14,6 +14,8 @@ export const SECTION_TYPES = [
   "client_logos",
   "project_cases",
   "articles_grid",
+  "segments_showcase",
+  "quote_form",
 ] as const;
 
 export type SectionType = (typeof SECTION_TYPES)[number];
@@ -24,7 +26,10 @@ export const SECTION_METADATA: Record<SectionType, { label: string; variants: re
     rich_text: { label: "Texto Rico", variants: ["default", "narrow"] },
     image_text: { label: "Imagem + Texto", variants: ["default", "highlight"] },
     features_grid: { label: "Grade de Diferenciais", variants: ["default", "compact"] },
-    products_grid: { label: "Grade de Produtos", variants: ["default", "cards"] },
+    products_grid: {
+      label: "Grade de Produtos",
+      variants: ["default", "cards", "interactive_catalog"],
+    },
     categories_grid: { label: "Grade de Categorias / Soluções", variants: ["default"] },
     process_steps: { label: "Etapas de Processo", variants: ["default", "timeline"] },
     gallery: { label: "Galeria de Imagens", variants: ["default", "masonry"] },
@@ -35,6 +40,14 @@ export const SECTION_METADATA: Record<SectionType, { label: string; variants: re
     client_logos: { label: "Logos / Clientes", variants: ["default"] },
     project_cases: { label: "Projetos / Cases", variants: ["default"] },
     articles_grid: { label: "Grade de Artigos Técnicos", variants: ["default"] },
+    segments_showcase: {
+      label: "Segmentos Atendidos",
+      variants: ["default", "grid", "tabs"],
+    },
+    quote_form: {
+      label: "Formulário de Orçamento",
+      variants: ["default", "home", "contact"],
+    },
   };
 
 export const PAGE_TEMPLATE_OPTIONS = [

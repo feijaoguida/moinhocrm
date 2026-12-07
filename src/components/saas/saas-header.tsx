@@ -37,7 +37,7 @@ export function SaasHeader() {
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/admin/login"
+            href="/moinhomaquinas/admin/login"
             className="hidden rounded border border-[#5A5255] px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-[#F2F3F4] transition-colors hover:border-[#F58321] hover:text-white sm:inline-flex"
           >
             Acessar Painel
@@ -61,7 +61,7 @@ export function SaasHeader() {
             {item.label}
           </a>
         ))}
-        <Link href="/admin/login" className="whitespace-nowrap text-[#F58321]">
+        <Link href="/moinhomaquinas/admin/login" className="whitespace-nowrap text-[#F58321]">
           Painel
         </Link>
       </nav>

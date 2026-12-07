@@ -88,11 +88,11 @@ export function BackofficeShell({
 
       <div className="space-y-3 border-t border-[#342D30] p-4">
         <Link
-          href="/admin"
+          href="/"
           className="flex w-full items-center justify-between rounded-md border border-[#342D30] bg-[#272124] px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[#F58321]"
         >
-          <span>Ir para Painel CMS (/admin)</span>
-          <span aria-hidden="true">→</span>
+          <span>Página do SaaS (/)</span>
+          <span aria-hidden="true">↗</span>
         </Link>
 
         <div className="flex items-center justify-between gap-2 pt-1">

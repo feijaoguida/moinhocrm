@@ -24,4 +24,3 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return handleRouteError(error);
   }
 }
-

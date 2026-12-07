@@ -47,8 +47,8 @@ export function SaasFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/admin/login" className="hover:text-white">
-                Painel Editorial do Cliente (/admin)
+              <Link href="/moinhomaquinas/admin/login" className="hover:text-white">
+                Painel Editorial (/moinhomaquinas/admin)
               </Link>
             </li>
             <li>

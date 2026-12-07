@@ -51,14 +51,14 @@ test.describe("Backoffice Super Admin & Hybrid Multi-Tenant Flow", () => {
       page.getByRole("heading", { name: /Catálogo de Equipamentos Industriais/i }),
     ).toBeVisible();
 
-    // 5. Clear session and log in as the newly provisioned tenant admin in /admin/login
+    // 5. Clear session and log in as the newly provisioned tenant admin in /<slug>/admin/login
     await context.clearCookies();
-    await page.goto("/admin/login");
+    await page.goto(`/${tenantSlug}/admin/login`);
     await page.fill('input[name="email"]', clientEmail);
     await page.fill('input[name="password"]', clientPassword);
     await page.click('button[type="submit"]');
 
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(new RegExp(`/${tenantSlug}/admin$`));
     await expect(page.getByText(tenantSlug, { exact: true }).first()).toBeVisible();
   });
 });

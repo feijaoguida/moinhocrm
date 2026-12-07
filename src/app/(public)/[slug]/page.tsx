@@ -94,6 +94,14 @@ async function CmsPageContent({ params }: { params: Promise<{ slug: string }> })
           sections={sections}
           basePath={ctx.basePath}
           dynamicData={{
+            themeKey: ctx.themeKey,
+            tenantSlug: ctx.tenant.slug,
+            siteSettings: {
+              brandName: ctx.brandName,
+              contactEmail: ctx.settings.contactEmail,
+              contactPhone: ctx.settings.contactPhone,
+              address: ctx.settings.address,
+            },
             products,
             categories,
             projects,

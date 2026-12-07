@@ -1,26 +1,26 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { SettingsManager } from "@/components/admin/settings-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { getTenantSiteSettings } from "@/modules/seo/service";
-import { hasPermission } from "@/server/policies/rbac";
+import { normalizeThemeKey } from "@/modules/themes/registry";
 
 async function AdminSettingsContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext(["settings.manage", "seo.manage"]);
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "settings.manage") && !hasPermission(auth, "seo.manage")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Configurações Gerais">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Configurações Gerais">
         <p className="text-sm text-red-600">
           Sem permissão para gerenciar configurações institucionais.
         </p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const settings = await getTenantSiteSettings(auth.tenantId);
   const social =
@@ -31,6 +31,7 @@ async function AdminSettingsContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Configurações Gerais"
       description="Identidade da marca, logotipo, canais de contato, WhatsApp e alertas comerciais."
     >
@@ -38,6 +39,7 @@ async function AdminSettingsContent() {
         initialValues={{
           brandName: settings?.brandName ?? auth.tenantName,
           tagline: settings?.tagline ?? "",
+          themeKey: normalizeThemeKey(settings?.themeKey),
           contactEmail: settings?.contactEmail ?? "",
           contactPhone: settings?.contactPhone ?? "",
           whatsappNumber: settings?.whatsappNumber ?? "",

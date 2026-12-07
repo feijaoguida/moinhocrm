@@ -5,7 +5,7 @@ import { AppDomainError } from "@/lib/http/route-errors";
 import { escapeHtml, sendSmtpMail } from "@/lib/mail/smtp";
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/modules/audit/service";
-import type { AuthContext } from "@/modules/auth/types";
+import type { AuthContext, PlatformAuthContext } from "@/modules/auth/types";
 
 const emptyToNull = (value: unknown) =>
   typeof value === "string" && value.trim() === "" ? null : value;
@@ -168,7 +168,7 @@ export async function getPlatformLeadById(id: string) {
 }
 
 export async function updatePlatformLead(
-  ctx: AuthContext,
+  ctx: PlatformAuthContext | AuthContext,
   leadId: string,
   rawInput: z.input<typeof updatePlatformLeadSchema>,
   ipAddress?: string | null,

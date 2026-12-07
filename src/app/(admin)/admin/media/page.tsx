@@ -1,30 +1,30 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { MediaManager } from "@/components/admin/media-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listMediaAssets } from "@/modules/media/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminMediaContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("media.read");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "media.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Mídia">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Mídia">
         <p className="text-sm text-red-600">Sem permissão para visualizar a biblioteca de mídia.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const assets = await listMediaAssets(auth.tenantId);
 
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Biblioteca de Mídia"
       description="Gerencie imagens e documentos PDF com validação real de assinatura."
     >

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { adminFetch } from "@/lib/admin/paths";
 
 export interface DnsRecordPayload {
   type: "A" | "CNAME" | "TXT";
@@ -79,7 +80,7 @@ export function DomainsManager({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   async function refresh() {
-    const res = await fetch("/api/admin/domains");
+    const res = await adminFetch("/api/admin/domains");
     if (res.ok) {
       const body = (await res.json()) as { domains: DomainRow[] };
       setDomains(body.domains);
@@ -103,7 +104,7 @@ export function DomainsManager({
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/admin/domains", {
+      const res = await adminFetch("/api/admin/domains", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -139,7 +140,7 @@ export function DomainsManager({
     setErrorMessage(null);
     setVerifyingId(domain.id);
     try {
-      const res = await fetch(`/api/admin/domains/${domain.id}/verify`, {
+      const res = await adminFetch(`/api/admin/domains/${domain.id}/verify`, {
         method: "POST",
       });
       const body = (await res.json().catch(() => null)) as {
@@ -166,7 +167,7 @@ export function DomainsManager({
   async function handleUpdate(id: string, patch: { isPrimary?: boolean; status?: string }) {
     setMessage(null);
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/domains/${id}`, {
+    const res = await adminFetch(`/api/admin/domains/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
@@ -184,7 +185,7 @@ export function DomainsManager({
     if (!window.confirm(`Remover o domínio "${domain.hostname}"?`)) return;
     setMessage(null);
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/domains/${domain.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/domains/${domain.id}`, { method: "DELETE" });
     const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
     if (!res.ok) {
       setErrorMessage(body?.error?.message ?? "Não foi possível remover o domínio.");

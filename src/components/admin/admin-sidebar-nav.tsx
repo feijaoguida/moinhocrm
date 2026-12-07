@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { LogoutButton } from "@/components/admin/logout-button";
 
+import { withAdminPath, withTenantApiPath } from "@/lib/admin/paths";
 import type { PermissionKey } from "@/modules/auth/permissions";
 
 interface NavItem {
-  href: string;
+  subPath: string;
   label: string;
   exact?: boolean;
   requiredAny?: PermissionKey[];
@@ -42,7 +43,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Visão Geral",
     items: [
       {
-        href: "/admin",
+        subPath: "",
         label: "Dashboard",
         exact: true,
         icon: (
@@ -60,7 +61,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Conteúdo",
     items: [
       {
-        href: "/admin/pages",
+        subPath: "/pages",
         label: "Páginas",
         requiredAny: ["pages.read"],
         icon: (
@@ -73,7 +74,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/articles",
+        subPath: "/articles",
         label: "Artigos",
         requiredAny: ["articles.manage"],
         icon: (
@@ -84,7 +85,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/media",
+        subPath: "/media",
         label: "Mídia",
         requiredAny: ["media.read", "media.manage"],
         icon: (
@@ -96,7 +97,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/menus",
+        subPath: "/menus",
         label: "Menus",
         requiredAny: ["pages.update", "settings.manage"],
         icon: (
@@ -113,7 +114,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Catálogo & Comercial",
     items: [
       {
-        href: "/admin/products",
+        subPath: "/products",
         label: "Equipamentos",
         requiredAny: ["products.read", "products.manage"],
         icon: (
@@ -125,7 +126,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/campaigns",
+        subPath: "/campaigns",
         label: "Campanhas & Cases",
         requiredAny: ["campaigns.manage", "articles.manage"],
         icon: (
@@ -135,7 +136,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/leads",
+        subPath: "/leads",
         label: "Leads & Orçamentos",
         requiredAny: ["leads.read", "leads.manage"],
         icon: (
@@ -150,7 +151,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Otimização & IA",
     items: [
       {
-        href: "/admin/seo",
+        subPath: "/seo",
         label: "SEO & Redirects",
         requiredAny: ["seo.manage"],
         icon: (
@@ -161,7 +162,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/ai",
+        subPath: "/ai",
         label: "Copiloto IA",
         requiredAny: ["ai.use", "ai.manage"],
         icon: (
@@ -176,7 +177,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Governança",
     items: [
       {
-        href: "/admin/settings",
+        subPath: "/settings",
         label: "Configurações",
         requiredAny: ["settings.manage", "seo.manage"],
         icon: (
@@ -187,7 +188,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/users",
+        subPath: "/users",
         label: "Usuários",
         requiredAny: ["users.read", "users.manage"],
         icon: (
@@ -200,7 +201,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/domains",
+        subPath: "/domains",
         label: "Domínios",
         requiredAny: ["domains.manage"],
         icon: (
@@ -212,19 +213,7 @@ const NAV_GROUPS: NavGroup[] = [
         ),
       },
       {
-        href: "/admin/tenants",
-        label: "Tenants",
-        requiredAny: ["tenants.manage"],
-        icon: (
-          <NavIcon>
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M9 3v18" />
-            <path d="M3 9h18" />
-          </NavIcon>
-        ),
-      },
-      {
-        href: "/admin/audit",
+        subPath: "/audit",
         label: "Auditoria",
         requiredAny: ["audit.read"],
         icon: (
@@ -237,19 +226,29 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+function buildTenantMonogram(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return `${words[0]?.[0] ?? ""}${words[1]?.[0] ?? ""}`.toUpperCase();
+  }
+  return name.trim().slice(0, 2).toUpperCase() || "CM";
+}
+
 export function AdminSidebarNav({
   tenantName,
   userName,
   roleName,
   permissions = [],
-  isPlatformAdmin = false,
+  basePath = "",
+  logoUrl = null,
   siteHref = "/",
 }: {
   tenantName: string;
   userName: string;
   roleName: string;
   permissions?: readonly PermissionKey[];
-  isPlatformAdmin?: boolean;
+  basePath?: string;
+  logoUrl?: string | null;
   siteHref?: string;
 }) {
   const pathname = usePathname();
@@ -257,33 +256,49 @@ export function AdminSidebarNav({
 
   const visibleGroups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter(
-      (item) => !item.requiredAny || item.requiredAny.some((perm) => permissions.includes(perm)),
-    ),
+    items: group.items
+      .filter(
+        (item) => !item.requiredAny || item.requiredAny.some((perm) => permissions.includes(perm)),
+      )
+      .map((item) => ({
+        ...item,
+        href: withAdminPath(basePath, item.subPath),
+      })),
   })).filter((group) => group.items.length > 0);
 
-  function isActive(item: NavItem) {
-    if (item.exact) {
-      return pathname === item.href;
+  function isActive(href: string, exact?: boolean) {
+    if (exact) {
+      return pathname === href;
     }
-    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
+
+  const dashboardHref = withAdminPath(basePath, "");
+  const accountHref = withAdminPath(basePath, "/account");
+  const loginHref = withAdminPath(basePath, "/login");
+  const logoutEndpoint = withTenantApiPath(basePath, "/api/auth/logout");
 
   const navContent = (
     <div className="flex h-full flex-col justify-between bg-[#241F21] text-white">
       <div className="space-y-6 p-4">
         <div className="flex items-center justify-between gap-3 border-b border-[#3E3739] pb-4">
-          <Link href="/admin" className="flex items-center gap-3">
-            <div className="rounded bg-white p-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/moinho/logo-moinho-cropped.webp"
-                alt={tenantName}
-                className="h-6 w-auto object-contain"
-              />
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+          <Link href={dashboardHref} className="flex items-center gap-3 min-w-0">
+            {logoUrl ? (
+              <div className="shrink-0 rounded bg-white p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logoUrl}
+                  alt={tenantName}
+                  className="h-6 w-auto max-w-[72px] object-contain"
+                />
+              </div>
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#F58321] font-display text-sm font-extrabold text-[#241F21]">
+                {buildTenantMonogram(tenantName)}
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
                 {tenantName}
               </p>
               <p className="text-xs font-semibold text-white">Painel CMS</p>
@@ -308,7 +323,7 @@ export function AdminSidebarNav({
               </p>
               <ul className="space-y-1">
                 {group.items.map((item) => {
-                  const active = isActive(item);
+                  const active = isActive(item.href, item.exact);
                   return (
                     <li key={item.href}>
                       <Link
@@ -335,17 +350,6 @@ export function AdminSidebarNav({
       </div>
 
       <div className="space-y-2 border-t border-[#3E3739] p-4">
-        {isPlatformAdmin ? (
-          <Link
-            href="/backoffice"
-            onClick={() => setMobileOpen(false)}
-            className="flex w-full items-center justify-between rounded-md border border-[#F58321]/60 bg-[#F58321]/15 px-3 py-2 text-xs font-bold text-[#F58321] transition-colors hover:bg-[#F58321]/25"
-          >
-            <span>Backoffice SaaS</span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        ) : null}
-
         <a
           href={siteHref}
           target="_blank"
@@ -357,11 +361,11 @@ export function AdminSidebarNav({
         </a>
 
         <div className="flex items-center justify-between gap-2 pt-1">
-          <Link href="/admin/account" className="min-w-0 hover:opacity-90" title="Minha conta">
+          <Link href={accountHref} className="min-w-0 hover:opacity-90" title="Minha conta">
             <p className="truncate text-xs font-semibold text-white">{userName}</p>
             <p className="truncate text-[11px] text-[#B8B5B7]">{roleName} · Conta</p>
           </Link>
-          <LogoutButton />
+          <LogoutButton redirectTo={loginHref} logoutEndpoint={logoutEndpoint} />
         </div>
       </div>
     </div>

@@ -1,18 +1,13 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BackofficeLeadsManager } from "@/components/backoffice/backoffice-leads-manager";
 import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireBackofficePageAuth } from "@/modules/backoffice/page-guard";
 import { listPlatformLeads } from "@/modules/saas/leads-service";
 
 async function BackofficeLeadsContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/backoffice/login");
-  }
-
-  if (!auth.isPlatformAdmin) {
+  const gate = await requireBackofficePageAuth();
+  if (gate.status === "forbidden") {
     return (
       <main className="mx-auto max-w-xl px-6 py-20 text-center">
         <div className="space-y-4 rounded-xl border border-red-200 bg-white p-8">
@@ -23,15 +18,16 @@ async function BackofficeLeadsContent() {
             Somente administradores da plataforma podem visualizar leads comerciais do SaaS.
           </p>
           <Link
-            href="/admin"
+            href="/"
             className="inline-block rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
           >
-            Voltar ao Painel CMS
+            Voltar ao início
           </Link>
         </div>
       </main>
     );
   }
+  const { auth } = gate;
 
   const leads = await listPlatformLeads();
 
@@ -58,4 +54,3 @@ export default function BackofficeLeadsPage() {
     </Suspense>
   );
 }
-

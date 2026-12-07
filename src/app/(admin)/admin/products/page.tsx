@@ -1,24 +1,23 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { ProductsManager } from "@/components/admin/products-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listCategories, listProducts } from "@/modules/products/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminProductsContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext(["products.read", "products.manage"]);
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "products.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Produtos">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Produtos">
         <p className="text-sm text-red-600">Sem permissão para visualizar o catálogo.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [categories, products] = await Promise.all([
     listCategories(auth.tenantId),
@@ -28,6 +27,7 @@ async function AdminProductsContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Catálogo Industrial"
       description="Gerencie categorias e fichas técnicas de equipamentos."
     >

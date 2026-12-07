@@ -1,25 +1,26 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { PageBuilderEditor } from "@/components/admin/page-builder-editor";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listPageSections } from "@/modules/page-builder/service";
 import { getPageById } from "@/modules/pages/service";
 import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminPageBuilderContent({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id: pageId }, auth] = await Promise.all([params, getCurrentAuthContext()]);
-  if (!auth) {
-    redirect("/admin/login");
+  const [{ id: pageId }, gate] = await Promise.all([params, requireAdminPageContext("pages.read")]);
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "pages.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Page Builder">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Page Builder">
         <p className="text-sm text-red-600">Sem permissão para editar páginas.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const page = await getPageById(auth.tenantId, pageId);
   if (!page) {
@@ -31,6 +32,7 @@ async function AdminPageBuilderContent({ params }: { params: Promise<{ id: strin
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title={`Page Builder · ${page.title}`}
       description={`Slug: /${page.slug} · Status: ${page.status}`}
     >

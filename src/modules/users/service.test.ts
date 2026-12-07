@@ -119,5 +119,34 @@ describe("users service (RBAC, last admin protection, tenant isolation)", () => 
     await expect(updateTenantMember(ctxB, secondAdmin.id, { isActive: false })).rejects.toThrow(
       AppDomainError,
     );
+
+    // Tenant B cannot hijack an existing user email from Tenant A or a Platform Admin
+    await expect(
+      createTenantUser(ctxB, {
+        name: "Cross Hijack",
+        email: secondAdmin.user.email,
+        password: "Password#123",
+        roleId: adminRoleB.id,
+      }),
+    ).rejects.toThrow(AppDomainError);
+
+    const platformUser = await prisma.user.create({
+      data: {
+        email: `platform-${suffix}@moinho.test`,
+        name: "Super Platform",
+        passwordHash: hashPassword("TestPass#2026"),
+        isPlatformAdmin: true,
+      },
+    });
+    createdUserIds.push(platformUser.id);
+
+    await expect(
+      createTenantUser(ctxB, {
+        name: "Platform Hijack",
+        email: platformUser.email,
+        password: "Password#123",
+        roleId: adminRoleB.id,
+      }),
+    ).rejects.toThrow(AppDomainError);
   });
 });

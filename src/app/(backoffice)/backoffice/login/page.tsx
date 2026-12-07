@@ -1,14 +1,21 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/admin/login-form";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { getCurrentPlatformAuthContext } from "@/modules/auth/service";
 
 async function BackofficeLoginGate() {
-  const auth = await getCurrentAuthContext();
+  const auth = await getCurrentPlatformAuthContext();
   if (auth?.isPlatformAdmin) {
     redirect("/backoffice");
   }
-  return <LoginForm redirectTo="/backoffice" />;
+  return (
+    <LoginForm
+      redirectTo="/backoffice"
+      loginEndpoint="/api/backoffice/auth/login"
+      showForgotPassword={false}
+      emailPlaceholder="superadmin@plataforma.com"
+    />
+  );
 }
 
 export default function BackofficeLoginPage() {

@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
 import { BackofficeTenantsManager } from "@/components/backoffice/backoffice-tenants-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireBackofficePageAuth } from "@/modules/backoffice/page-guard";
 import { listBackofficeTenants } from "@/modules/backoffice/service";
 import { getPlatformLeadById } from "@/modules/saas/leads-service";
 
@@ -12,12 +11,8 @@ async function BackofficeTenantsContent({
 }: {
   searchParams: Promise<{ fromLead?: string }>;
 }) {
-  const [auth, params] = await Promise.all([getCurrentAuthContext(), searchParams]);
-  if (!auth) {
-    redirect("/backoffice/login");
-  }
-
-  if (!auth.isPlatformAdmin) {
+  const [gate, params] = await Promise.all([requireBackofficePageAuth(), searchParams]);
+  if (gate.status === "forbidden") {
     return (
       <main className="mx-auto max-w-xl px-6 py-20 text-center">
         <div className="space-y-4 rounded-xl border border-red-200 bg-white p-8">
@@ -28,15 +23,16 @@ async function BackofficeTenantsContent({
             Somente administradores da plataforma podem gerenciar tenants.
           </p>
           <Link
-            href="/admin"
+            href="/"
             className="inline-block rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
           >
-            Voltar ao Painel CMS
+            Voltar ao início
           </Link>
         </div>
       </main>
     );
   }
+  const { auth } = gate;
 
   const [tenants, sourceLead] = await Promise.all([
     listBackofficeTenants(),
@@ -52,7 +48,7 @@ async function BackofficeTenantsContent({
     >
       <BackofficeTenantsManager
         initialTenants={tenants}
-        activeTenantId={auth.tenantId}
+        activeTenantId={auth.impersonatedTenantId}
         prefillFromLead={
           sourceLead
             ? {

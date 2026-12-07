@@ -1,24 +1,23 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { ArticlesManager } from "@/components/admin/articles-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listArticleCategories, listArticles } from "@/modules/content/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminArticlesContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("pages.read");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "pages.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Artigos">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Artigos">
         <p className="text-sm text-red-600">Sem permissão para visualizar artigos.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [articles, categories] = await Promise.all([
     listArticles(auth.tenantId),
@@ -28,6 +27,7 @@ async function AdminArticlesContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Artigos Técnicos"
       description="Crie, edite, organize por categoria e publique conteúdos editoriais com Rich Text."
     >

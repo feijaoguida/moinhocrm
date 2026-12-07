@@ -3,7 +3,7 @@ import { errorJson, okJson } from "@/lib/http/responses";
 import { ACCESS_COOKIE_NAME, clearAuthCookies } from "@/lib/security/cookies";
 import { verifyCsrfOrigin } from "@/lib/security/csrf";
 import { getClientIp } from "@/lib/security/rate-limit";
-import { getAuthContextFromToken, logoutSession } from "@/modules/auth/service";
+import { getAnySessionFromToken, logoutSession } from "@/modules/auth/service";
 
 export async function POST(request: Request) {
   if (!verifyCsrfOrigin(request)) {
@@ -14,12 +14,12 @@ export async function POST(request: Request) {
   const accessToken = cookieStore.get(ACCESS_COOKIE_NAME)?.value;
 
   if (accessToken) {
-    const context = await getAuthContextFromToken(accessToken);
-    if (context) {
+    const session = await getAnySessionFromToken(accessToken);
+    if (session) {
       await logoutSession({
-        sessionId: context.sessionId,
-        actorUserId: context.userId,
-        tenantId: context.tenantId,
+        sessionId: session.sessionId,
+        actorUserId: session.userId,
+        tenantId: session.activeTenantId,
         ipAddress: getClientIp(request),
       });
     }

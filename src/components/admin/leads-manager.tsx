@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 
 export interface LeadRow {
   id: string;
@@ -61,6 +62,7 @@ function buildLeadWhatsappUrl(phone?: string | null): string | null {
 
 export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
   const router = useRouter();
+  const basePath = extractAdminBasePathFromPathname(usePathname());
   const [leads, setLeads] = useState<LeadRow[]>(initialLeads);
   const [nextCursor, setNextCursor] = useState<string | null>(
     initialLeads.length >= 50 ? (initialLeads[initialLeads.length - 1]?.id ?? null) : null,
@@ -76,7 +78,7 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   async function reloadLeads() {
-    const listRes = await fetch("/api/admin/leads?limit=50");
+    const listRes = await adminFetch("/api/admin/leads?limit=50");
     if (listRes.ok) {
       const body = (await listRes.json()) as { leads: LeadRow[]; nextCursor?: string | null };
       setLeads(body.leads);
@@ -89,7 +91,9 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
     if (!nextCursor) return;
     setIsLoadingMore(true);
     try {
-      const res = await fetch(`/api/admin/leads?limit=50&cursor=${encodeURIComponent(nextCursor)}`);
+      const res = await adminFetch(
+        `/api/admin/leads?limit=50&cursor=${encodeURIComponent(nextCursor)}`,
+      );
       if (res.ok) {
         const body = (await res.json()) as { leads: LeadRow[]; nextCursor?: string | null };
         setLeads((prev) => [...prev, ...body.leads]);
@@ -101,7 +105,7 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
   }
 
   async function handleStatusChange(id: string, status: string) {
-    const res = await fetch(`/api/admin/leads/${id}`, {
+    const res = await adminFetch(`/api/admin/leads/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
@@ -124,7 +128,7 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
     setIsSaving(true);
     setFeedback(null);
     try {
-      const res = await fetch(`/api/admin/leads/${selectedLead.id}`, {
+      const res = await adminFetch(`/api/admin/leads/${selectedLead.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -145,7 +149,10 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
   const exportParams = new URLSearchParams();
   if (statusFilter !== "ALL") exportParams.set("status", statusFilter);
   if (search.trim()) exportParams.set("search", search.trim());
-  const exportHref = `/api/admin/leads/export${exportParams.toString() ? `?${exportParams.toString()}` : ""}`;
+  const exportHref = withTenantApiPath(
+    basePath,
+    `/api/admin/leads/export${exportParams.toString() ? `?${exportParams.toString()}` : ""}`,
+  );
 
   const filteredLeads = leads.filter((lead) => {
     if (statusFilter !== "ALL" && lead.status !== statusFilter) return false;

@@ -4,6 +4,7 @@ import { setAuthCookies } from "@/lib/security/cookies";
 import { verifyCsrfOrigin } from "@/lib/security/csrf";
 import { createInMemoryRateLimiter, getClientIp } from "@/lib/security/rate-limit";
 import { loginWithPassword } from "@/modules/auth/service";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 const loginBodySchema = z.object({
   email: z.string().trim().email().max(254),
@@ -32,8 +33,17 @@ export async function POST(request: Request) {
     return errorJson("VALIDATION_ERROR", "Informe um e-mail válido e uma senha.", 400);
   }
 
+  const requestTenant = await resolveTenantFromHeaders(request.headers);
+  if (!requestTenant) {
+    return errorJson(
+      "TENANT_CONTEXT_REQUIRED",
+      "Acesse o login pelo endereço da sua empresa (/<empresa>/admin/login ou domínio próprio).",
+      404,
+    );
+  }
+
   const ipAddress = getClientIp(request);
-  const rateKey = `${ipAddress}:${parsed.data.email.toLowerCase()}`;
+  const rateKey = `${ipAddress}:${requestTenant.tenantId}:${parsed.data.email.toLowerCase()}`;
   const rate = loginRateLimiter.consume(rateKey);
   if (!rate.allowed) {
     const response = errorJson(
@@ -48,6 +58,7 @@ export async function POST(request: Request) {
   const result = await loginWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
+    requiredTenantId: requestTenant.tenantId,
     ipAddress,
     userAgent: request.headers.get("user-agent"),
   });

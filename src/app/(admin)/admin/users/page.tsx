@@ -1,24 +1,24 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { UsersManager } from "@/components/admin/users-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listTenantMembers, listTenantRoles } from "@/modules/users/service";
 import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminUsersContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext(["users.read", "users.manage"]);
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "users.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Usuários & Papéis">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Usuários & Papéis">
         <p className="text-sm text-red-600">Sem permissão para visualizar usuários do tenant.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [members, roles] = await Promise.all([
     listTenantMembers(auth.tenantId),
@@ -28,6 +28,7 @@ async function AdminUsersContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Usuários & Papéis"
       description="Gerencie a equipe do tenant e o controle de acesso por papel (RBAC)."
     >

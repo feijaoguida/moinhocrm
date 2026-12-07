@@ -1,16 +1,36 @@
 import type { ReactNode } from "react";
 import { AdminSidebarNav } from "@/components/admin/admin-sidebar-nav";
+import { ExitSupportModeButton } from "@/components/admin/exit-support-mode-button";
+import { withTenantApiPath } from "@/lib/admin/paths";
 import type { AuthContext } from "@/modules/auth/types";
+import { getTenantSiteSettings } from "@/modules/seo/service";
+import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
 
 interface AdminShellProps {
   auth: AuthContext;
   title: string;
   description?: string;
+  basePath?: string;
   children: ReactNode;
 }
 
-export function AdminShell({ auth, title, description, children }: AdminShellProps) {
-  const siteHref = auth.tenantSlug === "moinho" ? "/" : `/${auth.tenantSlug}`;
+export async function AdminShell({
+  auth,
+  title,
+  description,
+  basePath,
+  children,
+}: AdminShellProps) {
+  const [tenantCtx, settings] = await Promise.all([
+    basePath !== undefined ? Promise.resolve(null) : getPublicTenantContext(),
+    getTenantSiteSettings(auth.tenantId),
+  ]);
+
+  const resolvedBasePath = basePath ?? tenantCtx?.basePath ?? "";
+  const siteHref = resolvedBasePath || "/";
+  const logoUrl = settings.logoMediaId
+    ? withTenantApiPath(resolvedBasePath, `/api/media/${settings.logoMediaId}`)
+    : null;
 
   return (
     <div className="flex min-h-screen bg-[#F2F3F4] text-[#241F21]">
@@ -19,11 +39,22 @@ export function AdminShell({ auth, title, description, children }: AdminShellPro
         userName={auth.name}
         roleName={auth.roleName}
         permissions={auth.permissions}
-        isPlatformAdmin={auth.isPlatformAdmin}
+        basePath={resolvedBasePath}
+        logoUrl={logoUrl}
         siteHref={siteHref}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {auth.isImpersonating ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F58321] px-6 py-2 text-xs font-semibold text-[#241F21]">
+            <span>
+              Modo Suporte Super Admin — Operando no domínio <strong>{auth.tenantName}</strong> (
+              {auth.tenantSlug})
+            </span>
+            <ExitSupportModeButton tenantId={auth.tenantId} />
+          </div>
+        ) : null}
+
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#D4D6D9] bg-white px-6 shadow-2xs">
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-bold uppercase tracking-tight text-[#241F21] md:text-2xl">

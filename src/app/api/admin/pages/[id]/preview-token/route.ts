@@ -3,6 +3,8 @@ import { handleRouteError } from "@/lib/http/route-errors";
 import { verifyCsrfOrigin } from "@/lib/security/csrf";
 import { signPreviewToken } from "@/modules/page-builder/preview-token";
 import { getPageById } from "@/modules/pages/service";
+import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 import { requirePermission } from "@/server/policies/rbac";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -11,7 +13,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   try {
-    const ctx = await requirePermission("pages.read");
+    const [ctx, requestTenant] = await Promise.all([
+      requirePermission("pages.read"),
+      resolveTenantFromHeaders(request.headers),
+    ]);
     const { id } = await context.params;
     const page = await getPageById(ctx.tenantId, id);
     if (!page) {
@@ -27,7 +32,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return okJson(
       {
         token,
-        previewUrl: `/preview/${page.id}?token=${encodeURIComponent(token)}`,
+        previewUrl: withBasePath(
+          requestTenant?.basePath,
+          `/preview/${page.id}?token=${encodeURIComponent(token)}`,
+        ),
       },
       200,
       { "Cache-Control": "no-store" },

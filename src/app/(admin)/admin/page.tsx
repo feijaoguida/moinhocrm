@@ -1,19 +1,22 @@
 import { ContentStatus, LeadStatus } from "@prisma/client";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
+import { withAdminPath } from "@/lib/admin/paths";
 import { prisma } from "@/lib/prisma";
 import { listAuditLogs } from "@/modules/audit/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import type { PermissionKey } from "@/modules/auth/permissions";
-import { getCurrentAuthContext } from "@/modules/auth/service";
 import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminDashboardContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext();
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
+  const { auth, tenant } = gate;
+  const basePath = tenant.basePath;
 
   const canAudit = hasPermission(auth, "audit.read");
 
@@ -75,7 +78,7 @@ async function AdminDashboardContent() {
     requiredAny: PermissionKey[];
   }> = [
     {
-      href: "/admin/pages",
+      href: withAdminPath(basePath, "/pages"),
       label: "Páginas",
       value: totalPages,
       hint: `${publishedPages} publicadas no ar`,
@@ -84,7 +87,7 @@ async function AdminDashboardContent() {
       requiredAny: ["pages.read"],
     },
     {
-      href: "/admin/products",
+      href: withAdminPath(basePath, "/products"),
       label: "Equipamentos",
       value: totalProducts,
       hint: "Catálogo industrial",
@@ -93,7 +96,7 @@ async function AdminDashboardContent() {
       requiredAny: ["products.read", "products.manage"],
     },
     {
-      href: "/admin/leads",
+      href: withAdminPath(basePath, "/leads"),
       label: "Leads / Orçamentos",
       value: totalLeads,
       hint: `${newLeadsCount} novos aguardando triagem`,
@@ -102,7 +105,7 @@ async function AdminDashboardContent() {
       requiredAny: ["leads.read", "leads.manage"],
     },
     {
-      href: "/admin/media",
+      href: withAdminPath(basePath, "/media"),
       label: "Mídias",
       value: totalMedia,
       hint: "Arquivos armazenados",
@@ -111,7 +114,7 @@ async function AdminDashboardContent() {
       requiredAny: ["media.read", "media.manage"],
     },
     {
-      href: "/admin/articles",
+      href: withAdminPath(basePath, "/articles"),
       label: "Artigos Técnicos",
       value: totalArticles,
       hint: "Conteúdos editoriais",
@@ -130,28 +133,28 @@ async function AdminDashboardContent() {
     requiredAny: PermissionKey[];
   }> = [
     {
-      href: "/admin/leads",
+      href: withAdminPath(basePath, "/leads"),
       label: "Leads novos aguardando primeiro contato",
       count: newLeadsCount,
       tone: "red",
       requiredAny: ["leads.read", "leads.manage"],
     },
     {
-      href: "/admin/pages",
+      href: withAdminPath(basePath, "/pages"),
       label: "Páginas publicadas com alterações não publicadas",
       count: unpublishedDraftPages,
       tone: "amber",
       requiredAny: ["pages.read"],
     },
     {
-      href: "/admin/products",
+      href: withAdminPath(basePath, "/products"),
       label: "Equipamentos publicados sem foto ou sem categoria",
       count: productsWithoutImageOrCategory,
       tone: "amber",
       requiredAny: ["products.read", "products.manage"],
     },
     {
-      href: "/admin/articles",
+      href: withAdminPath(basePath, "/articles"),
       label: "Artigos publicados sem imagem de capa",
       count: articlesWithoutCover,
       tone: "amber",
@@ -170,37 +173,37 @@ async function AdminDashboardContent() {
     requiredAny?: PermissionKey[];
   }> = [
     {
-      href: "/admin/pages",
+      href: withAdminPath(basePath, "/pages"),
       title: "Editar Páginas",
       description: "Reordenar seções com arrastar e soltar no Editor Visual.",
       requiredAny: ["pages.read"],
     },
     {
-      href: "/admin/products",
+      href: withAdminPath(basePath, "/products"),
       title: "Gerenciar Equipamentos",
       description: "Cadastrar máquinas, fotos, PDFs e especificações técnicas.",
       requiredAny: ["products.read", "products.manage"],
     },
     {
-      href: "/admin/leads",
+      href: withAdminPath(basePath, "/leads"),
       title: "Ver Leads Recebidos",
       description: "Acompanhar pedidos de orçamento, notas internas e exportar CSV.",
       requiredAny: ["leads.read", "leads.manage"],
     },
     {
-      href: "/admin/media",
+      href: withAdminPath(basePath, "/media"),
       title: "Biblioteca de Mídia",
       description: "Enviar novas fotos de máquinas e fichas técnicas em PDF.",
       requiredAny: ["media.read", "media.manage"],
     },
     {
-      href: "/admin/settings",
+      href: withAdminPath(basePath, "/settings"),
       title: "Configurações Gerais",
       description: "Definir logotipo, WhatsApp, canais de contato e alerta SMTP.",
       requiredAny: ["settings.manage", "seo.manage"],
     },
     {
-      href: "/",
+      href: basePath || "/",
       title: "Abrir Site Público",
       description: "Visualizar o site publicado na perspectiva do visitante.",
       external: true,
@@ -213,6 +216,7 @@ async function AdminDashboardContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={basePath}
       title="Dashboard"
       description="Visão geral do conteúdo, pendências operacionais e atividade recente do tenant."
     >
@@ -360,7 +364,7 @@ async function AdminDashboardContent() {
               </p>
             </div>
             <Link
-              href="/admin/audit"
+              href={withAdminPath(basePath, "/audit")}
               className="text-xs font-semibold text-[#A34C00] hover:underline"
             >
               Ver auditoria completa →

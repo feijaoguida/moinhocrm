@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { adminFetch, resolveClientTenantBasePath, withAdminPath } from "@/lib/admin/paths";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -15,7 +16,7 @@ export default function ForgotPasswordPage() {
     setErrorMessage(null);
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/forgot-password", {
+      const res = await adminFetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -86,7 +87,7 @@ export default function ForgotPasswordPage() {
 
         <div className="text-center">
           <Link
-            href="/admin/login"
+            href={withAdminPath(resolveClientTenantBasePath(), "/login")}
             className="text-xs font-semibold text-[#A34C00] hover:underline"
           >
             ← Voltar para o login

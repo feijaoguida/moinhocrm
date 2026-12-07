@@ -25,7 +25,10 @@ export const updateTenantMemberInputSchema = z.object({
  */
 export async function listTenantMembers(tenantId: string) {
   return prisma.membership.findMany({
-    where: { tenantId },
+    where: {
+      tenantId,
+      user: { isPlatformAdmin: false },
+    },
     orderBy: [{ status: "asc" }, { createdAt: "asc" }],
     select: {
       id: true,
@@ -100,7 +103,7 @@ export async function createTenantUser(
   const membership = await prisma.$transaction(async (tx) => {
     let user = await tx.user.findUnique({
       where: { email },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, isPlatformAdmin: true },
     });
 
     if (!user) {
@@ -111,7 +114,7 @@ export async function createTenantUser(
           passwordHash: hashPassword(parsed.data.password),
           isActive: true,
         },
-        select: { id: true, name: true, email: true },
+        select: { id: true, name: true, email: true, isPlatformAdmin: true },
       });
     } else {
       const existingMembership = await tx.membership.findUnique({
@@ -126,10 +129,17 @@ export async function createTenantUser(
       if (existingMembership) {
         throw new AppDomainError(
           "MEMBER_EXISTS",
-          "Este e-mail já possui vínculo ativo ou suspenso neste tenant.",
+          "Este e-mail já possui vínculo ativo ou suspenso neste domínio.",
           409,
         );
       }
+
+      // Enforce strict domain/platform isolation: tenant admins cannot attach platform admins or users from other tenants.
+      throw new AppDomainError(
+        "EMAIL_UNAVAILABLE",
+        "Este e-mail não está disponível para criação de usuário neste domínio.",
+        409,
+      );
     }
 
     return tx.membership.create({
@@ -202,12 +212,20 @@ export async function updateTenantMember(
         userId: true,
         roleId: true,
         role: { select: { id: true, key: true, name: true } },
-        user: { select: { id: true, email: true, name: true } },
+        user: { select: { id: true, email: true, name: true, isPlatformAdmin: true } },
       },
     });
 
     if (!current) {
       throw new AppDomainError("NOT_FOUND", "Membro não encontrado neste tenant.", 404);
+    }
+
+    if (current.user.isPlatformAdmin) {
+      throw new AppDomainError(
+        "PLATFORM_ADMIN_PROTECTED",
+        "Usuários globais da plataforma não pertencem a este domínio.",
+        403,
+      );
     }
 
     let targetRole = current.role;
@@ -255,10 +273,15 @@ export async function updateTenantMember(
     }
 
     if (parsed.data.name) {
-      await tx.user.update({
-        where: { id: current.userId },
-        data: { name: parsed.data.name },
+      const externalMemberships = await tx.membership.count({
+        where: { userId: current.userId, tenantId: { not: ctx.tenantId } },
       });
+      if (externalMemberships === 0) {
+        await tx.user.update({
+          where: { id: current.userId },
+          data: { name: parsed.data.name },
+        });
+      }
     }
 
     const nextMembership = await tx.membership.update({

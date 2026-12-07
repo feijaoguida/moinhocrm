@@ -6,6 +6,7 @@ import {
   isPlatformRootDomainHostname,
   migrateMoinhoTenantSlug,
 } from "../src/modules/tenants/migrate-moinho-slug";
+import { seedJcBebedouros } from "./seeds/jcbebedouros";
 
 const seedEnv = parseServerEnv(process.env);
 const datasourceUrl = resolveDirectDatabaseUrl(seedEnv);
@@ -144,31 +145,13 @@ async function main() {
     select: { id: true, email: true },
   });
 
-  await prisma.membership.upsert({
-    where: {
-      userId_tenantId: {
-        userId: adminUser.id,
-        tenantId: tenant.id,
-      },
-    },
-    update: {
-      roleId: adminRoleId,
-      status: "ACTIVE",
-    },
-    create: {
-      userId: adminUser.id,
-      tenantId: tenant.id,
-      roleId: adminRoleId,
-      status: "ACTIVE",
-    },
-  });
-
   const extraMoinhoUsers = [
     { email: "admin@moinhomaquinas.com.br", name: "Admin Moinho Máquinas", roleId: adminRoleId },
     { email: "editor@moinho.local", name: "Editor Moinho", roleId: editorRoleId },
     { email: "comercial@moinho.local", name: "Comercial Moinho", roleId: commercialRoleId },
   ];
 
+  let tenantAdminUserId = adminUser.id;
   for (const item of extraMoinhoUsers) {
     const user = await prisma.user.upsert({
       where: { email: item.email },
@@ -187,6 +170,10 @@ async function main() {
       },
       select: { id: true },
     });
+
+    if (item.email === "admin@moinhomaquinas.com.br") {
+      tenantAdminUserId = user.id;
+    }
 
     await prisma.membership.upsert({
       where: {
@@ -207,6 +194,11 @@ async function main() {
       },
     });
   }
+
+  // Ensure Super Admin has zero memberships in client tenants
+  await prisma.membership.deleteMany({
+    where: { userId: adminUser.id },
+  });
 
   await prisma.siteSetting.upsert({
     where: { tenantId: tenant.id },
@@ -636,8 +628,8 @@ async function main() {
           publishedAt: new Date(),
           seoTitle: pageDef.seoTitle,
           seoDescription: pageDef.seoDescription,
-          createdByUserId: adminUser.id,
-          updatedByUserId: adminUser.id,
+          createdByUserId: tenantAdminUserId,
+          updatedByUserId: tenantAdminUserId,
           sections: {
             create: pageDef.sections.map((sec, idx) => ({
               tenantId: tenant.id,
@@ -661,7 +653,7 @@ async function main() {
           seoDescription: pageDef.seoDescription,
           publishedRevisionId: null,
           hasUnpublishedChanges: false,
-          updatedByUserId: adminUser.id,
+          updatedByUserId: tenantAdminUserId,
         },
       });
       await prisma.pageSection.deleteMany({
@@ -910,7 +902,7 @@ async function main() {
           bodySanitized: art.bodySanitized,
           status: "PUBLISHED",
           publishedAt: new Date(),
-          authorUserId: adminUser.id,
+          authorUserId: tenantAdminUserId,
         },
       });
     }
@@ -919,6 +911,8 @@ async function main() {
   console.log(
     `Seed concluído: tenant=${tenant.slug} (acesso via /${tenant.slug} ou subdomínio), users=[${adminUser.email}, admin@moinhomaquinas.com.br, editor@moinho.local, comercial@moinho.local]`,
   );
+
+  await seedJcBebedouros(prisma);
 }
 
 main()

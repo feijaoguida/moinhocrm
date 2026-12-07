@@ -21,11 +21,23 @@ export interface BackofficeTenantDetailData {
   vercelMode: "mock" | "live";
   accessUrls: TenantAccessUrlsView;
   domains: DomainRow[];
+  roles: Array<{
+    id: string;
+    key: string;
+    name: string;
+  }>;
   memberships: Array<{
     id: string;
     status: string;
-    role: { key: string; name: string };
-    user: { id: string; name: string; email: string; isActive: boolean; isPlatformAdmin: boolean };
+    role: { id: string; key: string; name: string };
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      isActive: boolean;
+      isPlatformAdmin: boolean;
+      lastLoginAt?: string | null;
+    };
   }>;
   _count: {
     pages: number;
@@ -38,16 +50,19 @@ export interface BackofficeTenantDetailData {
 
 export function BackofficeTenantDetail({
   initialTenant,
-  activeTenantId,
+  activeTenantId = null,
 }: {
   initialTenant: BackofficeTenantDetailData;
-  activeTenantId: string;
+  activeTenantId?: string | null;
 }) {
   const router = useRouter();
   const [tenant, setTenant] = useState<BackofficeTenantDetailData>(initialTenant);
   const [name, setName] = useState(initialTenant.name);
+  const [slug, setSlug] = useState(initialTenant.slug);
   const [status, setStatus] = useState(initialTenant.status);
   const [planKey, setPlanKey] = useState(initialTenant.planKey);
+  const [locale, setLocale] = useState(initialTenant.locale);
+  const [timezone, setTimezone] = useState(initialTenant.timezone);
   const [allowCustomDomains, setAllowCustomDomains] = useState(initialTenant.allowCustomDomains);
 
   const [newHostname, setNewHostname] = useState("");
@@ -55,6 +70,19 @@ export function BackofficeTenantDetail({
   const [savingSettings, setSavingSettings] = useState(false);
   const [addingDomain, setAddingDomain] = useState(false);
   const [verifyingDomainId, setVerifyingDomainId] = useState<string | null>(null);
+
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserPassword, setNewUserPassword] = useState("");
+  const [newUserRoleId, setNewUserRoleId] = useState(initialTenant.roles[0]?.id ?? "");
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [busyMembershipId, setBusyMembershipId] = useState<string | null>(null);
+  const [passwordEditMembershipId, setPasswordEditMembershipId] = useState<string | null>(null);
+  const [passwordEditValue, setPasswordEditValue] = useState("");
+
+  const [confirmDeleteSlug, setConfirmDeleteSlug] = useState("");
+  const [deletingTenant, setDeletingTenant] = useState(false);
+
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -64,9 +92,15 @@ export function BackofficeTenantDetail({
       const body = (await res.json()) as { tenant: BackofficeTenantDetailData };
       setTenant(body.tenant);
       setName(body.tenant.name);
+      setSlug(body.tenant.slug);
       setStatus(body.tenant.status);
       setPlanKey(body.tenant.planKey);
+      setLocale(body.tenant.locale);
+      setTimezone(body.tenant.timezone);
       setAllowCustomDomains(body.tenant.allowCustomDomains);
+      if (!body.tenant.roles.some((r) => r.id === newUserRoleId)) {
+        setNewUserRoleId(body.tenant.roles[0]?.id ?? "");
+      }
     }
     router.refresh();
   }
@@ -80,7 +114,15 @@ export function BackofficeTenantDetail({
       const res = await fetch(`/api/backoffice/tenants/${tenant.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, status, planKey, allowCustomDomains }),
+        body: JSON.stringify({
+          name,
+          slug,
+          status,
+          planKey,
+          allowCustomDomains,
+          locale,
+          timezone,
+        }),
       });
       const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
       if (!res.ok) {
@@ -162,13 +204,118 @@ export function BackofficeTenantDetail({
   async function handleEnterAdmin() {
     setErrorMessage(null);
     const res = await fetch(`/api/backoffice/tenants/${tenant.id}/enter`, { method: "POST" });
-    const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+    const body = (await res.json().catch(() => null)) as {
+      redirectUrl?: string;
+      error?: { message?: string };
+    } | null;
     if (!res.ok) {
       setErrorMessage(body?.error?.message ?? "Erro ao acessar admin do tenant.");
       return;
     }
-    router.push("/admin");
+    router.push(body?.redirectUrl ?? `/${tenant.slug}/admin`);
     router.refresh();
+  }
+
+  async function handleCreateUser(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMessage(null);
+    setErrorMessage(null);
+    setCreatingUser(true);
+    try {
+      const res = await fetch(`/api/backoffice/tenants/${tenant.id}/users`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newUserName,
+          email: newUserEmail,
+          password: newUserPassword,
+          roleId: newUserRoleId,
+        }),
+      });
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      if (!res.ok) {
+        setErrorMessage(body?.error?.message ?? "Não foi possível criar o usuário no tenant.");
+        return;
+      }
+      setNewUserName("");
+      setNewUserEmail("");
+      setNewUserPassword("");
+      setMessage("Usuário adicionado ao tenant.");
+      await refresh();
+    } finally {
+      setCreatingUser(false);
+    }
+  }
+
+  async function handleUpdateMembership(
+    membershipId: string,
+    patch: { roleId?: string; status?: "ACTIVE" | "SUSPENDED"; password?: string },
+  ) {
+    setMessage(null);
+    setErrorMessage(null);
+    setBusyMembershipId(membershipId);
+    try {
+      const res = await fetch(`/api/backoffice/tenants/${tenant.id}/users/${membershipId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      if (!res.ok) {
+        setErrorMessage(body?.error?.message ?? "Não foi possível atualizar o usuário.");
+        return;
+      }
+      setPasswordEditMembershipId(null);
+      setPasswordEditValue("");
+      setMessage("Usuário do tenant atualizado.");
+      await refresh();
+    } finally {
+      setBusyMembershipId(null);
+    }
+  }
+
+  async function handleDeleteMembership(membershipId: string, userEmail: string) {
+    if (!window.confirm(`Remover o usuário "${userEmail}" deste tenant?`)) return;
+    setMessage(null);
+    setErrorMessage(null);
+    setBusyMembershipId(membershipId);
+    try {
+      const res = await fetch(`/api/backoffice/tenants/${tenant.id}/users/${membershipId}`, {
+        method: "DELETE",
+      });
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      if (!res.ok) {
+        setErrorMessage(body?.error?.message ?? "Não foi possível remover o usuário.");
+        return;
+      }
+      setMessage("Usuário removido do tenant.");
+      await refresh();
+    } finally {
+      setBusyMembershipId(null);
+    }
+  }
+
+  async function handleDeleteTenant(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setMessage(null);
+    setErrorMessage(null);
+    setDeletingTenant(true);
+    try {
+      const res = await fetch(`/api/backoffice/tenants/${tenant.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmSlug: confirmDeleteSlug }),
+      });
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      if (!res.ok) {
+        setErrorMessage(body?.error?.message ?? "Não foi possível excluir o tenant.");
+        return;
+      }
+      router.push("/backoffice/tenants");
+      router.refresh();
+    } finally {
+      setDeletingTenant(false);
+    }
   }
 
   return (
@@ -186,7 +333,7 @@ export function BackofficeTenantDetail({
             onClick={() => void handleEnterAdmin()}
             className="rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white hover:bg-[#3E3739]"
           >
-            Entrar no Admin (/admin) →
+            Acessar Admin em Modo Suporte →
           </button>
         ) : null}
       </div>
@@ -247,6 +394,15 @@ export function BackofficeTenantDetail({
             />
           </div>
           <div>
+            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Slug</label>
+            <input
+              required
+              value={slug}
+              onChange={(e) => setSlug(e.target.value)}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Status</label>
             <select
               value={status}
@@ -265,6 +421,24 @@ export function BackofficeTenantDetail({
             <input
               value={planKey}
               onChange={(e) => setPlanKey(e.target.value)}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Locale</label>
+            <input
+              required
+              value={locale}
+              onChange={(e) => setLocale(e.target.value)}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Timezone</label>
+            <input
+              required
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
               className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
             />
           </div>
@@ -372,32 +546,242 @@ export function BackofficeTenantDetail({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-[#D4D6D9] bg-white">
-        <div className="border-b border-[#D4D6D9] bg-[#F9F9FA] px-5 py-3">
+      <section className="space-y-4 overflow-hidden rounded-lg border border-[#D4D6D9] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
-            Usuários Vinculados ({tenant.memberships.length})
+            Usuários do Tenant ({tenant.memberships.length})
           </h2>
+          <span className="text-xs text-[#5C5C5C]">
+            Super Admins globais da plataforma não pertencem a tenants.
+          </span>
         </div>
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4] text-xs uppercase text-[#5C5C5C]">
-            <tr>
-              <th className="px-4 py-2.5">Nome</th>
-              <th className="px-4 py-2.5">E-mail</th>
-              <th className="px-4 py-2.5">Papel</th>
-              <th className="px-4 py-2.5">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#D4D6D9]">
-            {tenant.memberships.map((m) => (
-              <tr key={m.id}>
-                <td className="px-4 py-2.5 font-medium">{m.user.name}</td>
-                <td className="px-4 py-2.5 font-mono text-xs">{m.user.email}</td>
-                <td className="px-4 py-2.5 text-xs">{m.role.name}</td>
-                <td className="px-4 py-2.5 text-xs">{m.status}</td>
+
+        <form
+          onSubmit={handleCreateUser}
+          className="grid gap-3 rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-4 sm:grid-cols-5"
+        >
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">Nome</label>
+            <input
+              required
+              value={newUserName}
+              onChange={(e) => setNewUserName(e.target.value)}
+              placeholder="Nome completo"
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+              E-mail
+            </label>
+            <input
+              required
+              type="email"
+              value={newUserEmail}
+              onChange={(e) => setNewUserEmail(e.target.value)}
+              placeholder="usuario@empresa.com.br"
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+              Senha Inicial
+            </label>
+            <input
+              required
+              type="password"
+              minLength={8}
+              value={newUserPassword}
+              onChange={(e) => setNewUserPassword(e.target.value)}
+              placeholder="Mínimo 8 caracteres"
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+              Papel
+            </label>
+            <select
+              required
+              value={newUserRoleId}
+              onChange={(e) => setNewUserRoleId(e.target.value)}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+            >
+              {tenant.roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end">
+            <button
+              type="submit"
+              disabled={creatingUser || !newUserRoleId}
+              className="w-full rounded-md bg-[#241F21] px-3 py-2 text-xs font-bold uppercase text-white hover:bg-[#3E3739] disabled:opacity-60"
+            >
+              {creatingUser ? "Criando..." : "+ Adicionar Usuário"}
+            </button>
+          </div>
+        </form>
+
+        <div className="overflow-x-auto rounded-md border border-[#D4D6D9]">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4] text-xs uppercase text-[#5C5C5C]">
+              <tr>
+                <th className="px-4 py-2.5">Nome</th>
+                <th className="px-4 py-2.5">E-mail</th>
+                <th className="px-4 py-2.5">Papel</th>
+                <th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5 text-right">Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[#D4D6D9]">
+              {tenant.memberships.map((m) => (
+                <tr key={m.id}>
+                  <td className="px-4 py-2.5 font-medium">{m.user.name}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs">{m.user.email}</td>
+                  <td className="px-4 py-2.5 text-xs">
+                    <select
+                      aria-label={`Papel de ${m.user.email}`}
+                      value={m.role.id}
+                      disabled={busyMembershipId === m.id}
+                      onChange={(e) =>
+                        void handleUpdateMembership(m.id, { roleId: e.target.value })
+                      }
+                      className="rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                    >
+                      {tenant.roles.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-4 py-2.5 text-xs">
+                    <span
+                      className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${
+                        m.status === "ACTIVE"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {m.status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-2.5 text-right text-xs">
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <button
+                        type="button"
+                        disabled={busyMembershipId === m.id}
+                        onClick={() =>
+                          void handleUpdateMembership(m.id, {
+                            status: m.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE",
+                          })
+                        }
+                        className="rounded border border-[#D4D6D9] px-2 py-1 font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                      >
+                        {m.status === "ACTIVE" ? "Suspender" : "Reativar"}
+                      </button>
+                      {passwordEditMembershipId === m.id ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="password"
+                            minLength={8}
+                            value={passwordEditValue}
+                            onChange={(e) => setPasswordEditValue(e.target.value)}
+                            placeholder="Nova senha"
+                            className="w-28 rounded border border-[#D4D6D9] px-2 py-1 text-xs"
+                          />
+                          <button
+                            type="button"
+                            disabled={busyMembershipId === m.id || passwordEditValue.length < 8}
+                            onClick={() =>
+                              void handleUpdateMembership(m.id, { password: passwordEditValue })
+                            }
+                            className="rounded bg-[#241F21] px-2 py-1 font-semibold text-white disabled:opacity-50"
+                          >
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPasswordEditMembershipId(null);
+                              setPasswordEditValue("");
+                            }}
+                            className="rounded border border-[#D4D6D9] px-2 py-1"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPasswordEditMembershipId(m.id);
+                            setPasswordEditValue("");
+                          }}
+                          className="rounded border border-[#D4D6D9] px-2 py-1 font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                        >
+                          Nova Senha
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busyMembershipId === m.id}
+                        onClick={() => void handleDeleteMembership(m.id, m.user.email)}
+                        className="rounded border border-red-200 px-2 py-1 font-semibold text-red-700 hover:bg-red-50"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {tenant.memberships.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-6 text-center text-xs text-[#5C5C5C]">
+                    Nenhum usuário vinculado a este tenant.
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="space-y-4 rounded-lg border border-red-200 bg-red-50/40 p-6">
+        <div>
+          <h2 className="font-display text-base font-bold uppercase text-red-800">
+            Zona de Perigo — Excluir Tenant
+          </h2>
+          <p className="mt-1 text-xs text-red-700">
+            Remove permanentemente o tenant, páginas, catálogo, artigos, leads, mídia, domínios e
+            usuários exclusivos deste domínio.
+          </p>
+        </div>
+
+        <form onSubmit={handleDeleteTenant} className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[260px] flex-1">
+            <label className="block text-xs font-semibold uppercase text-red-800">
+              Confirme digitando o slug &quot;{tenant.slug}&quot;
+            </label>
+            <input
+              required
+              value={confirmDeleteSlug}
+              onChange={(e) => setConfirmDeleteSlug(e.target.value)}
+              placeholder={tenant.slug}
+              className="mt-1 w-full rounded-md border border-red-300 bg-white px-3 py-2 font-mono text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={deletingTenant || confirmDeleteSlug !== tenant.slug}
+            className="rounded-md bg-red-700 px-4 py-2 text-xs font-bold uppercase text-white hover:bg-red-800 disabled:opacity-50"
+          >
+            {deletingTenant ? "Excluindo..." : "Excluir Tenant Permanentemente"}
+          </button>
+        </form>
       </section>
     </div>
   );

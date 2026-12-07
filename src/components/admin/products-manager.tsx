@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AiAssistButton } from "@/components/admin/ai-assist-button";
 import { MediaPickerModal } from "@/components/admin/media-picker";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { SeoFieldsPanel, type SeoFieldsValue } from "@/components/admin/seo-fields-panel";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 
 export interface CategoryRow {
   id: string;
@@ -88,6 +89,8 @@ export function ProductsManager({
   initialProducts: ProductRow[];
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = extractAdminBasePathFromPathname(pathname);
   const [categories, setCategories] = useState<CategoryRow[]>(initialCategories);
   const [products, setProducts] = useState<ProductRow[]>(initialProducts);
 
@@ -136,8 +139,8 @@ export function ProductsManager({
 
   async function reloadAll() {
     const [catsRes, prodsRes] = await Promise.all([
-      fetch("/api/admin/categories"),
-      fetch("/api/admin/products"),
+      adminFetch("/api/admin/categories"),
+      adminFetch("/api/admin/products"),
     ]);
     if (catsRes.ok) {
       const body = (await catsRes.json()) as { categories: CategoryRow[] };
@@ -246,7 +249,7 @@ export function ProductsManager({
       const url = editingId ? `/api/admin/products/${editingId}` : "/api/admin/products";
       const method = editingId ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -271,7 +274,7 @@ export function ProductsManager({
   async function handleToggleStatus(product: ProductRow) {
     setErrorMessage(null);
     const nextStatus = product.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-    const res = await fetch(`/api/admin/products/${product.id}`, {
+    const res = await adminFetch(`/api/admin/products/${product.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
@@ -287,7 +290,7 @@ export function ProductsManager({
       return;
     }
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/products/${product.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/products/${product.id}`, { method: "DELETE" });
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as {
         error?: { message?: string };
@@ -302,7 +305,7 @@ export function ProductsManager({
   async function handleCreateCategory(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
-    const res = await fetch("/api/admin/categories", {
+    const res = await adminFetch("/api/admin/categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: catName }),
@@ -322,7 +325,7 @@ export function ProductsManager({
   async function handleUpdateCategory(id: string) {
     if (!editingCatName.trim()) return;
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/categories/${id}`, {
+    const res = await adminFetch(`/api/admin/categories/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -346,7 +349,7 @@ export function ProductsManager({
 
   async function handleDeleteCategory(id: string) {
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/categories/${id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/categories/${id}`, { method: "DELETE" });
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as {
         error?: { message?: string };
@@ -890,7 +893,7 @@ export function ProductsManager({
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={`/api/media/${img.mediaAssetId}`}
+                            src={withTenantApiPath(basePath, `/api/media/${img.mediaAssetId}`)}
                             alt={img.mediaAsset?.altText ?? prodName}
                             className="h-20 w-full object-cover"
                           />
@@ -973,7 +976,7 @@ export function ProductsManager({
                           className={inputCls}
                         />
                         <a
-                          href={`/api/media/${doc.mediaAssetId}`}
+                          href={withTenantApiPath(basePath, `/api/media/${doc.mediaAssetId}`)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="shrink-0 rounded border border-[#D4D6D9] bg-white px-2.5 py-2 text-xs font-semibold text-[#A34C00]"

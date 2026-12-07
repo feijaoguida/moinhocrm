@@ -30,6 +30,8 @@ async function ContatoContent() {
     notFound();
   }
 
+  const isAqua = ctx.themeKey === "aqua-clean";
+
   return (
     <PublicSiteShell {...shellPropsFromContext(ctx)}>
       <JsonLdScript
@@ -39,30 +41,53 @@ async function ContatoContent() {
         ])}
       />
 
-      <section className="border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6">
+      <section
+        className={
+          isAqua
+            ? "border-b border-[#DCE2F3] bg-[#F8FAFC] px-4 py-14 text-[#0B2D6B] lg:px-6"
+            : "border-b border-[#3E3739] bg-[#241F21] px-4 py-14 text-white lg:px-6"
+        }
+      >
         <div className="mx-auto max-w-7xl space-y-3">
-          <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#B8B5B7]">
-            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-white">
+          <nav
+            aria-label="Breadcrumb"
+            className={`text-xs font-semibold ${isAqua ? "text-[#585F6C]" : "text-[#B8B5B7]"}`}
+          >
+            <Link
+              href={withBasePath(ctx.basePath, "/")}
+              className={isAqua ? "hover:text-[#005BC0]" : "hover:text-white"}
+            >
               Início
             </Link>{" "}
-            / <span className="text-[#F58321]">Contato e Orçamento</span>
+            /{" "}
+            <span className={isAqua ? "text-[#0B2D6B]" : "text-[#F58321]"}>
+              Contato e Orçamento
+            </span>
           </nav>
-          <h1 className="font-display text-4xl font-bold uppercase tracking-tight md:text-5xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
             Vamos conversar sobre seu próximo projeto?
           </h1>
-          <p className="max-w-2xl text-base text-[#F2F3F4]">
-            Envie os requisitos de capacidade, produto e processo para atendimento técnico.
+          <p className={`max-w-2xl text-base ${isAqua ? "text-[#404754]" : "text-[#F2F3F4]"}`}>
+            Envie os requisitos do seu espaço para atendimento comercial e orientação adequada.
           </p>
         </div>
       </section>
 
       <section className="mx-auto grid max-w-7xl gap-10 px-4 py-12 lg:grid-cols-12 lg:px-6">
         <div className="space-y-6 lg:col-span-5">
-          <div className="space-y-4 rounded-lg border border-[#D4D6D9] bg-[#F2F3F4] p-6">
-            <h2 className="font-display text-2xl font-bold uppercase text-[#241F21]">
+          <div
+            className={`space-y-4 rounded-lg border p-6 ${
+              isAqua ? "border-[#DCE2F3] bg-[#F8FAFC]" : "border-[#D4D6D9] bg-[#F2F3F4]"
+            }`}
+          >
+            <h2
+              className={`font-display text-2xl font-bold ${
+                isAqua ? "text-[#0B2D6B]" : "uppercase text-[#241F21]"
+              }`}
+            >
               Canais de Atendimento
             </h2>
-            <div className="space-y-3 text-sm text-[#241F21]">
+            <div className={`space-y-3 text-sm ${isAqua ? "text-[#404754]" : "text-[#241F21]"}`}>
               <p>
                 <strong>Empresa:</strong> {ctx.brandName}
               </p>
@@ -85,6 +110,7 @@ async function ContatoContent() {
         <div className="lg:col-span-7">
           <QuoteRequestForm
             source="contact-page"
+            themeKey={ctx.themeKey}
             whatsappHref={ctx.whatsappHref ?? undefined}
             basePath={ctx.basePath}
           />

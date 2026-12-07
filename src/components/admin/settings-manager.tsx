@@ -1,12 +1,15 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { MediaPickerModal } from "@/components/admin/media-picker";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
+import { THEME_DEFINITIONS, THEME_KEYS, type ThemeKey } from "@/modules/themes/registry";
 
 export interface SiteSettingsFormValues {
   brandName: string;
   tagline: string;
+  themeKey: ThemeKey;
   contactEmail: string;
   contactPhone: string;
   whatsappNumber: string;
@@ -21,6 +24,7 @@ export interface SiteSettingsFormValues {
 
 export function SettingsManager({ initialValues }: { initialValues: SiteSettingsFormValues }) {
   const router = useRouter();
+  const basePath = extractAdminBasePathFromPathname(usePathname());
   const [values, setValues] = useState<SiteSettingsFormValues>(initialValues);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -40,12 +44,13 @@ export function SettingsManager({ initialValues }: { initialValues: SiteSettings
       if (values.youtubeUrl.trim()) socialLinks.youtube = values.youtubeUrl.trim();
       if (values.facebookUrl.trim()) socialLinks.facebook = values.facebookUrl.trim();
 
-      const res = await fetch("/api/admin/seo/settings", {
+      const res = await adminFetch("/api/admin/seo/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           brandName: values.brandName.trim() || null,
           tagline: values.tagline.trim() || null,
+          themeKey: values.themeKey,
           contactEmail: values.contactEmail.trim() || null,
           contactPhone: values.contactPhone.trim() || null,
           whatsappNumber: values.whatsappNumber.trim() || null,
@@ -116,6 +121,25 @@ export function SettingsManager({ initialValues }: { initialValues: SiteSettings
               className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
             />
           </div>
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+              Tema Visual do Site Público
+            </label>
+            <select
+              value={values.themeKey}
+              onChange={(e) => setValues({ ...values, themeKey: e.target.value as ThemeKey })}
+              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21]"
+            >
+              {THEME_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {THEME_DEFINITIONS[key].label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-[#5C5C5C]">
+              {THEME_DEFINITIONS[values.themeKey]?.description}
+            </p>
+          </div>
         </div>
 
         <div className="mt-4">
@@ -124,16 +148,16 @@ export function SettingsManager({ initialValues }: { initialValues: SiteSettings
           </label>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <div className="flex h-16 w-40 items-center justify-center rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={
-                  values.logoMediaId
-                    ? `/api/media/${values.logoMediaId}`
-                    : "/images/moinho/logo-moinho-cropped.webp"
-                }
-                alt={values.brandName || "Logo"}
-                className="max-h-12 max-w-full object-contain"
-              />
+              {values.logoMediaId ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={withTenantApiPath(basePath, `/api/media/${values.logoMediaId}`)}
+                  alt={values.brandName || "Logo"}
+                  className="max-h-12 max-w-full object-contain"
+                />
+              ) : (
+                <span className="text-xs font-medium text-[#5C5C5C]">Sem logotipo</span>
+              )}
             </div>
             <div className="flex gap-2">
               <button

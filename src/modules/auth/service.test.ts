@@ -4,6 +4,8 @@ import { hashPassword } from "@/lib/security/password";
 import { sanitizeAuditMetadata } from "@/modules/audit/service";
 import {
   getAuthContextFromToken,
+  getPlatformAuthContextFromToken,
+  loginPlatformAdmin,
   loginWithPassword,
   logoutSession,
   refreshSession,
@@ -163,5 +165,144 @@ describe("auth service and audit integration", () => {
         safeField: "ok",
       },
     });
+  });
+
+  it("authenticates Platform Super Admin with 0 tenant memberships and isolates PLATFORM session from tenant AuthContext", async () => {
+    const suffix = Date.now().toString(36);
+    const password = "SuperPlatform#2026!";
+
+    const superAdmin = await prisma.user.create({
+      data: {
+        email: `platform-only-${suffix}@moinho.test`,
+        name: "Platform Only Admin",
+        passwordHash: hashPassword(password),
+        isActive: true,
+        isPlatformAdmin: true,
+      },
+    });
+    const regularUser = await prisma.user.create({
+      data: {
+        email: `regular-only-${suffix}@moinho.test`,
+        name: "Regular User",
+        passwordHash: hashPassword(password),
+        isActive: true,
+        isPlatformAdmin: false,
+      },
+    });
+    createdUserIds.push(superAdmin.id, regularUser.id);
+
+    // Regular user cannot log in as Platform Admin
+    const denied = await loginPlatformAdmin({
+      email: regularUser.email,
+      password,
+      ipAddress: "127.0.0.1",
+    });
+    expect(denied.ok).toBe(false);
+
+    // Super Admin with 0 memberships authenticates in PLATFORM scope
+    const okLogin = await loginPlatformAdmin({
+      email: superAdmin.email,
+      password,
+      ipAddress: "127.0.0.1",
+    });
+    expect(okLogin.ok).toBe(true);
+    if (!okLogin.ok) return;
+
+    expect(okLogin.context.scope).toBe("PLATFORM");
+    expect(okLogin.context.impersonatedTenantId).toBeNull();
+
+    const platformCtx = await getPlatformAuthContextFromToken(okLogin.accessToken);
+    expect(platformCtx?.userId).toBe(superAdmin.id);
+    expect(platformCtx?.scope).toBe("PLATFORM");
+
+    // Pure PLATFORM session cannot be used directly as a tenant AuthContext
+    await expect(getAuthContextFromToken(okLogin.accessToken)).resolves.toBeNull();
+  });
+
+  it("binds tenant login and token resolution strictly to the target tenantId (cross-tenant isolation)", async () => {
+    const suffix = Date.now().toString(36);
+    const password = "TenantBind#2026!";
+
+    const [tenantA, tenantB] = await Promise.all([
+      prisma.tenant.create({
+        data: {
+          name: `Iso A ${suffix}`,
+          slug: `iso-a-${suffix}`,
+          status: "ACTIVE",
+          roles: { create: { key: "TENANT_ADMIN", name: "Admin", isSystem: true } },
+        },
+        include: { roles: true },
+      }),
+      prisma.tenant.create({
+        data: {
+          name: `Iso B ${suffix}`,
+          slug: `iso-b-${suffix}`,
+          status: "ACTIVE",
+          roles: { create: { key: "TENANT_ADMIN", name: "Admin", isSystem: true } },
+        },
+        include: { roles: true },
+      }),
+    ]);
+    createdTenantIds.push(tenantA.id, tenantB.id);
+
+    const adminA = await prisma.user.create({
+      data: {
+        email: `admin-a-${suffix}@empresa.test`,
+        name: "Admin A",
+        passwordHash: hashPassword(password),
+        isActive: true,
+        isPlatformAdmin: false,
+        memberships: {
+          create: {
+            tenantId: tenantA.id,
+            roleId: tenantA.roles[0].id,
+            status: "ACTIVE",
+          },
+        },
+      },
+    });
+    const superAdmin = await prisma.user.create({
+      data: {
+        email: `super-block-${suffix}@moinho.test`,
+        name: "Super Admin",
+        passwordHash: hashPassword(password),
+        isActive: true,
+        isPlatformAdmin: true,
+      },
+    });
+    createdUserIds.push(adminA.id, superAdmin.id);
+
+    // Super Admin cannot log into tenant loginWithPassword when requiredTenantId is enforced
+    const superBlocked = await loginWithPassword({
+      email: superAdmin.email,
+      password,
+      requiredTenantId: tenantA.id,
+    });
+    expect(superBlocked.ok).toBe(false);
+
+    // Admin A cannot log into Tenant B
+    const crossLogin = await loginWithPassword({
+      email: adminA.email,
+      password,
+      requiredTenantId: tenantB.id,
+    });
+    expect(crossLogin.ok).toBe(false);
+
+    // Admin A logs into Tenant A successfully
+    const okA = await loginWithPassword({
+      email: adminA.email,
+      password,
+      requiredTenantId: tenantA.id,
+    });
+    expect(okA.ok).toBe(true);
+    if (!okA.ok) return;
+
+    // Token of Tenant A is rejected when expectedTenantId is Tenant B
+    await expect(
+      getAuthContextFromToken(okA.accessToken, { expectedTenantId: tenantB.id }),
+    ).resolves.toBeNull();
+    await expect(
+      getAuthContextFromToken(okA.accessToken, { expectedTenantId: tenantA.id }),
+    ).resolves.not.toBeNull();
   });
 });

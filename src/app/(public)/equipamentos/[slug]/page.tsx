@@ -16,16 +16,35 @@ import { buildBreadcrumbJsonLd, buildProductJsonLd } from "@/modules/seo/json-ld
 import { buildPageMetadata } from "@/modules/seo/metadata";
 import { resolveActiveRedirect } from "@/modules/seo/service";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import { resolveProductFallbackImageUrl, type ThemeKey } from "@/modules/themes/registry";
 
-function resolveProductFallbackImage(slug: string): string {
-  if (slug.includes("misturador")) return "/images/moinho/misturador-mh1000.jpg";
-  if (slug.includes("rosca")) return "/images/moinho/linha-integrada.jpg";
-  if (slug.includes("silo")) return "/images/moinho/silos-fabrica.jpg";
-  return "/images/moinho/moinho-mm500.jpg";
-}
+function buildFallbackGallery(
+  productName: string,
+  slug: string,
+  themeKey: ThemeKey,
+  tenantSlug: string,
+): ProductGalleryImage[] {
+  const primary = resolveProductFallbackImageUrl(slug, themeKey, tenantSlug);
+  if (themeKey === "aqua-clean") {
+    const candidates: ProductGalleryImage[] = [
+      { src: primary, alt: `${productName} — vista principal` },
+      {
+        src: "/images/jcbebedouros/bebedouro-inox-hero.jpg",
+        alt: `${productName} — bebedouro em aço inox`,
+      },
+      {
+        src: "/images/jcbebedouros/institucional-despacho-nacional.jpg",
+        alt: `${productName} — despacho nacional`,
+      },
+    ];
+    const seen = new Set<string>();
+    return candidates.filter((item) => {
+      if (seen.has(item.src)) return false;
+      seen.add(item.src);
+      return true;
+    });
+  }
 
-function buildFallbackGallery(productName: string, slug: string): ProductGalleryImage[] {
-  const primary = resolveProductFallbackImage(slug);
   const complementary =
     primary === "/images/moinho/misturador-mh1000.jpg"
       ? "/images/moinho/moinho-mm500.jpg"
@@ -105,13 +124,14 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
   const highlights = Array.isArray(product.highlights) ? (product.highlights as string[]) : [];
   const applicationItems = parseApplicationItems(product.application);
 
+  const isAqua = ctx.themeKey === "aqua-clean";
   const galleryImages: ProductGalleryImage[] =
     product.images.length > 0
       ? product.images.map((img) => ({
           src: withBasePath(ctx.basePath, `/api/media/${img.mediaAssetId}`),
           alt: img.mediaAsset.altText ?? product.name,
         }))
-      : buildFallbackGallery(product.name, product.slug);
+      : buildFallbackGallery(product.name, product.slug, ctx.themeKey, ctx.tenant.slug);
 
   const jsonLdImages = galleryImages.map((img) =>
     img.src.startsWith("http") ? img.src : `${ctx.baseOrigin}${img.src}`,
@@ -137,24 +157,31 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
         })}
       />
 
-      <div className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+      <div
+        className={`border-b ${isAqua ? "border-[#DCE2F3] bg-[#F8FAFC]" : "border-[#D4D6D9] bg-[#F2F3F4]"}`}
+      >
         <div className="mx-auto max-w-7xl px-4 py-3 lg:px-6">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#5C5C5C]"
+            className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${
+              isAqua ? "text-[#585F6C]" : "text-[#5C5C5C]"
+            }`}
           >
-            <Link href={withBasePath(ctx.basePath, "/")} className="hover:text-[#241F21]">
+            <Link
+              href={withBasePath(ctx.basePath, "/")}
+              className={isAqua ? "hover:text-[#005BC0]" : "hover:text-[#241F21]"}
+            >
               Início
             </Link>
             <span aria-hidden="true">›</span>
             <Link
-              href={withBasePath(ctx.basePath, "/equipamentos")}
-              className="hover:text-[#241F21]"
+              href={withBasePath(ctx.basePath, isAqua ? "/produtos" : "/equipamentos")}
+              className={isAqua ? "hover:text-[#005BC0]" : "hover:text-[#241F21]"}
             >
-              Equipamentos
+              {isAqua ? "Produtos" : "Equipamentos"}
             </Link>
             <span aria-hidden="true">›</span>
-            <span className="text-[#A34C00]">{product.name}</span>
+            <span className={isAqua ? "text-[#0B2D6B]" : "text-[#A34C00]"}>{product.name}</span>
           </nav>
         </div>
       </div>
@@ -308,6 +335,7 @@ async function ProductDetailContent({ params }: { params: Promise<{ slug: string
               productName={product.name}
               source="product-page"
               variant="sidebar"
+              themeKey={ctx.themeKey}
               whatsappHref={ctx.whatsappHref ?? undefined}
               basePath={ctx.basePath}
             />

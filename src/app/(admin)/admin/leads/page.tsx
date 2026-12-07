@@ -1,30 +1,30 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { LeadsManager } from "@/components/admin/leads-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listLeads } from "@/modules/leads/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminLeadsContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("leads.read");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "leads.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Leads">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Leads">
         <p className="text-sm text-red-600">Sem permissão para visualizar leads.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const leads = await listLeads(auth.tenantId);
 
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Leads & Solicitações de Orçamento"
       description="Acompanhe contatos comerciais recebidos pelo site público."
     >

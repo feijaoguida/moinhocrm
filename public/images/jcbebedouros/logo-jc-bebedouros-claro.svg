@@ -1,0 +1,10 @@
+<svg width="440" height="112" viewBox="0 0 220 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo JC Bebedouros — Fundo Claro">
+  <path d="M22 10H31V32C31 38.5 26.8 43 19.5 43C15.2 43 12 41.3 9.8 38.7L15 33.6C16.2 35 17.6 35.8 19.4 35.8C21.2 35.8 22 34.4 22 31.8V10Z" fill="#0B2D6B"/>
+  <path d="M51.5 16.5C46.5 16.5 42.8 20.4 42.8 26.5C42.8 32.6 46.5 36.5 51.5 36.5C55.1 36.5 57.7 34.6 59.3 31.8L65.8 35.4C63 40.3 58 43.2 51.4 43.2C41.2 43.2 34.2 36.3 34.2 26.5C34.2 16.7 41.2 9.8 51.4 9.8C58.1 9.8 63.1 12.8 65.8 17.6L59.3 21.2C57.7 18.4 55.1 16.5 51.5 16.5Z" fill="#0B2D6B"/>
+  <path d="M13 13C13 13 7 20.5 7 25C7 28.3 9.7 31 13 31C16.3 31 19 28.3 19 25C19 20.5 13 13 13 13Z" fill="#007BFF"/>
+  <path d="M5 47C15 43 26 43 36 47C45 50.5 56 50.5 66 47" stroke="#25B8E8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 52C21 49 30 49 39 52C47 54.5 55 54.5 63 52" stroke="#007BFF" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="76" y1="11" x2="76" y2="45" stroke="#DCE2F3" stroke-width="1.5"/>
+  <text x="86" y="27" fill="#0B2D6B" font-family="sans-serif" font-weight="700" font-size="20" letter-spacing="-0.3">JC</text>
+  <text x="86" y="43" fill="#0B2D6B" font-family="sans-serif" font-weight="700" font-size="13" letter-spacing="1.2">BEBEDOUROS</text>
+</svg>

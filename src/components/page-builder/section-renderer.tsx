@@ -1,6 +1,15 @@
 import Link from "next/link";
+import {
+  EmbeddedQuoteForm,
+  HomeProductCardActions,
+  HomeSegmentActionLink,
+} from "@/components/public/embedded-quote-form";
+import { InteractiveCatalog } from "@/components/public/interactive-catalog";
+import { SegmentsTabs } from "@/components/public/segments-tabs";
+import { buildWhatsappMessageUrl, ThemeIcon } from "@/components/public/theme-icons";
 import { sanitizeRichHtml } from "@/lib/security/sanitize";
 import { withBasePath } from "@/modules/tenants/reserved-slugs";
+import { resolveProductFallbackImageUrl, type ThemeKey } from "@/modules/themes/registry";
 import {
   articlesGridDataSchema,
   categoriesGridDataSchema,
@@ -16,18 +25,30 @@ import {
   processStepsDataSchema,
   productsGridDataSchema,
   projectCasesDataSchema,
+  quoteFormDataSchema,
   richTextDataSchema,
   SECTION_CATALOG,
+  segmentsShowcaseDataSchema,
   videoDataSchema,
 } from "@/modules/page-builder/catalog";
 
 export interface DynamicSectionsData {
+  themeKey?: ThemeKey;
+  tenantSlug?: string;
+  siteSettings?: {
+    brandName?: string;
+    contactEmail?: string | null;
+    contactPhone?: string | null;
+    address?: string | null;
+  };
   products?: Array<{
     id: string;
     name: string;
     slug: string;
     summary: string | null;
-    category: { name: string; slug: string } | null;
+    descriptionSanitized?: string | null;
+    application?: string | null;
+    category: { id?: string; name: string; slug: string } | null;
     images?: Array<{ mediaAssetId: string; mediaAsset?: { altText: string | null } }>;
   }>;
   categories?: Array<{
@@ -55,12 +76,15 @@ export interface DynamicSectionsData {
   whatsappHref?: string | null;
 }
 
-function resolveProductCardImage(slug: string, basePath: string, mediaAssetId?: string): string {
+function resolveProductCardImage(
+  slug: string,
+  basePath: string,
+  themeKey: ThemeKey,
+  tenantSlug?: string,
+  mediaAssetId?: string,
+): string {
   if (mediaAssetId) return withBasePath(basePath, `/api/media/${mediaAssetId}`);
-  if (slug.includes("misturador")) return "/images/moinho/misturador-mh1000.jpg";
-  if (slug.includes("rosca")) return "/images/moinho/linha-integrada.jpg";
-  if (slug.includes("silo")) return "/images/moinho/silos-fabrica.jpg";
-  return "/images/moinho/moinho-mm500.jpg";
+  return resolveProductFallbackImageUrl(slug, themeKey, tenantSlug);
 }
 
 function resolveArticleCardImage(
@@ -98,6 +122,9 @@ function renderSectionBlock(
     return null;
   }
 
+  const themeKey: ThemeKey = dynamicData?.themeKey ?? "industrial-default";
+  const isAqua = themeKey === "aqua-clean";
+  const brandName = dynamicData?.siteSettings?.brandName || "JC Bebedouros";
   const entry = SECTION_CATALOG[section.type];
   const variant = entry.variants.includes(section.variant) ? section.variant : "default";
 
@@ -106,6 +133,66 @@ function renderSectionBlock(
       const parsed = heroDataSchema.safeParse(section.data);
       if (!parsed.success) return null;
       const d = parsed.data;
+      if (isAqua || variant === "split") {
+        return (
+          <section
+            key={section.id}
+            id={d.sectionId || "inicio"}
+            className="bg-white py-12 md:py-16"
+          >
+            <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 md:px-6 lg:grid-cols-12">
+              <div className="flex flex-col gap-6 lg:col-span-6">
+                {d.eyebrow ? (
+                  <div className="inline-flex items-center gap-2 self-start rounded-full bg-[#E6F4FF] px-3 py-1.5 text-[#0B2D6B]">
+                    <ThemeIcon name="water_drop" className="h-4 w-4 text-[#007BFF]" />
+                    <span className="text-[13px] font-semibold">{d.eyebrow}</span>
+                  </div>
+                ) : null}
+
+                <h1 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.5px] text-[#0B2D6B] md:text-[48px] md:leading-[56px] md:tracking-[-0.75px]">
+                  {d.headline}
+                </h1>
+
+                {d.subheadline ? (
+                  <p className="max-w-prose text-lg leading-7 text-[#404754]">{d.subheadline}</p>
+                ) : null}
+
+                <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center">
+                  {d.primaryCta ? (
+                    <Link
+                      href={withBasePath(basePath, d.primaryCta.href)}
+                      className="inline-flex items-center justify-center rounded-lg bg-[#005BC0] px-6 py-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B2D6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] focus-visible:ring-offset-2"
+                    >
+                      {d.primaryCta.label}
+                    </Link>
+                  ) : null}
+                  {d.secondaryCta ? (
+                    <Link
+                      href={withBasePath(basePath, d.secondaryCta.href)}
+                      className="inline-flex items-center justify-center rounded-lg border border-[#C0C7D6] bg-white px-6 py-3.5 text-[15px] font-semibold text-[#0B2D6B] transition-colors duration-150 hover:bg-[#E6F4FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] focus-visible:ring-offset-2"
+                    >
+                      {d.secondaryCta.label}
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+
+              {d.imageUrl ? (
+                <div className="lg:col-span-6">
+                  <div className="rounded-xl border border-[#DCE2F3] bg-[#F8FAFC] p-4 md:p-6">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={withBasePath(basePath, d.imageUrl)}
+                      alt={d.imageAlt ?? d.headline}
+                      className="h-72 w-full rounded-lg object-cover sm:h-96"
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        );
+      }
       const centered = variant === "centered";
       return (
         <section
@@ -196,6 +283,95 @@ function renderSectionBlock(
       const parsed = imageTextDataSchema.safeParse(section.data);
       if (!parsed.success) return null;
       const d = parsed.data;
+      if (isAqua) {
+        const isHighlight = variant === "highlight";
+        const paragraphs = d.body
+          .split(/\n\n+/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        return (
+          <section
+            key={section.id}
+            id={d.sectionId || (isHighlight ? undefined : "sobre")}
+            className={`py-12 md:py-16 ${
+              isHighlight ? "border-b border-[#DCE2F3] bg-[#F8FAFC]" : "bg-white"
+            }`}
+          >
+            <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-6">
+              {isHighlight ? (
+                <nav
+                  aria-label="Breadcrumb"
+                  className="flex items-center gap-1.5 text-sm text-[#585F6C]"
+                >
+                  <Link href={withBasePath(basePath, "/")} className="hover:text-[#005BC0]">
+                    Início
+                  </Link>
+                  <span aria-hidden="true">/</span>
+                  <span className="font-medium text-[#0B2D6B]">Sobre a JC e Contato</span>
+                </nav>
+              ) : null}
+
+              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                <div
+                  className={`flex flex-col gap-4 lg:col-span-6 ${
+                    d.imagePosition === "left" ? "lg:order-2" : ""
+                  }`}
+                >
+                  {d.eyebrow ? (
+                    isHighlight ? (
+                      <span className="inline-flex self-start rounded-full bg-[#E6F4FF] px-3 py-1 text-xs font-medium text-[#0B2D6B]">
+                        {d.eyebrow}
+                      </span>
+                    ) : (
+                      <span className="text-[13px] font-semibold text-[#005BC0]">{d.eyebrow}</span>
+                    )
+                  ) : null}
+
+                  {isHighlight ? (
+                    <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                      {d.heading}
+                    </h1>
+                  ) : (
+                    <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                      {d.heading}
+                    </h2>
+                  )}
+
+                  {paragraphs.map((paragraph, pIdx) => (
+                    <p key={pIdx} className="text-base leading-6 text-[#404754]">
+                      {paragraph}
+                    </p>
+                  ))}
+
+                  {d.cta ? (
+                    <div className="pt-1">
+                      <Link
+                        href={withBasePath(basePath, d.cta.href)}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#0B2D6B] px-6 py-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#005BC0]"
+                      >
+                        {d.cta.label}
+                      </Link>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className={`lg:col-span-6 ${d.imagePosition === "left" ? "lg:order-1" : ""}`}>
+                  {d.imageUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={withBasePath(basePath, d.imageUrl)}
+                      alt={d.imageAlt ?? d.heading}
+                      className="h-72 w-full rounded-xl border border-[#DCE2F3] object-cover sm:h-80"
+                      loading="lazy"
+                    />
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      }
+
       return (
         <section
           key={section.id}
@@ -249,6 +425,44 @@ function renderSectionBlock(
       const parsed = featuresGridDataSchema.safeParse(section.data);
       if (!parsed.success) return null;
       const d = parsed.data;
+      if (isAqua) {
+        return (
+          <section
+            key={section.id}
+            id={d.sectionId || "diferenciais"}
+            className="bg-[#E6F4FF] py-12 md:py-16"
+          >
+            <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-6">
+              <div className="flex max-w-2xl flex-col gap-2">
+                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                  {d.heading}
+                </h2>
+                {d.subheading ? (
+                  <p className="text-base leading-6 text-[#404754]">{d.subheading}</p>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {d.items.map((item, idx) => (
+                  <article
+                    key={`${item.title}-${idx}`}
+                    className="flex flex-col gap-2 rounded-xl border border-[#DCE2F3] bg-white p-6"
+                  >
+                    <header className="flex items-center gap-4">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#E6F4FF] text-[#0B2D6B]">
+                        <ThemeIcon name={item.icon || "verified"} className="h-6 w-6" />
+                      </div>
+                      <h3 className="text-xl font-semibold text-[#0B2D6B]">{item.title}</h3>
+                    </header>
+                    <p className="text-base leading-6 text-[#404754]">{item.description}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
       return (
         <section
           key={section.id}
@@ -288,6 +502,103 @@ function renderSectionBlock(
       const items = (dynamicData?.products ?? [])
         .filter((p) => !d.categorySlug || p.category?.slug === d.categorySlug)
         .slice(0, d.maxItems);
+
+      if (variant === "interactive_catalog") {
+        return (
+          <InteractiveCatalog
+            key={section.id}
+            products={dynamicData?.products ?? []}
+            categories={dynamicData?.categories ?? []}
+            basePath={basePath}
+            themeKey={themeKey}
+            tenantSlug={dynamicData?.tenantSlug}
+            brandName={brandName}
+            whatsappHref={dynamicData?.whatsappHref}
+            breadcrumbLabel={d.breadcrumbLabel}
+            heading={d.heading}
+            subheading={d.subheading}
+            searchPlaceholder={d.searchPlaceholder}
+            emptyTitle={d.emptyTitle}
+            emptyDescription={d.emptyDescription}
+            specNote={d.specNote}
+          />
+        );
+      }
+
+      if (isAqua) {
+        return (
+          <section
+            key={section.id}
+            id={d.sectionId || "produtos"}
+            className="bg-white py-12 md:py-16"
+          >
+            <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-6">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <div className="flex max-w-2xl flex-col gap-2">
+                  <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                    {d.heading}
+                  </h2>
+                  {d.subheading ? (
+                    <p className="text-base leading-6 text-[#404754]">{d.subheading}</p>
+                  ) : null}
+                </div>
+                {d.cta ? (
+                  <Link
+                    href={withBasePath(basePath, d.cta.href)}
+                    className="inline-flex items-center gap-1 text-[15px] font-semibold text-[#005BC0] transition-colors duration-150 hover:text-[#0B2D6B]"
+                  >
+                    <span>{d.cta.label}</span>
+                    <ThemeIcon name="arrow_forward" className="h-4 w-4" />
+                  </Link>
+                ) : null}
+              </div>
+
+              {items.length > 0 ? (
+                <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {items.map((product) => (
+                    <article
+                      key={product.id}
+                      className="flex h-full flex-col justify-between gap-4 rounded-xl border border-[#DCE2F3] bg-white p-6"
+                    >
+                      <div className="flex flex-col gap-4">
+                        <header className="flex flex-col gap-2">
+                          {product.category ? (
+                            <span className="inline-flex self-start rounded-full bg-[#E6F4FF] px-3 py-1 text-xs font-medium text-[#0B2D6B]">
+                              {product.category.name}
+                            </span>
+                          ) : null}
+                          <h3 className="text-xl font-semibold text-[#0B2D6B]">
+                            <Link
+                              href={withBasePath(basePath, `/equipamentos/${product.slug}`)}
+                              className="hover:text-[#005BC0]"
+                            >
+                              {product.name}
+                            </Link>
+                          </h3>
+                          <p className="text-sm leading-5 text-[#585F6C]">
+                            {d.specNote ||
+                              `Especificações técnicas conforme catálogo oficial da ${brandName}`}
+                          </p>
+                        </header>
+                        {product.summary ? (
+                          <p className="text-base leading-6 text-[#404754]">{product.summary}</p>
+                        ) : null}
+                      </div>
+                      <HomeProductCardActions
+                        quoteHref={withBasePath(basePath, "/#orcamento")}
+                        productName={product.name}
+                        brandName={brandName}
+                        whatsappHref={dynamicData?.whatsappHref}
+                        detailHref={withBasePath(basePath, `/equipamentos/${product.slug}`)}
+                      />
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        );
+      }
 
       return (
         <section
@@ -330,6 +641,8 @@ function renderSectionBlock(
                           src={resolveProductCardImage(
                             product.slug,
                             basePath,
+                            themeKey,
+                            dynamicData?.tenantSlug,
                             product.images?.[0]?.mediaAssetId,
                           )}
                           alt={product.images?.[0]?.mediaAsset?.altText ?? product.name}
@@ -538,6 +851,59 @@ function renderSectionBlock(
       if (!parsed.success) return null;
       const d = parsed.data;
       const dark = variant === "dark";
+      if (isAqua) {
+        if (dark) {
+          return (
+            <section
+              key={section.id}
+              className="bg-[#0B2D6B] py-6 text-white"
+              aria-label={d.heading}
+            >
+              <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
+                {d.items.map((item, idx) => (
+                  <div key={`${item.label}-${idx}`} className="flex items-center gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                      <ThemeIcon
+                        name={item.icon || "workspace_premium"}
+                        className="h-6 w-6 text-[#25B8E8]"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-base font-semibold text-white">{item.value}</p>
+                      <p className="text-sm text-white/80">{item.label}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        }
+
+        return (
+          <section key={section.id} className="border-b border-[#DCE2F3] bg-[#F8FAFC] pb-12 pt-4">
+            <div className="mx-auto max-w-7xl space-y-6 px-4 md:px-6">
+              {d.showHeading ? (
+                <h2 className="font-display text-2xl font-bold text-[#0B2D6B]">{d.heading}</h2>
+              ) : null}
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                {d.items.map((item, idx) => (
+                  <div
+                    key={`${item.label}-${idx}`}
+                    className="flex flex-col gap-1 rounded-xl border border-[#DCE2F3] bg-white p-6"
+                  >
+                    <span className="font-display text-2xl font-bold text-[#005BC0]">
+                      {item.value}
+                    </span>
+                    <p className="text-base font-semibold text-[#0B2D6B]">{item.label}</p>
+                    {item.note ? <p className="text-sm text-[#404754]">{item.note}</p> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
       return (
         <section
           key={section.id}
@@ -606,6 +972,51 @@ function renderSectionBlock(
       const parsed = faqDataSchema.safeParse(section.data);
       if (!parsed.success) return null;
       const d = parsed.data;
+      if (isAqua) {
+        return (
+          <section
+            key={section.id}
+            id={d.sectionId || "duvidas"}
+            className="bg-[#F8FAFC] py-12 md:py-16"
+          >
+            <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 md:px-6">
+              <div className="flex flex-col gap-2 text-center">
+                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                  {d.heading}
+                </h2>
+                {d.subheading ? (
+                  <p className="text-base leading-6 text-[#404754]">{d.subheading}</p>
+                ) : null}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                {d.items.map((item, idx) => (
+                  <details
+                    key={`${item.question}-${idx}`}
+                    name="faq-group"
+                    open={idx === 0}
+                    className="group overflow-hidden rounded-xl border border-[#DCE2F3] bg-white"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF]">
+                      <span className="text-base font-semibold text-[#0B2D6B]">
+                        {item.question}
+                      </span>
+                      <ThemeIcon
+                        name="expand_more"
+                        className="h-5 w-5 shrink-0 text-[#005BC0] transition-transform duration-200 group-open:rotate-180"
+                      />
+                    </summary>
+                    <div className="border-t border-[#DCE2F3] px-6 pb-4 pt-2">
+                      <p className="text-base leading-6 text-[#404754]">{item.answer}</p>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      }
+
       return (
         <section key={section.id} className="border-b border-[#D4D6D9] bg-white px-4 py-14 lg:px-6">
           <div className="mx-auto max-w-4xl space-y-6">
@@ -794,6 +1205,259 @@ function renderSectionBlock(
                 ))}
               </div>
             ) : null}
+          </div>
+        </section>
+      );
+    }
+
+    case "segments_showcase": {
+      const parsed = segmentsShowcaseDataSchema.safeParse(section.data);
+      if (!parsed.success) return null;
+      const d = parsed.data;
+
+      if (variant === "tabs") {
+        return (
+          <div key={section.id}>
+            <section className="border-b border-[#DCE2F3] bg-[#F8FAFC] py-12">
+              <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 md:px-6">
+                <nav
+                  aria-label="Breadcrumb"
+                  className="flex items-center gap-1.5 text-sm text-[#585F6C]"
+                >
+                  <Link href={withBasePath(basePath, "/")} className="hover:text-[#005BC0]">
+                    Início
+                  </Link>
+                  <span aria-hidden="true">/</span>
+                  <span className="font-medium text-[#0B2D6B]">
+                    {d.breadcrumbLabel || "Segmentos"}
+                  </span>
+                </nav>
+                <div className="flex max-w-3xl flex-col gap-2">
+                  <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                    {d.heading}
+                  </h1>
+                  {d.subheading ? (
+                    <p className="text-base leading-6 text-[#404754]">{d.subheading}</p>
+                  ) : null}
+                </div>
+                <SegmentsTabs
+                  items={d.items}
+                  basePath={basePath}
+                  whatsappHref={dynamicData?.whatsappHref}
+                  brandName={brandName}
+                />
+              </div>
+            </section>
+          </div>
+        );
+      }
+
+      return (
+        <section
+          key={section.id}
+          id={d.sectionId || "segmentos"}
+          className={
+            isAqua
+              ? "bg-[#F8FAFC] py-12 md:py-16"
+              : "border-b border-[#D4D6D9] bg-[#F2F3F4] px-4 py-16 lg:px-6"
+          }
+        >
+          <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 md:px-6">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <h2
+                className={
+                  isAqua
+                    ? "font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]"
+                    : "font-display text-3xl font-bold uppercase text-[#241F21] md:text-4xl"
+                }
+              >
+                {d.heading}
+              </h2>
+              {d.subheading ? (
+                <p
+                  className={
+                    isAqua ? "text-base leading-6 text-[#404754]" : "text-sm text-[#5C5C5C]"
+                  }
+                >
+                  {d.subheading}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {d.items.map((item) => {
+                const segVal = item.segmentValue || item.label;
+                return (
+                  <article
+                    key={item.key}
+                    className={
+                      isAqua
+                        ? "flex h-full flex-col justify-between overflow-hidden rounded-xl border border-[#DCE2F3] bg-white"
+                        : "flex h-full flex-col justify-between overflow-hidden rounded-lg border border-[#D4D6D9] bg-white"
+                    }
+                  >
+                    <div>
+                      {item.imageUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={withBasePath(basePath, item.imageUrl)}
+                          alt={item.imageAlt || item.title}
+                          className="h-44 w-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : null}
+                      <div className="flex flex-col gap-2 p-6">
+                        <div className="flex items-center gap-2">
+                          <ThemeIcon
+                            name={item.icon || "water_drop"}
+                            className={`h-5 w-5 ${isAqua ? "text-[#005BC0]" : "text-[#A34C00]"}`}
+                          />
+                          <h3
+                            className={`text-xl font-semibold ${
+                              isAqua ? "text-[#0B2D6B]" : "text-[#241F21]"
+                            }`}
+                          >
+                            {item.label}
+                          </h3>
+                        </div>
+                        <p
+                          className={`text-base leading-6 ${isAqua ? "text-[#404754]" : "text-[#5C5C5C]"}`}
+                        >
+                          {item.summary}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 pb-6">
+                      <HomeSegmentActionLink
+                        href={withBasePath(basePath, "/#orcamento")}
+                        segmentValue={segVal}
+                        label={item.ctaLabel || `Orçamento para ${item.label.toLowerCase()}`}
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    case "quote_form": {
+      const parsed = quoteFormDataSchema.safeParse(section.data);
+      if (!parsed.success) return null;
+      const d = parsed.data;
+      const isContact = variant === "contact";
+      const waMainHref = buildWhatsappMessageUrl(
+        dynamicData?.whatsappHref,
+        isContact
+          ? `Olá! Gostaria de solicitar um orçamento com a ${brandName}.`
+          : `Olá! Vim pelo site da ${brandName} e gostaria de solicitar um orçamento.`,
+      );
+
+      return (
+        <section
+          key={section.id}
+          id={d.sectionId || "orcamento"}
+          className="bg-white py-12 md:py-16"
+        >
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 px-4 md:px-6 lg:grid-cols-12">
+            <div className="flex flex-col gap-6 lg:col-span-5">
+              <div className="flex flex-col gap-2">
+                <h2 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.25px] text-[#0B2D6B] md:text-[36px] md:leading-[44px] md:tracking-[-0.5px]">
+                  {d.heading}
+                </h2>
+                {d.description ? (
+                  <p className="text-base leading-6 text-[#404754]">{d.description}</p>
+                ) : null}
+              </div>
+
+              {isContact ? (
+                <div className="flex flex-col gap-4 rounded-xl border border-[#DCE2F3] bg-[#F8FAFC] p-6">
+                  <h3 className="text-xl font-semibold text-[#0B2D6B]">Canais de atendimento</h3>
+                  <div className="flex items-start gap-2">
+                    <ThemeIcon
+                      name="location_on"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#005BC0]"
+                    />
+                    <div>
+                      <p className="text-[13px] font-semibold text-[#0B2D6B]">
+                        {d.channels?.locationLabel || "Localização"}
+                      </p>
+                      <p className="text-sm text-[#404754]">
+                        {dynamicData?.siteSettings?.address ||
+                          d.channels?.locationText ||
+                          "Trindade, Goiás (endereço completo editável antes da publicação)"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <ThemeIcon name="call" className="mt-0.5 h-5 w-5 shrink-0 text-[#005BC0]" />
+                    <div>
+                      <p className="text-[13px] font-semibold text-[#0B2D6B]">
+                        {d.channels?.phoneLabel || "Telefone e WhatsApp"}
+                      </p>
+                      <p className="text-sm text-[#404754]">
+                        {dynamicData?.siteSettings?.contactPhone ||
+                          d.channels?.phoneText ||
+                          "Configuração editável para o número oficial da empresa"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <ThemeIcon name="mail" className="mt-0.5 h-5 w-5 shrink-0 text-[#005BC0]" />
+                    <div>
+                      <p className="text-[13px] font-semibold text-[#0B2D6B]">
+                        {d.channels?.emailLabel || "E-mail comercial"}
+                      </p>
+                      <p className="text-sm text-[#404754]">
+                        {dynamicData?.siteSettings?.contactEmail ||
+                          d.channels?.emailText ||
+                          "Campo preparado para o e-mail oficial @jcbebedouro.com.br"}
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={waMainHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] px-5 py-3 text-[15px] font-semibold text-white hover:opacity-90"
+                  >
+                    <ThemeIcon name="chat" className="h-5 w-5" />
+                    <span>{d.whatsappLabel || "Iniciar conversa no WhatsApp"}</span>
+                  </a>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-4 rounded-xl bg-[#E6F4FF] p-6">
+                  <p className="text-base font-semibold text-[#0B2D6B]">
+                    {d.calloutTitle || "Prefere atendimento direto?"}
+                  </p>
+                  <p className="text-sm leading-5 text-[#404754]">
+                    {d.calloutDescription ||
+                      "Clique abaixo para iniciar uma conversa no WhatsApp já identificada com sua solicitação."}
+                  </p>
+                  <a
+                    href={waMainHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 self-start rounded-lg bg-[#15803D] px-5 py-3 text-[15px] font-semibold text-white transition-opacity duration-150 hover:opacity-90"
+                  >
+                    <ThemeIcon name="chat" className="h-5 w-5" />
+                    <span>{d.whatsappLabel || "Falar no WhatsApp"}</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-xl border border-[#DCE2F3] bg-[#F8FAFC] p-6 md:p-8 lg:col-span-7">
+              <EmbeddedQuoteForm
+                basePath={basePath}
+                source={d.source || (isContact ? "sobre-contato-page" : "home-quote-form")}
+                submitLabel={d.submitLabel || "Enviar solicitação de orçamento"}
+                whatsappHref={dynamicData?.whatsappHref}
+                brandName={brandName}
+              />
+            </div>
           </div>
         </section>
       );

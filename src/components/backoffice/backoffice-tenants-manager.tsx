@@ -35,11 +35,11 @@ export interface TenantPrefillFromLead {
 
 export function BackofficeTenantsManager({
   initialTenants,
-  activeTenantId,
+  activeTenantId = null,
   prefillFromLead = null,
 }: {
   initialTenants: BackofficeTenantRow[];
-  activeTenantId: string;
+  activeTenantId?: string | null;
   prefillFromLead?: TenantPrefillFromLead | null;
 }) {
   const router = useRouter();
@@ -160,12 +160,15 @@ export function BackofficeTenantsManager({
       const res = await fetch(`/api/backoffice/tenants/${tenantId}/enter`, {
         method: "POST",
       });
-      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      const body = (await res.json().catch(() => null)) as {
+        redirectUrl?: string;
+        error?: { message?: string };
+      } | null;
       if (!res.ok) {
         setErrorMessage(body?.error?.message ?? "Não foi possível entrar no admin deste tenant.");
         return;
       }
-      router.push("/admin");
+      router.push(body?.redirectUrl ?? "/backoffice");
       router.refresh();
     } finally {
       setBusyTenantId(null);
@@ -214,7 +217,7 @@ export function BackofficeTenantsManager({
             <strong>Administrador inicial:</strong> {provisionResult.adminUser.name} (
             <span className="font-mono">{provisionResult.adminUser.email}</span>)
             {provisionResult.adminUser.isNewUser
-              ? " — login em /admin/login"
+              ? ` — login em /${provisionResult.tenant.slug}/admin/login`
               : " — usuário já existente vinculado"}
           </p>
           {provisionResult.generatedPassword ? (

@@ -1,19 +1,15 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { DomainVerificationPayload } from "@/components/admin/domains-manager";
 import { BackofficeShell } from "@/components/backoffice/backoffice-shell";
 import { BackofficeTenantDetail } from "@/components/backoffice/backoffice-tenant-detail";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireBackofficePageAuth } from "@/modules/backoffice/page-guard";
 import { getBackofficeTenantDetail } from "@/modules/backoffice/service";
 
 async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id: string }> }) {
-  const [auth, { id }] = await Promise.all([getCurrentAuthContext(), params]);
-  if (!auth) {
-    redirect("/backoffice/login");
-  }
-
-  if (!auth.isPlatformAdmin) {
+  const [gate, { id }] = await Promise.all([requireBackofficePageAuth(), params]);
+  if (gate.status === "forbidden") {
     return (
       <main className="mx-auto max-w-xl px-6 py-20 text-center">
         <div className="space-y-4 rounded-xl border border-red-200 bg-white p-8">
@@ -24,15 +20,16 @@ async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id:
             Somente administradores da plataforma podem acessar detalhes de tenants.
           </p>
           <Link
-            href="/admin"
+            href="/"
             className="inline-block rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
           >
-            Voltar ao Painel CMS
+            Voltar ao início
           </Link>
         </div>
       </main>
     );
   }
+  const { auth } = gate;
 
   const detail = await getBackofficeTenantDetail(id);
   if (!detail) {
@@ -47,9 +44,18 @@ async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id:
       description={`Tenant /${detail.slug} · Status: ${detail.status}`}
     >
       <BackofficeTenantDetail
-        activeTenantId={auth.tenantId}
+        activeTenantId={auth.impersonatedTenantId}
         initialTenant={{
           ...detail,
+          memberships: detail.memberships.map((m) => ({
+            id: m.id,
+            status: m.status,
+            role: m.role,
+            user: {
+              ...m.user,
+              lastLoginAt: m.user.lastLoginAt ? m.user.lastLoginAt.toISOString() : null,
+            },
+          })),
           domains: detail.domains.map((d) => ({
             id: d.id,
             hostname: d.hostname,

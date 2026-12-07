@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { adminFetch } from "@/lib/admin/paths";
 
 export function AccountSecurityForm({ email, name }: { email: string; name: string }) {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -22,7 +23,7 @@ export function AccountSecurityForm({ email, name }: { email: string; name: stri
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/auth/change-password", {
+      const res = await adminFetch("/api/auth/change-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword }),

@@ -799,6 +799,7 @@ export async function getPublishedProducts(
       name: true,
       slug: true,
       summary: true,
+      descriptionSanitized: true,
       application: true,
       publishedAt: true,
       updatedAt: true,

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { MediaPickerModal } from "@/components/admin/media-picker";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 
 export interface BannerRow {
   id: string;
@@ -108,6 +109,8 @@ function MediaAssetPicker({
   onUploaded: (asset: MediaOption) => void;
   onError?: (msg: string) => void;
 }) {
+  const pathname = usePathname();
+  const basePath = extractAdminBasePathFromPathname(pathname);
   const [pickerOpen, setPickerOpen] = useState(false);
   const selectedAsset = mediaList.find((m) => m.id === selectedId) ?? null;
 
@@ -139,7 +142,7 @@ function MediaAssetPicker({
         <div className="overflow-hidden rounded-md border border-[#D4D6D9] bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/media/${selectedId}`}
+            src={withTenantApiPath(basePath, `/api/media/${selectedId}`)}
             alt={selectedAsset?.altText ?? selectedAsset?.originalFilename ?? "Imagem selecionada"}
             className="h-36 w-full object-cover"
           />
@@ -272,6 +275,8 @@ export function CampaignsManager({
   availablePages?: Array<{ slug: string; title: string }>;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = extractAdminBasePathFromPathname(pathname);
   const [activeTab, setActiveTab] = useState<ActiveTab>("projects");
   const [search, setSearch] = useState("");
 
@@ -327,9 +332,9 @@ export function CampaignsManager({
 
   async function reloadAll() {
     const [bRes, pRes, prRes] = await Promise.all([
-      fetch("/api/admin/banners"),
-      fetch("/api/admin/promotions"),
-      fetch("/api/admin/projects"),
+      adminFetch("/api/admin/banners"),
+      adminFetch("/api/admin/promotions"),
+      adminFetch("/api/admin/projects"),
     ]);
     if (bRes.ok) {
       const data = (await bRes.json()) as { banners: BannerRow[] };
@@ -417,7 +422,7 @@ export function CampaignsManager({
       const url = editingBannerId ? `/api/admin/banners/${editingBannerId}` : "/api/admin/banners";
       const method = editingBannerId ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -439,7 +444,7 @@ export function CampaignsManager({
 
   async function handleToggleBannerStatus(b: BannerRow) {
     const nextStatus = b.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-    const res = await fetch(`/api/admin/banners/${b.id}`, {
+    const res = await adminFetch(`/api/admin/banners/${b.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
@@ -452,7 +457,7 @@ export function CampaignsManager({
 
   async function handleDeleteBanner(b: BannerRow) {
     if (!window.confirm(`Excluir o banner "${b.title}"?`)) return;
-    const res = await fetch(`/api/admin/banners/${b.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/banners/${b.id}`, { method: "DELETE" });
     if (res.ok) {
       setMessage("Banner excluído.");
       await reloadAll();
@@ -512,7 +517,7 @@ export function CampaignsManager({
         : "/api/admin/promotions";
       const method = editingPromoId ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -534,7 +539,7 @@ export function CampaignsManager({
 
   async function handleTogglePromoStatus(p: PromotionRow) {
     const nextStatus = p.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-    const res = await fetch(`/api/admin/promotions/${p.id}`, {
+    const res = await adminFetch(`/api/admin/promotions/${p.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
@@ -547,7 +552,7 @@ export function CampaignsManager({
 
   async function handleDeletePromotion(p: PromotionRow) {
     if (!window.confirm(`Excluir a promoção "${p.title}"?`)) return;
-    const res = await fetch(`/api/admin/promotions/${p.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/promotions/${p.id}`, { method: "DELETE" });
     if (res.ok) {
       setMessage("Promoção excluída.");
       await reloadAll();
@@ -601,7 +606,7 @@ export function CampaignsManager({
         : "/api/admin/projects";
       const method = editingProjectId ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -623,7 +628,7 @@ export function CampaignsManager({
 
   async function handleToggleProjectStatus(pr: ProjectRow) {
     const nextStatus = pr.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-    const res = await fetch(`/api/admin/projects/${pr.id}`, {
+    const res = await adminFetch(`/api/admin/projects/${pr.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
@@ -636,7 +641,7 @@ export function CampaignsManager({
 
   async function handleDeleteProject(pr: ProjectRow) {
     if (!window.confirm(`Excluir o projeto/case "${pr.title}"?`)) return;
-    const res = await fetch(`/api/admin/projects/${pr.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/projects/${pr.id}`, { method: "DELETE" });
     if (res.ok) {
       setMessage("Projeto/case excluído.");
       await reloadAll();
@@ -775,7 +780,7 @@ export function CampaignsManager({
                             {pr.coverImageId ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={`/api/media/${pr.coverImageId}`}
+                                src={withTenantApiPath(basePath, `/api/media/${pr.coverImageId}`)}
                                 alt={pr.title}
                                 className="h-full w-full object-cover"
                               />
@@ -882,7 +887,7 @@ export function CampaignsManager({
                             {b.desktopImageId ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={`/api/media/${b.desktopImageId}`}
+                                src={withTenantApiPath(basePath, `/api/media/${b.desktopImageId}`)}
                                 alt={b.title}
                                 className="h-full w-full object-cover"
                               />

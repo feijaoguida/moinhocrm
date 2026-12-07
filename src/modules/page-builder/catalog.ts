@@ -37,11 +37,14 @@ export const SECTION_TYPES = [
   "client_logos",
   "project_cases",
   "articles_grid",
+  "segments_showcase",
+  "quote_form",
 ] as const;
 
 export type SectionType = (typeof SECTION_TYPES)[number];
 
 export const heroDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
   eyebrow: z.string().trim().max(80).optional(),
   headline: z.string().trim().min(1).max(180),
   subheadline: z.string().trim().max(400).optional(),
@@ -62,6 +65,8 @@ export const richTextDataSchema = z.object({
 });
 
 export const imageTextDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
+  eyebrow: z.string().trim().max(80).optional(),
   heading: z.string().trim().min(1).max(160),
   body: z.string().trim().min(1).max(3000),
   imageUrl: safeHrefSchema.optional(),
@@ -71,6 +76,8 @@ export const imageTextDataSchema = z.object({
 });
 
 export const featuresGridDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
+  eyebrow: z.string().trim().max(80).optional(),
   heading: z.string().trim().min(1).max(160),
   subheading: z.string().trim().max(300).optional(),
   items: z
@@ -78,6 +85,7 @@ export const featuresGridDataSchema = z.object({
       z.object({
         title: z.string().trim().min(1).max(120),
         description: z.string().trim().min(1).max(400),
+        icon: z.string().trim().max(40).optional(),
       }),
     )
     .min(1)
@@ -85,11 +93,17 @@ export const featuresGridDataSchema = z.object({
 });
 
 export const productsGridDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
+  breadcrumbLabel: z.string().trim().max(80).optional(),
   heading: z.string().trim().min(1).max(160),
   subheading: z.string().trim().max(300).optional(),
   categorySlug: z.string().trim().max(120).optional(),
   maxItems: z.number().int().min(1).max(12).default(6),
   cta: ctaLinkSchema.optional(),
+  searchPlaceholder: z.string().trim().max(120).optional(),
+  emptyTitle: z.string().trim().max(160).optional(),
+  emptyDescription: z.string().trim().max(300).optional(),
+  specNote: z.string().trim().max(200).optional(),
 });
 
 export const categoriesGridDataSchema = z.object({
@@ -134,12 +148,14 @@ export const videoDataSchema = z.object({
 
 export const metricsDataSchema = z.object({
   heading: z.string().trim().min(1).max(160),
+  showHeading: z.boolean().default(true),
   items: z
     .array(
       z.object({
-        value: z.string().trim().min(1).max(40),
+        value: z.string().trim().min(1).max(80),
         label: z.string().trim().min(1).max(120),
         note: z.string().trim().max(160).optional(),
+        icon: z.string().trim().max(40).optional(),
       }),
     )
     .min(1)
@@ -154,7 +170,9 @@ export const ctaDataSchema = z.object({
 });
 
 export const faqDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
   heading: z.string().trim().min(1).max(160),
+  subheading: z.string().trim().max(300).optional(),
   items: z
     .array(
       z.object({
@@ -189,6 +207,61 @@ export const articlesGridDataSchema = z.object({
   subheading: z.string().trim().max(300).optional(),
   maxItems: z.number().int().min(1).max(12).default(3),
   cta: ctaLinkSchema.optional(),
+});
+
+export const segmentsShowcaseDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
+  breadcrumbLabel: z.string().trim().max(80).optional(),
+  heading: z.string().trim().min(1).max(160),
+  subheading: z.string().trim().max(400).optional(),
+  items: z
+    .array(
+      z.object({
+        key: z.string().trim().min(1).max(60),
+        label: z.string().trim().min(1).max(80),
+        badge: z.string().trim().max(80).optional(),
+        title: z.string().trim().min(1).max(160),
+        summary: z.string().trim().min(1).max(400),
+        description: z.string().trim().max(1000).optional(),
+        imageUrl: safeHrefSchema.optional(),
+        imageAlt: z.string().trim().max(200).optional(),
+        icon: z.string().trim().max(40).optional(),
+        ctaLabel: z.string().trim().max(80).optional(),
+        segmentValue: z.string().trim().max(80).optional(),
+        highlights: z
+          .array(
+            z.object({
+              title: z.string().trim().min(1).max(120),
+              description: z.string().trim().min(1).max(300),
+            }),
+          )
+          .max(6)
+          .optional(),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+
+export const quoteFormDataSchema = z.object({
+  sectionId: z.string().trim().max(80).optional(),
+  heading: z.string().trim().min(1).max(160),
+  description: z.string().trim().max(400).optional(),
+  calloutTitle: z.string().trim().max(120).optional(),
+  calloutDescription: z.string().trim().max(300).optional(),
+  whatsappLabel: z.string().trim().max(80).optional(),
+  submitLabel: z.string().trim().max(80).optional(),
+  source: z.string().trim().max(64).optional(),
+  channels: z
+    .object({
+      locationLabel: z.string().trim().max(80).optional(),
+      locationText: z.string().trim().max(240).optional(),
+      phoneLabel: z.string().trim().max(80).optional(),
+      phoneText: z.string().trim().max(240).optional(),
+      emailLabel: z.string().trim().max(80).optional(),
+      emailText: z.string().trim().max(240).optional(),
+    })
+    .optional(),
 });
 
 export interface SectionCatalogEntry<T = unknown> {
@@ -257,7 +330,7 @@ export const SECTION_CATALOG: Record<SectionType, SectionCatalogEntry<unknown>> 
     type: "products_grid",
     label: "Grade de Produtos",
     schemaVersion: 1,
-    variants: ["default", "cards"],
+    variants: ["default", "cards", "interactive_catalog"],
     schema: productsGridDataSchema,
     defaultData: {
       heading: "Equipamentos em destaque",
@@ -392,6 +465,39 @@ export const SECTION_CATALOG: Record<SectionType, SectionCatalogEntry<unknown>> 
       heading: "Conteúdos técnicos",
       maxItems: 3,
       cta: { label: "Ver todos os artigos", href: "/conteudos" },
+    },
+  },
+  segments_showcase: {
+    type: "segments_showcase",
+    label: "Segmentos Atendidos",
+    schemaVersion: 1,
+    variants: ["default", "grid", "tabs"],
+    schema: segmentsShowcaseDataSchema,
+    defaultData: {
+      heading: "Segmentos atendidos",
+      subheading: "Soluções pensadas para cada tipo de espaço.",
+      items: [
+        {
+          key: "geral",
+          label: "Geral",
+          title: "Segmento pendente",
+          summary: "Descrição pendente de revisão editorial.",
+        },
+      ],
+    },
+  },
+  quote_form: {
+    type: "quote_form",
+    label: "Formulário de Orçamento",
+    schemaVersion: 1,
+    variants: ["default", "home", "contact"],
+    schema: quoteFormDataSchema,
+    defaultData: {
+      sectionId: "orcamento",
+      heading: "Solicite seu orçamento",
+      description: "Preencha os dados para atendimento comercial e orientação técnica.",
+      submitLabel: "Enviar solicitação de orçamento",
+      source: "quote-section",
     },
   },
 };

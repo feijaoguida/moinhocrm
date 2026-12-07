@@ -25,4 +25,3 @@ main().catch((error) => {
   console.error("[migrate-moinho-to-moinhomaquinas] Falha:", error);
   process.exitCode = 1;
 });
-

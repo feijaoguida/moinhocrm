@@ -25,7 +25,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       maxAge: ACCESS_TOKEN_MAX_AGE_SECONDS,
     });
 
-    return okJson({ tenant: result.tenant }, 200, { "Cache-Control": "no-store" });
+    return okJson({ tenant: result.tenant, redirectUrl: result.redirectUrl }, 200, {
+      "Cache-Control": "no-store",
+    });
   } catch (error) {
     return handleRouteError(error);
   }

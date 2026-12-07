@@ -181,7 +181,7 @@ export async function decideProxyRouting(input: {
   }
 
   const restSegments = segments.slice(1);
-  if (restSegments[0] && ["admin", "backoffice"].includes(restSegments[0].toLowerCase())) {
+  if (restSegments[0] && restSegments[0].toLowerCase() === "backoffice") {
     return { action: "next" };
   }
 

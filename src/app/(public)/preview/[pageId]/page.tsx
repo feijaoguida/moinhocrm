@@ -5,6 +5,8 @@ import { PageSectionsRenderer } from "@/components/page-builder/section-renderer
 import { verifyPreviewToken } from "@/modules/page-builder/preview-token";
 import { listPageSections } from "@/modules/page-builder/service";
 import { getPageById } from "@/modules/pages/service";
+import { getTenantSiteSettings } from "@/modules/seo/service";
+import { normalizeThemeKey } from "@/modules/themes/registry";
 
 export const metadata: Metadata = {
   title: "Pré-visualização · Moinho CMS",
@@ -37,10 +39,14 @@ async function PreviewContent({
     notFound();
   }
 
-  const sections = await listPageSections(payload.tenantId, page.id, { onlyVisible: true });
+  const [sections, settings] = await Promise.all([
+    listPageSections(payload.tenantId, page.id, { onlyVisible: true }),
+    getTenantSiteSettings(payload.tenantId),
+  ]);
+  const themeKey = normalizeThemeKey(settings.themeKey);
 
   return (
-    <div>
+    <div data-theme={themeKey}>
       <div className="bg-amber-100 px-6 py-2 text-center text-xs font-medium text-amber-950">
         Modo de pré-visualização seguro (não indexável) · Página: {page.title} ({page.status})
       </div>
@@ -50,7 +56,18 @@ async function PreviewContent({
         </main>
       ) : (
         <main>
-          <PageSectionsRenderer sections={sections} />
+          <PageSectionsRenderer
+            sections={sections}
+            dynamicData={{
+              themeKey,
+              siteSettings: {
+                brandName: settings.brandName ?? undefined,
+                contactEmail: settings.contactEmail,
+                contactPhone: settings.contactPhone,
+                address: settings.address,
+              },
+            }}
+          />
         </main>
       )}
     </div>

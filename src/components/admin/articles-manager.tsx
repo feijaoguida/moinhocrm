@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AiAssistButton } from "@/components/admin/ai-assist-button";
 import { MediaPickerModal } from "@/components/admin/media-picker";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { SeoFieldsPanel, type SeoFieldsValue } from "@/components/admin/seo-fields-panel";
+import { adminFetch, extractAdminBasePathFromPathname, withTenantApiPath } from "@/lib/admin/paths";
 
 export interface ArticleCategoryRow {
   id: string;
@@ -48,6 +49,8 @@ export function ArticlesManager({
   initialCategories?: ArticleCategoryRow[];
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const basePath = extractAdminBasePathFromPathname(pathname);
   const [articles, setArticles] = useState<ArticleRow[]>(initialArticles);
   const [categories, setCategories] = useState<ArticleCategoryRow[]>(initialCategories);
   const [search, setSearch] = useState("");
@@ -85,8 +88,8 @@ export function ArticlesManager({
 
   async function refreshAll() {
     const [artRes, catRes] = await Promise.all([
-      fetch("/api/admin/articles"),
-      fetch("/api/admin/article-categories"),
+      adminFetch("/api/admin/articles"),
+      adminFetch("/api/admin/article-categories"),
     ]);
     if (artRes.ok) {
       const data = (await artRes.json()) as { articles: ArticleRow[] };
@@ -172,7 +175,7 @@ export function ArticlesManager({
       const url = editingId ? `/api/admin/articles/${editingId}` : "/api/admin/articles";
       const method = editingId ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -195,7 +198,7 @@ export function ArticlesManager({
 
   async function handleToggleStatus(article: ArticleRow) {
     const nextStatus = article.status === "PUBLISHED" ? "DRAFT" : "PUBLISHED";
-    const res = await fetch(`/api/admin/articles/${article.id}`, {
+    const res = await adminFetch(`/api/admin/articles/${article.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: nextStatus }),
@@ -211,7 +214,7 @@ export function ArticlesManager({
       return;
     }
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/articles/${article.id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/articles/${article.id}`, { method: "DELETE" });
     if (!res.ok) {
       setErrorMessage("Erro ao excluir artigo.");
       return;
@@ -223,7 +226,7 @@ export function ArticlesManager({
   async function handleCreateCategory(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage(null);
-    const res = await fetch("/api/admin/article-categories", {
+    const res = await adminFetch("/api/admin/article-categories", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: newCatName }),
@@ -241,7 +244,7 @@ export function ArticlesManager({
   async function handleUpdateCategory(id: string) {
     if (!editingCatName.trim()) return;
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/article-categories/${id}`, {
+    const res = await adminFetch(`/api/admin/article-categories/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: editingCatName.trim() }),
@@ -258,7 +261,7 @@ export function ArticlesManager({
 
   async function handleDeleteCategory(id: string) {
     setErrorMessage(null);
-    const res = await fetch(`/api/admin/article-categories/${id}`, { method: "DELETE" });
+    const res = await adminFetch(`/api/admin/article-categories/${id}`, { method: "DELETE" });
     if (!res.ok) {
       const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
       setErrorMessage(body?.error?.message ?? "Não foi possível excluir categoria.");
@@ -689,7 +692,7 @@ export function ArticlesManager({
                     <div className="overflow-hidden rounded border border-[#D4D6D9] bg-[#241F21]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={`/api/media/${coverImageId}`}
+                        src={withTenantApiPath(basePath, `/api/media/${coverImageId}`)}
                         alt={title || "Capa do artigo"}
                         className="h-36 w-full object-cover"
                       />

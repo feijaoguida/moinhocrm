@@ -1,30 +1,30 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { AuditViewer } from "@/components/admin/audit-viewer";
 import { listAuditLogs } from "@/modules/audit/service";
-import { getCurrentAuthContext } from "@/modules/auth/service";
-import { hasPermission } from "@/server/policies/rbac";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 
 async function AdminAuditContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("audit.read");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "audit.read")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Auditoria">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Auditoria">
         <p className="text-sm text-red-600">Sem permissão para consultar logs de auditoria.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const logs = await listAuditLogs(auth.tenantId, { limit: 60 });
 
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="Trilha de Auditoria"
       description="Histórico imutável de ações administrativas, publicações, logins e alterações de governança."
     >

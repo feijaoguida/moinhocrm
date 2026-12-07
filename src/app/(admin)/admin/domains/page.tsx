@@ -1,27 +1,26 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { DomainsManager, type DomainVerificationPayload } from "@/components/admin/domains-manager";
 import { getServerEnv, resolveEffectiveAppUrl } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { listTenantDomains } from "@/modules/domains/service";
 import { buildTenantAccessUrls } from "@/modules/tenants/reserved-slugs";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminDomainsContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("domains.manage");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "domains.manage")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="Domínios">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="Domínios">
         <p className="text-sm text-red-600">Sem permissão para gerenciar domínios do tenant.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant: tenantCtx } = gate;
 
   const env = getServerEnv();
   const [domains, tenant] = await Promise.all([
@@ -43,6 +42,7 @@ async function AdminDomainsContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenantCtx.basePath}
       title="Domínios"
       description="Gerencie os domínios próprios (Registro.br) e endereços de acesso deste site."
     >

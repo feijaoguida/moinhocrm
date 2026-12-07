@@ -1,24 +1,23 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminTenantRequired } from "@/components/admin/admin-tenant-required";
 import { SeoManager } from "@/components/admin/seo-manager";
-import { getCurrentAuthContext } from "@/modules/auth/service";
+import { requireAdminPageContext } from "@/modules/auth/admin-page-guard";
 import { getTenantSiteSettings, listRedirects } from "@/modules/seo/service";
-import { hasPermission } from "@/server/policies/rbac";
 
 async function AdminSeoContent() {
-  const auth = await getCurrentAuthContext();
-  if (!auth) {
-    redirect("/admin/login");
+  const gate = await requireAdminPageContext("seo.manage");
+  if (gate.status === "no_tenant") {
+    return <AdminTenantRequired />;
   }
-
-  if (!hasPermission(auth, "seo.manage")) {
+  if (gate.status === "forbidden") {
     return (
-      <AdminShell auth={auth} title="SEO & Crawlers">
+      <AdminShell auth={gate.auth} basePath={gate.tenant.basePath} title="SEO & Crawlers">
         <p className="text-sm text-red-600">Sem permissão para gerenciar configurações de SEO.</p>
       </AdminShell>
     );
   }
+  const { auth, tenant } = gate;
 
   const [settings, redirects] = await Promise.all([
     getTenantSiteSettings(auth.tenantId),
@@ -28,6 +27,7 @@ async function AdminSeoContent() {
   return (
     <AdminShell
       auth={auth}
+      basePath={tenant.basePath}
       title="SEO, Crawlers & Redirects"
       description="Configure metadados globais, OAI-SearchBot, GPTBot e redirecionamentos."
     >
