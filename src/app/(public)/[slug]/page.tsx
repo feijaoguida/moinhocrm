@@ -55,6 +55,7 @@ async function CmsPageContent({ params }: { params: Promise<{ slug: string }> })
     permanentRedirect(withBasePath(ctx.basePath, redirectRule.toPath));
   }
 
+  const page = await getPublishedPageBySlug(ctx.tenant.tenantId, slug);
   if (!page) {
     notFound();
   }
