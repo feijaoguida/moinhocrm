@@ -17,12 +17,12 @@ async function BackofficeTenantDetailContent({ params }: { params: Promise<{ id:
           <h1 className="font-display text-2xl font-bold uppercase text-red-700">
             Acesso Restrito
           </h1>
-          <p className="text-sm text-[#5C5C5C]">
+          <p className="text-sm text-[var(--platform-text-secondary,#475569)]">
             Somente administradores da plataforma podem acessar detalhes de tenants.
           </p>
           <Link
             href="/"
-            className="inline-block rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
+            className="inline-block rounded-md bg-[var(--platform-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-white"
           >
             Voltar ao início
           </Link>
@@ -83,7 +83,9 @@ export default function BackofficeTenantDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[#5C5C5C]">Carregando...</div>
+        <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[var(--platform-text-secondary,#475569)]">
+          Carregando...
+        </div>
       }
     >
       <BackofficeTenantDetailContent params={params} />

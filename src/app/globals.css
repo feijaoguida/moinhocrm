@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-barlow-condensed), sans-serif;
+  --font-display: var(--font-sora), sans-serif;
   --font-sans: var(--font-inter), sans-serif;
+  --color-rk-midnight: #11182e;
+  --color-rk-blue: #2563eb;
+  --color-rk-indigo: #6657e8;
+  --color-rk-cyan: #22c6d8;
+  --color-rk-cloud: #f5f7fb;
   --color-brand-orange: #f58321;
   --color-brand-orange-text: #a34c00;
   --color-brand-graphite: #241f21;
@@ -16,6 +21,16 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+[data-theme="rkspace-saas"] {
+  --font-display: var(--font-sora), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
+}
+
+[data-theme="industrial-default"] {
+  --font-display: var(--font-barlow-condensed), sans-serif;
+  --font-sans: var(--font-inter), sans-serif;
 }
 
 [data-theme="aqua-clean"] {

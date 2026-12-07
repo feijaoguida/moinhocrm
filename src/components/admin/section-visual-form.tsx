@@ -38,8 +38,9 @@ function arr(val: unknown): JsonRecord[] {
 }
 
 const inputCls =
-  "w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]";
-const labelCls = "block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]";
+  "w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -68,7 +69,7 @@ function ImageField({
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
-    <div className="space-y-2.5 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
+    <div className="space-y-2.5 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={labelCls}>{label}</span>
         <div className="flex items-center gap-1.5">
@@ -84,7 +85,7 @@ function ImageField({
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="rounded bg-[#241F21] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
+            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
           >
             Biblioteca de Mídia
           </button>
@@ -92,7 +93,7 @@ function ImageField({
       </div>
 
       {url ? (
-        <div className="overflow-hidden rounded border border-[#D4D6D9] bg-[#241F21]">
+        <div className="overflow-hidden rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt={alt || label} className="h-28 w-full object-cover" />
         </div>
@@ -100,7 +101,7 @@ function ImageField({
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="flex h-20 w-full items-center justify-center rounded border border-dashed border-[#D4D6D9] bg-white text-xs font-medium text-[#5C5C5C] hover:border-[#F58321] hover:text-[#241F21]"
+          className="flex h-20 w-full items-center justify-center rounded border border-dashed border-[var(--theme-outline,#D4D6D9)] bg-white text-xs font-medium text-[var(--theme-text-secondary,#5C5C5C)] hover:border-[var(--theme-action,#F58321)] hover:text-[var(--theme-on-surface,#241F21)]"
         >
           Clique para escolher ou enviar uma imagem
         </button>
@@ -164,7 +165,7 @@ function CtaField({
   const ctaHref = str(value.href);
 
   return (
-    <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
+    <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
       <div className="flex items-center justify-between">
         <span className={labelCls}>{title}</span>
         {optional && (ctaLabel || ctaHref) ? (
@@ -233,7 +234,7 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
       const secondaryCta = obj(d.secondaryCta);
 
       return (
-        <div className="relative overflow-hidden rounded-md bg-[#241F21] p-4 text-white">
+        <div className="relative overflow-hidden rounded-md bg-[var(--theme-primary,#241F21)] p-4 text-white">
           {imageUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -248,7 +249,7 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
           <div className="relative space-y-2">
             {eyebrow ? (
               <span className="inline-flex items-center gap-1.5 rounded border border-[#3E3739] bg-[#2E282A] px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F58321]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--theme-action,#F58321)]" />
                 {eyebrow}
               </span>
             ) : null}
@@ -258,7 +259,7 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
             ) : null}
             <div className="flex flex-wrap gap-1.5 pt-1">
               {str(primaryCta.label) ? (
-                <span className="rounded bg-[#F58321] px-2.5 py-1 text-[10px] font-bold text-[#241F21]">
+                <span className="rounded bg-[var(--theme-action,#F58321)] px-2.5 py-1 text-[10px] font-bold text-[var(--theme-on-action,#241F21)]">
                   {str(primaryCta.label)}
                 </span>
               ) : null}
@@ -277,15 +278,17 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
       const imageUrl = str(d.imageUrl);
       const isLeft = str(d.imagePosition) === "left";
       return (
-        <div className="grid grid-cols-12 items-center gap-3 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
+        <div className="grid grid-cols-12 items-center gap-3 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
           <div className={`col-span-7 space-y-1 ${isLeft ? "order-2" : ""}`}>
-            <p className="font-display text-base font-bold uppercase text-[#241F21]">
+            <p className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
               {str(d.heading) || "Imagem + Texto"}
             </p>
-            <p className="line-clamp-3 text-xs text-[#5C5C5C]">{str(d.body)}</p>
+            <p className="line-clamp-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+              {str(d.body)}
+            </p>
           </div>
           <div
-            className={`col-span-5 overflow-hidden rounded border border-[#D4D6D9] bg-[#241F21] ${isLeft ? "order-1" : ""}`}
+            className={`col-span-5 overflow-hidden rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] ${isLeft ? "order-1" : ""}`}
           >
             {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -303,16 +306,23 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
     case "features_grid": {
       const items = arr(d.items);
       return (
-        <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
-          <p className="font-display text-base font-bold uppercase text-[#241F21]">
+        <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
+          <p className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             {str(d.heading) || "Diferenciais"}
           </p>
           <div className="grid grid-cols-3 gap-2">
             {items.slice(0, 3).map((item, idx) => (
-              <div key={idx} className="rounded border border-[#D4D6D9] bg-white p-2">
-                <div className="mb-1 h-0.5 w-6 bg-[#F58321]" />
-                <p className="truncate text-xs font-semibold text-[#241F21]">{str(item.title)}</p>
-                <p className="line-clamp-2 text-[10px] text-[#5C5C5C]">{str(item.description)}</p>
+              <div
+                key={idx}
+                className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white p-2"
+              >
+                <div className="mb-1 h-0.5 w-6 bg-[var(--theme-action,#F58321)]" />
+                <p className="truncate text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
+                  {str(item.title)}
+                </p>
+                <p className="line-clamp-2 text-[10px] text-[var(--theme-text-secondary,#5C5C5C)]">
+                  {str(item.description)}
+                </p>
               </div>
             ))}
           </div>
@@ -323,14 +333,16 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
     case "process_steps": {
       const steps = arr(d.steps);
       return (
-        <div className="space-y-2 rounded-md bg-[#241F21] p-3 text-white">
+        <div className="space-y-2 rounded-md bg-[var(--theme-primary,#241F21)] p-3 text-white">
           <p className="font-display text-base font-bold uppercase">
             {str(d.heading) || "Etapas do Processo"}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {steps.slice(0, 4).map((step, idx) => (
               <div key={idx} className="rounded border border-[#3E3739] bg-[#2E282A] p-2">
-                <span className="font-display text-sm font-bold text-[#F58321]">0{idx + 1}</span>
+                <span className="font-display text-sm font-bold text-[var(--theme-action,#F58321)]">
+                  0{idx + 1}
+                </span>
                 <p className="truncate text-[11px] font-semibold">{str(step.title)}</p>
               </div>
             ))}
@@ -342,14 +354,16 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
     case "metrics": {
       const items = arr(d.items);
       return (
-        <div className="space-y-2 rounded-md bg-[#241F21] p-3 text-white">
+        <div className="space-y-2 rounded-md bg-[var(--theme-primary,#241F21)] p-3 text-white">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B8B5B7]">
             {str(d.heading) || "Indicadores"}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {items.slice(0, 4).map((item, idx) => (
               <div key={idx} className="rounded border border-[#3E3739] bg-[#2E282A] p-2">
-                <p className="font-display text-lg font-bold text-[#F58321]">{str(item.value)}</p>
+                <p className="font-display text-lg font-bold text-[var(--theme-action,#F58321)]">
+                  {str(item.value)}
+                </p>
                 <p className="truncate text-[10px] text-[#D4D6D9]">{str(item.label)}</p>
               </div>
             ))}
@@ -361,13 +375,13 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
     case "cta": {
       const primary = obj(d.primaryCta);
       return (
-        <div className="flex items-center justify-between gap-3 rounded-md bg-[#F58321] p-3 text-[#241F21]">
+        <div className="flex items-center justify-between gap-3 rounded-md bg-[var(--theme-action,#F58321)] p-3 text-[var(--theme-on-action,#241F21)]">
           <div className="min-w-0">
             <p className="truncate font-display text-base font-bold uppercase">{str(d.heading)}</p>
             {str(d.description) ? <p className="truncate text-xs">{str(d.description)}</p> : null}
           </div>
           {str(primary.label) ? (
-            <span className="shrink-0 rounded bg-[#241F21] px-2.5 py-1 text-[10px] font-semibold text-white">
+            <span className="shrink-0 rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-[10px] font-semibold text-white">
               {str(primary.label)}
             </span>
           ) : null}
@@ -378,8 +392,8 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
     case "gallery": {
       const items = arr(d.items);
       return (
-        <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
-          <p className="font-display text-base font-bold uppercase text-[#241F21]">
+        <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
+          <p className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             {str(d.heading)}
           </p>
           <div className="grid grid-cols-4 gap-2">
@@ -389,7 +403,7 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
                 key={idx}
                 src={str(item.imageUrl)}
                 alt={str(item.alt)}
-                className="h-12 w-full rounded border border-[#D4D6D9] object-cover"
+                className="h-12 w-full rounded border border-[var(--theme-outline,#D4D6D9)] object-cover"
               />
             ))}
           </div>
@@ -400,13 +414,18 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
     case "faq": {
       const items = arr(d.items);
       return (
-        <div className="space-y-1.5 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
-          <p className="font-display text-base font-bold uppercase text-[#241F21]">
+        <div className="space-y-1.5 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
+          <p className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             {str(d.heading)}
           </p>
           {items.slice(0, 2).map((item, idx) => (
-            <div key={idx} className="rounded border border-[#D4D6D9] bg-white px-2.5 py-1.5">
-              <p className="truncate text-xs font-semibold text-[#241F21]">{str(item.question)}</p>
+            <div
+              key={idx}
+              className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2.5 py-1.5"
+            >
+              <p className="truncate text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
+                {str(item.question)}
+              </p>
             </div>
           ))}
         </div>
@@ -415,12 +434,12 @@ export function renderSectionMiniPreview(type: string, rawData: unknown): ReactN
 
     default:
       return (
-        <div className="rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
-          <p className="font-display text-base font-bold uppercase text-[#241F21]">
+        <div className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
+          <p className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             {getSectionSummary(type, d)}
           </p>
           {str(d.subheading) || str(d.description) ? (
-            <p className="mt-1 line-clamp-2 text-xs text-[#5C5C5C]">
+            <p className="mt-1 line-clamp-2 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
               {str(d.subheading) || str(d.description)}
             </p>
           ) : null}
@@ -532,8 +551,8 @@ export function SectionVisualForm({
                     onClick={() => setField("imagePosition", pos)}
                     className={`rounded-md border px-3 py-2 text-xs font-semibold ${
                       active
-                        ? "border-[#F58321] bg-[#F58321]/15 text-[#241F21]"
-                        : "border-[#D4D6D9] bg-white text-[#5C5C5C]"
+                        ? "border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 text-[var(--theme-on-surface,#241F21)]"
+                        : "border-[var(--theme-outline,#D4D6D9)] bg-white text-[var(--theme-text-secondary,#5C5C5C)]"
                     }`}
                   >
                     {pos === "left" ? "Imagem à Esquerda" : "Imagem à Direita"}
@@ -611,7 +630,7 @@ export function SectionVisualForm({
                     { title: "Novo Diferencial", description: "Descrição técnica do item." },
                   ])
                 }
-                className="rounded border border-[#F58321] bg-[#F58321]/15 px-2.5 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F58321]/25"
+                className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-action,#F58321)]/25"
               >
                 + Adicionar item
               </button>
@@ -619,10 +638,12 @@ export function SectionVisualForm({
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3"
+                className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#A34C00]">Item #{idx + 1}</span>
+                  <span className="text-[11px] font-bold text-[var(--theme-action,#A34C00)]">
+                    Item #{idx + 1}
+                  </span>
                   <div className="flex gap-1">
                     {idx > 0 ? (
                       <button
@@ -632,7 +653,7 @@ export function SectionVisualForm({
                           [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
                           setField("items", next);
                         }}
-                        className="rounded border border-[#D4D6D9] bg-white px-1.5 py-0.5 text-[10px]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-1.5 py-0.5 text-[10px]"
                       >
                         ↑
                       </button>
@@ -645,7 +666,7 @@ export function SectionVisualForm({
                           [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
                           setField("items", next);
                         }}
-                        className="rounded border border-[#D4D6D9] bg-white px-1.5 py-0.5 text-[10px]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-1.5 py-0.5 text-[10px]"
                       >
                         ↓
                       </button>
@@ -719,7 +740,7 @@ export function SectionVisualForm({
                     { title: `Etapa ${steps.length + 1}`, description: "Descrição da etapa." },
                   ])
                 }
-                className="rounded border border-[#F58321] bg-[#F58321]/15 px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 + Adicionar etapa
               </button>
@@ -727,10 +748,12 @@ export function SectionVisualForm({
             {steps.map((step, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3"
+                className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#A34C00]">Etapa 0{idx + 1}</span>
+                  <span className="text-[11px] font-bold text-[var(--theme-action,#A34C00)]">
+                    Etapa 0{idx + 1}
+                  </span>
                   <div className="flex gap-1">
                     {idx > 0 ? (
                       <button
@@ -740,7 +763,7 @@ export function SectionVisualForm({
                           [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
                           setField("steps", next);
                         }}
-                        className="rounded border border-[#D4D6D9] bg-white px-1.5 py-0.5 text-[10px]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-1.5 py-0.5 text-[10px]"
                       >
                         ↑
                       </button>
@@ -753,7 +776,7 @@ export function SectionVisualForm({
                           [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
                           setField("steps", next);
                         }}
-                        className="rounded border border-[#D4D6D9] bg-white px-1.5 py-0.5 text-[10px]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-1.5 py-0.5 text-[10px]"
                       >
                         ↓
                       </button>
@@ -827,7 +850,7 @@ export function SectionVisualForm({
                     { value: "100%", label: "Novo Indicador", note: "" },
                   ])
                 }
-                className="rounded border border-[#F58321] bg-[#F58321]/15 px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 + Adicionar número
               </button>
@@ -835,10 +858,12 @@ export function SectionVisualForm({
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3"
+                className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#A34C00]">Indicador #{idx + 1}</span>
+                  <span className="text-[11px] font-bold text-[var(--theme-action,#A34C00)]">
+                    Indicador #{idx + 1}
+                  </span>
                   {items.length > 1 ? (
                     <button
                       type="button"
@@ -954,7 +979,7 @@ export function SectionVisualForm({
                     { question: "Nova pergunta frequente?", answer: "Resposta objetiva." },
                   ])
                 }
-                className="rounded border border-[#F58321] bg-[#F58321]/15 px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 + Adicionar pergunta
               </button>
@@ -962,10 +987,12 @@ export function SectionVisualForm({
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3"
+                className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#A34C00]">Pergunta #{idx + 1}</span>
+                  <span className="text-[11px] font-bold text-[var(--theme-action,#A34C00)]">
+                    Pergunta #{idx + 1}
+                  </span>
                   {items.length > 1 ? (
                     <button
                       type="button"
@@ -1038,7 +1065,7 @@ export function SectionVisualForm({
                     },
                   ])
                 }
-                className="rounded border border-[#F58321] bg-[#F58321]/15 px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 + Adicionar imagem
               </button>
@@ -1046,10 +1073,12 @@ export function SectionVisualForm({
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3"
+                className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#A34C00]">Foto #{idx + 1}</span>
+                  <span className="text-[11px] font-bold text-[var(--theme-action,#A34C00)]">
+                    Foto #{idx + 1}
+                  </span>
                   {items.length > 1 ? (
                     <button
                       type="button"
@@ -1275,7 +1304,7 @@ export function SectionVisualForm({
                     { name: "Cliente", logoUrl: "/images/moinho/logo-moinho.webp" },
                   ])
                 }
-                className="rounded border border-[#F58321] bg-[#F58321]/15 px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 + Adicionar logo
               </button>
@@ -1283,10 +1312,12 @@ export function SectionVisualForm({
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3"
+                className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#A34C00]">Logo #{idx + 1}</span>
+                  <span className="text-[11px] font-bold text-[var(--theme-action,#A34C00)]">
+                    Logo #{idx + 1}
+                  </span>
                   <button
                     type="button"
                     onClick={() =>
@@ -1387,7 +1418,7 @@ export function SectionVisualForm({
               className={inputCls}
             />
           </Field>
-          <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3">
+          <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3">
             <div className="flex items-center justify-between">
               <span className={labelCls}>Segmentos ({items.length})</span>
               <button
@@ -1403,15 +1434,18 @@ export function SectionVisualForm({
                     },
                   ])
                 }
-                className="rounded bg-[#241F21] px-2.5 py-1 text-[11px] font-semibold text-white"
+                className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-[11px] font-semibold text-white"
               >
                 + Adicionar
               </button>
             </div>
             {items.map((item, idx) => (
-              <div key={idx} className="space-y-2 rounded border border-[#D4D6D9] bg-white p-2.5">
+              <div
+                key={idx}
+                className="space-y-2 rounded border border-[var(--theme-outline,#D4D6D9)] bg-white p-2.5"
+              >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#5C5C5C]">
+                  <span className="text-[11px] font-semibold text-[var(--theme-text-secondary,#5C5C5C)]">
                     Segmento #{idx + 1}
                   </span>
                   <button

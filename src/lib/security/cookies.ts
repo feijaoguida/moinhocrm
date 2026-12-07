@@ -1,7 +1,9 @@
 import type { NextResponse } from "next/server";
 
-export const ACCESS_COOKIE_NAME = "moinhocms_access";
-export const REFRESH_COOKIE_NAME = "moinhocms_refresh";
+export const ACCESS_COOKIE_NAME = "rkspace_access";
+export const REFRESH_COOKIE_NAME = "rkspace_refresh";
+const LEGACY_ACCESS_COOKIE_NAME = "moinhocms_access";
+const LEGACY_REFRESH_COOKIE_NAME = "moinhocms_refresh";
 
 export const ACCESS_TOKEN_MAX_AGE_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
@@ -41,4 +43,6 @@ export function setAuthCookies(
 export function clearAuthCookies(response: NextResponse): void {
   response.cookies.set(ACCESS_COOKIE_NAME, "", baseCookieOptions(0));
   response.cookies.set(REFRESH_COOKIE_NAME, "", baseCookieOptions(0));
+  response.cookies.set(LEGACY_ACCESS_COOKIE_NAME, "", baseCookieOptions(0));
+  response.cookies.set(LEGACY_REFRESH_COOKIE_NAME, "", baseCookieOptions(0));
 }

@@ -53,7 +53,7 @@ export function RichTextEditor({
     content: value || "<p></p>",
     editorProps: {
       attributes: {
-        class: `prose prose-sm max-w-none focus:outline-none px-3 py-2.5 text-sm text-[#241F21] ${minHeightClass}`,
+        class: `prose prose-sm max-w-none focus:outline-none px-3 py-2.5 text-sm text-[var(--theme-on-surface,#241F21)] ${minHeightClass}`,
         "aria-label": placeholder,
       },
     },
@@ -89,13 +89,13 @@ export function RichTextEditor({
   const btnCls = (active: boolean) =>
     `rounded px-2 py-1 text-xs font-semibold transition-colors ${
       active
-        ? "bg-[#241F21] text-white"
-        : "bg-white text-[#241F21] hover:bg-[#E5E7EB] border border-[#D4D6D9]"
+        ? "bg-[var(--theme-primary,#241F21)] text-white"
+        : "bg-white text-[var(--theme-on-surface,#241F21)] hover:bg-[#E5E7EB] border border-[var(--theme-outline,#D4D6D9)]"
     }`;
 
   return (
-    <div className="overflow-hidden rounded-md border border-[#D4D6D9] bg-white focus-within:border-[#F58321] focus-within:ring-1 focus-within:ring-[#F58321]">
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#D4D6D9] bg-[#F2F3F4] px-2 py-1.5">
+    <div className="overflow-hidden rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white focus-within:border-[var(--theme-action,#F58321)] focus-within:ring-1 focus-within:ring-[#F58321]">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-2 py-1.5">
         <button
           type="button"
           onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}

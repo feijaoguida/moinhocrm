@@ -2,7 +2,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import { AppDomainError } from "@/lib/http/route-errors";
 import { prisma } from "@/lib/prisma";
 import type { PlatformAuthContext } from "@/modules/auth/types";
-import { getPlatformSettings, updatePlatformSettings } from "@/modules/platform/service";
+import {
+  buildDefaultPlatformSettingsView,
+  getPlatformSettings,
+  updatePlatformSettings,
+} from "@/modules/platform/service";
 
 describe("platform settings service", () => {
   const createdAuditIds: string[] = [];
@@ -44,6 +48,15 @@ describe("platform settings service", () => {
     await prisma.$disconnect();
   });
 
+  it("exposes RKSpace defaults in buildDefaultPlatformSettingsView", () => {
+    const defaults = buildDefaultPlatformSettingsView();
+    expect(defaults.brandName).toBe("RKSpace");
+    expect(defaults.themeKey).toBe("rkspace-saas");
+    expect(defaults.faviconUrl).toBe("/brand/rkspace-icon.svg");
+    expect(defaults.resolvedTokens.primary).toBe("#11182E");
+    expect(defaults.resolvedTokens.action).toBe("#2563EB");
+  });
+
   it("updates and reads platform theme and retention settings with strict validation", async () => {
     previousSnapshot = await prisma.platformSetting.findUnique({ where: { id: "default" } });
     const adminUser = await prisma.user.create({
@@ -75,7 +88,7 @@ describe("platform settings service", () => {
 
     const beforeAudit = new Date();
     const updated = await updatePlatformSettings(ctx, {
-      brandName: "MoinhoCMS Enterprise",
+      brandName: "RKSpace Enterprise",
       themeKey: "aqua-clean",
       themeTokens: {
         primary: "#0B2D6B",
@@ -97,14 +110,14 @@ describe("platform settings service", () => {
     });
     createdAuditIds.push(...audits.map((a) => a.id));
 
-    expect(updated.brandName).toBe("MoinhoCMS Enterprise");
+    expect(updated.brandName).toBe("RKSpace Enterprise");
     expect(updated.themeKey).toBe("aqua-clean");
     expect(updated.resolvedTokens.primary).toBe("#0B2D6B");
     expect(updated.errorLogRetentionDays).toBe(45);
     expect(updated.errorLogAutoRecycleEnabled).toBe(false);
 
     const loaded = await getPlatformSettings();
-    expect(loaded.brandName).toBe("MoinhoCMS Enterprise");
+    expect(loaded.brandName).toBe("RKSpace Enterprise");
     expect(loaded.themeCssVars["--theme-action"]).toBe("#005BC0");
   });
 });

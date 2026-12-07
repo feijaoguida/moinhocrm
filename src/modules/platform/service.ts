@@ -57,18 +57,18 @@ export interface PlatformSettingsView {
 }
 
 export function buildDefaultPlatformSettingsView(): PlatformSettingsView {
-  const themeKey: ThemeKey = "industrial-default";
+  const themeKey: ThemeKey = "rkspace-saas";
   return {
     id: PLATFORM_SETTING_ID,
-    brandName: "MoinhoCMS",
-    tagline: "Plataforma SaaS CMS Multi-Tenant para Empresas e Indústrias B2B",
+    brandName: "RKSpace",
+    tagline: "Seu negócio. Seu espaço digital.",
     themeKey,
     themeTokens: null,
     resolvedTokens: resolveThemeTokens(themeKey, null),
     themeCssVars: buildThemeCssVars(themeKey, null),
-    logoUrl: null,
-    darkLogoUrl: null,
-    faviconUrl: null,
+    logoUrl: "/brand/rkspace-logo.svg",
+    darkLogoUrl: "/brand/rkspace-logo-dark.svg",
+    faviconUrl: "/brand/rkspace-icon.svg",
     landingContentJson: null,
     errorLogRetentionDays: 30,
     errorLogAutoRecycleEnabled: true,

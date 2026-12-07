@@ -59,4 +59,22 @@ describe("theme tokens validation and CSS variables", () => {
     expect(vars["--theme-accent"]).toBe("#FF5500");
     expect(vars["--theme-radius-md"]).toBe("4px");
   });
+
+  it("provides official RKSpace SaaS palette, Sora + Inter typography, and gradient CSS vars", () => {
+    const rk = DEFAULT_THEME_TOKENS["rkspace-saas"];
+    expect(rk.primary).toBe("#11182E");
+    expect(rk.action).toBe("#2563EB");
+    expect(rk.accent).toBe("#6657E8");
+    expect(rk.surfaceAlt).toBe("#F5F7FB");
+    expect(rk.fontPreset).toBe("rkspace-geometric");
+
+    const rkVars = buildThemeCssVars("rkspace-saas");
+    expect(rkVars["--theme-primary"]).toBe("#11182E");
+    expect(rkVars["--theme-action"]).toBe("#2563EB");
+    expect(rkVars["--theme-cyan"]).toBe("#22C6D8");
+    expect(rkVars["--theme-gradient"]).toContain("#2563EB");
+    expect(rkVars["--theme-gradient"]).toContain("#6657E8");
+    expect(rkVars["--font-display"]).toContain("--font-sora");
+    expect(rkVars["--font-sans"]).toContain("--font-inter");
+  });
 });

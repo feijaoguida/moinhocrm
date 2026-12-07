@@ -173,16 +173,16 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
         </p>
       ) : null}
 
-      <section className="rounded-lg border border-[#D4D6D9] bg-white p-6">
-        <div className="flex items-center justify-between border-b border-[#D4D6D9] pb-3">
-          <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+      <section className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+        <div className="flex items-center justify-between border-b border-[var(--platform-outline,#DCE3F1)] pb-3">
+          <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             {editingId ? "Editar Plano" : "Novo Plano SaaS"}
           </h2>
           {editingId ? (
             <button
               type="button"
               onClick={cancelEdit}
-              className="text-xs font-semibold text-[#5C5C5C] hover:underline"
+              className="text-xs font-semibold text-[var(--platform-text-secondary,#475569)] hover:underline"
             >
               Cancelar edição
             </button>
@@ -191,7 +191,7 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
 
         <form onSubmit={handleSubmit} className="mt-4 grid gap-4 md:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Chave (slug) *
             </label>
             <input
@@ -199,11 +199,11 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
               value={form.key}
               onChange={(e) => setForm({ ...form, key: e.target.value })}
               placeholder="ex: growth"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Nome do Plano *
             </label>
             <input
@@ -211,23 +211,23 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Growth"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Selo / Badge (opcional)
             </label>
             <input
               value={form.badge}
               onChange={(e) => setForm({ ...form, badge: e.target.value })}
               placeholder="Mais procurado"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
 
           <div className="md:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Subtítulo *
             </label>
             <input
@@ -235,11 +235,11 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
               value={form.subtitle}
               onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
               placeholder="Descrição comercial objetiva do formato"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Rótulo de Preço *
             </label>
             <input
@@ -247,12 +247,12 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
               value={form.priceLabel}
               onChange={(e) => setForm({ ...form, priceLabel: e.target.value })}
               placeholder="Proposta sob consulta"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Ciclo de Cobrança
             </label>
             <select
@@ -263,7 +263,7 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
                   billingCycle: e.target.value as "custom" | "monthly" | "yearly",
                 })
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             >
               <option value="custom">Sob consulta</option>
               <option value="monthly">Mensal</option>
@@ -271,17 +271,17 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Texto do Botão (CTA)
             </label>
             <input
               value={form.ctaLabel}
               onChange={(e) => setForm({ ...form, ctaLabel: e.target.value })}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Ordem (posição)
             </label>
             <input
@@ -289,12 +289,12 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
               min={0}
               value={form.position}
               onChange={(e) => setForm({ ...form, position: Number(e.target.value) || 0 })}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Itens incluídos (1 por linha) *
             </label>
             <textarea
@@ -303,26 +303,26 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
               value={form.featuresText}
               onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
               placeholder={"Page Builder completo\nDomínio próprio com SSL\nSuporte técnico"}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-6 md:col-span-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#241F21]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[var(--platform-on-surface,#11182E)]">
               <input
                 type="checkbox"
                 checked={form.isFeatured}
                 onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-                className="h-4 w-4 rounded border-[#D4D6D9]"
+                className="h-4 w-4 rounded border-[var(--platform-outline,#DCE3F1)]"
               />
               <span>Destacar card na Landing Page</span>
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#241F21]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[var(--platform-on-surface,#11182E)]">
               <input
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                className="h-4 w-4 rounded border-[#D4D6D9]"
+                className="h-4 w-4 rounded border-[var(--platform-outline,#DCE3F1)]"
               />
               <span>Ativo / Visível no site</span>
             </label>
@@ -332,7 +332,7 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-[var(--platform-action,#F58321)] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
+              className="rounded-md bg-[var(--platform-action,#2563EB)] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-60"
             >
               {saving ? "Salvando..." : editingId ? "Salvar Alterações" : "+ Criar Plano"}
             </button>
@@ -340,15 +340,15 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
         </form>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-[#D4D6D9] bg-white">
-        <div className="border-b border-[#D4D6D9] bg-[#F9F9FA] px-5 py-3.5">
-          <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
+      <section className="overflow-hidden rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white">
+        <div className="border-b border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] px-5 py-3.5">
+          <h2 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             Planos Cadastrados ({plans.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4] text-xs uppercase text-[#5C5C5C]">
+            <thead className="border-b border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] text-xs uppercase text-[var(--platform-text-secondary,#475569)]">
               <tr>
                 <th className="px-4 py-3">Ordem / Chave</th>
                 <th className="px-4 py-3">Plano & Rótulo</th>
@@ -357,23 +357,31 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
                 <th className="px-4 py-3 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D4D6D9]">
+            <tbody className="divide-y divide-[var(--platform-outline,#DCE3F1)]">
               {plans.map((plan) => (
                 <tr key={plan.id}>
                   <td className="px-4 py-3 font-mono text-xs">
-                    <span className="mr-2 font-bold text-[#241F21]">#{plan.position}</span>
-                    <span className="text-[#5C5C5C]">{plan.key}</span>
+                    <span className="mr-2 font-bold text-[var(--platform-on-surface,#11182E)]">
+                      #{plan.position}
+                    </span>
+                    <span className="text-[var(--platform-text-secondary,#475569)]">
+                      {plan.key}
+                    </span>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <p className="font-semibold text-[#241F21]">{plan.name}</p>
+                      <p className="font-semibold text-[var(--platform-on-surface,#11182E)]">
+                        {plan.name}
+                      </p>
                       {plan.isFeatured ? (
                         <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-900">
                           Destaque
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-xs text-[#5C5C5C]">{plan.priceLabel}</p>
+                    <p className="text-xs text-[var(--platform-text-secondary,#475569)]">
+                      {plan.priceLabel}
+                    </p>
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -386,7 +394,7 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
                       {plan.isActive ? "Ativo" : "Inativo"}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                  <td className="px-4 py-3 text-xs text-[var(--platform-text-secondary,#475569)]">
                     {plan.tenantCount ?? 0} tenant(s)
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -394,7 +402,7 @@ export function BackofficePlansManager({ initialPlans }: { initialPlans: Platfor
                       <button
                         type="button"
                         onClick={() => startEdit(plan)}
-                        className="rounded border border-[#D4D6D9] px-3 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                        className="rounded border border-[var(--platform-outline,#DCE3F1)] px-3 py-1 text-xs font-semibold text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
                       >
                         Editar
                       </button>

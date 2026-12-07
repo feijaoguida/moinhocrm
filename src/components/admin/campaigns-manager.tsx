@@ -115,9 +115,11 @@ function MediaAssetPicker({
   const selectedAsset = mediaList.find((m) => m.id === selectedId) ?? null;
 
   return (
-    <div className="space-y-3 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+    <div className="space-y-3 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wide text-[#241F21]">{label}</span>
+        <span className="text-xs font-bold uppercase tracking-wide text-[var(--theme-on-surface,#241F21)]">
+          {label}
+        </span>
         <div className="flex items-center gap-2">
           {selectedId ? (
             <button
@@ -131,7 +133,7 @@ function MediaAssetPicker({
           <button
             type="button"
             onClick={() => setPickerOpen(true)}
-            className="rounded bg-[#241F21] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
+            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
           >
             Biblioteca de Mídia
           </button>
@@ -139,7 +141,7 @@ function MediaAssetPicker({
       </div>
 
       {selectedId ? (
-        <div className="overflow-hidden rounded-md border border-[#D4D6D9] bg-white">
+        <div className="overflow-hidden rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={withTenantApiPath(basePath, `/api/media/${selectedId}`)}
@@ -147,7 +149,7 @@ function MediaAssetPicker({
             className="h-36 w-full object-cover"
           />
           {selectedAsset ? (
-            <p className="border-t border-[#D4D6D9] px-3 py-1.5 text-[11px] font-medium text-[#5C5C5C]">
+            <p className="border-t border-[var(--theme-outline,#D4D6D9)] px-3 py-1.5 text-[11px] font-medium text-[var(--theme-text-secondary,#5C5C5C)]">
               Selecionada: {selectedAsset.originalFilename}
             </p>
           ) : null}
@@ -156,7 +158,7 @@ function MediaAssetPicker({
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
-          className="w-full rounded border border-dashed border-[#D4D6D9] bg-white px-3 py-5 text-center text-xs font-medium text-[#5C5C5C] hover:border-[#F58321] hover:text-[#241F21]"
+          className="w-full rounded border border-dashed border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-5 text-center text-xs font-medium text-[var(--theme-text-secondary,#5C5C5C)] hover:border-[var(--theme-action,#F58321)] hover:text-[var(--theme-on-surface,#241F21)]"
         >
           Nenhuma imagem vinculada. Clique para escolher ou enviar uma nova foto.
         </button>
@@ -258,8 +260,9 @@ function buildBannerPlacement(
 }
 
 const inputCls =
-  "mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]";
-const labelCls = "block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]";
+  "mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]";
 
 export function CampaignsManager({
   initialBanners,
@@ -702,7 +705,7 @@ export function CampaignsManager({
       ) : null}
 
       {/* Responsive Tabbed Toolbar (no cramped 3-column overflow) */}
-      <div className="flex flex-col gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
@@ -717,8 +720,8 @@ export function CampaignsManager({
               onClick={() => setActiveTab(tab.key)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === tab.key
-                  ? "bg-[#241F21] text-white"
-                  : "bg-[#F2F3F4] text-[#5C5C5C] hover:text-[#241F21]"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
               }`}
             >
               {tab.label}
@@ -732,12 +735,12 @@ export function CampaignsManager({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filtrar..."
-            className="min-w-0 flex-1 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-sm text-[#241F21] focus:border-[#F58321] focus:bg-white focus:outline-none sm:w-52 sm:flex-none"
+            className="min-w-0 flex-1 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:bg-white focus:outline-none sm:w-52 sm:flex-none"
           />
           <button
             type="button"
             onClick={openCreateForActiveTab}
-            className="shrink-0 rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90"
+            className="shrink-0 rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90"
           >
             {createLabel}
           </button>
@@ -746,37 +749,37 @@ export function CampaignsManager({
 
       {/* TAB 1: PROJETOS / CASES */}
       {activeTab === "projects" ? (
-        <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white">
           {filteredProjects.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#5C5C5C]">
+            <p className="p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
               Nenhum projeto ou case encontrado.
             </p>
           ) : (
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+              <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Projeto / Case
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Segmento
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Ações
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4D6D9]">
+              <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
                 {filteredProjects.map((pr) => {
                   const isPublished = pr.status === "PUBLISHED";
                   return (
-                    <tr key={pr.id} className="hover:bg-[#F2F3F4]/60">
+                    <tr key={pr.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded border border-[#D4D6D9] bg-[#F2F3F4]">
+                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                             {pr.coverImageId ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
@@ -785,22 +788,24 @@ export function CampaignsManager({
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <div className="flex h-full items-center justify-center text-[10px] font-medium text-[#5C5C5C]">
+                              <div className="flex h-full items-center justify-center text-[10px] font-medium text-[var(--theme-text-secondary,#5C5C5C)]">
                                 Padrão
                               </div>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-semibold text-[#241F21]">{pr.title}</p>
+                            <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
+                              {pr.title}
+                            </p>
                             {pr.summary ? (
-                              <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-[#5C5C5C]">
+                              <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                                 {pr.summary}
                               </p>
                             ) : null}
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-xs font-medium text-[#5C5C5C]">
+                      <td className="px-4 py-3 text-xs font-medium text-[var(--theme-text-secondary,#5C5C5C)]">
                         {pr.clientSector || "—"}
                       </td>
                       <td className="px-4 py-3">
@@ -811,7 +816,7 @@ export function CampaignsManager({
                           <button
                             type="button"
                             onClick={() => openEditProject(pr)}
-                            className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
+                            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
                           >
                             Editar
                           </button>
@@ -820,7 +825,7 @@ export function CampaignsManager({
                               href="/projetos"
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:border-[#F58321]"
+                              className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                             >
                               Ver ↗
                             </a>
@@ -828,7 +833,7 @@ export function CampaignsManager({
                           <button
                             type="button"
                             onClick={() => handleToggleProjectStatus(pr)}
-                            className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:bg-[#F2F3F4]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                           >
                             {isPublished ? "Rascunho" : "Publicar"}
                           </button>
@@ -852,38 +857,40 @@ export function CampaignsManager({
 
       {/* TAB 2: BANNERS */}
       {activeTab === "banners" ? (
-        <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white">
           {filteredBanners.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#5C5C5C]">Nenhum banner encontrado.</p>
+            <p className="p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+              Nenhum banner encontrado.
+            </p>
           ) : (
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+              <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Banner
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Local & CTA
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Vigência
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Ações
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4D6D9]">
+              <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
                 {filteredBanners.map((b) => {
                   const isPublished = b.status === "PUBLISHED";
                   return (
-                    <tr key={b.id} className="hover:bg-[#F2F3F4]/60">
+                    <tr key={b.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded border border-[#D4D6D9] bg-[#F2F3F4]">
+                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                             {b.desktopImageId ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
@@ -892,20 +899,22 @@ export function CampaignsManager({
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <div className="flex h-full items-center justify-center text-[10px] text-[#5C5C5C]">
+                              <div className="flex h-full items-center justify-center text-[10px] text-[var(--theme-text-secondary,#5C5C5C)]">
                                 Faixa
                               </div>
                             )}
                           </div>
-                          <p className="font-semibold text-[#241F21]">{b.title}</p>
+                          <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
+                            {b.title}
+                          </p>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                      <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                         <span
                           className={`inline-block rounded px-2 py-0.5 font-semibold ${
                             b.placement.startsWith("floating:")
-                              ? "bg-[#F58321]/15 text-[#A34C00]"
-                              : "bg-[#F2F3F4] text-[#241F21]"
+                              ? "bg-[var(--theme-action,#F58321)]/15 text-[var(--theme-action,#A34C00)]"
+                              : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-on-surface,#241F21)]"
                           }`}
                         >
                           {formatPlacementBadge(b.placement)}
@@ -916,7 +925,7 @@ export function CampaignsManager({
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                      <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                         {formatDateRange(b.startsAt, b.endsAt)}
                       </td>
                       <td className="px-4 py-3">
@@ -927,14 +936,14 @@ export function CampaignsManager({
                           <button
                             type="button"
                             onClick={() => openEditBanner(b)}
-                            className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
+                            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
                           >
                             Editar
                           </button>
                           <button
                             type="button"
                             onClick={() => handleToggleBannerStatus(b)}
-                            className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:bg-[#F2F3F4]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                           >
                             {isPublished ? "Rascunho" : "Publicar"}
                           </button>
@@ -958,43 +967,49 @@ export function CampaignsManager({
 
       {/* TAB 3: PROMOÇÕES */}
       {activeTab === "promotions" ? (
-        <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white">
           {filteredPromotions.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#5C5C5C]">Nenhuma promoção encontrada.</p>
+            <p className="p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+              Nenhuma promoção encontrada.
+            </p>
           ) : (
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+              <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Promoção
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Vigência
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Ações
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4D6D9]">
+              <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
                 {filteredPromotions.map((p) => {
                   const isPublished = p.status === "PUBLISHED";
                   return (
-                    <tr key={p.id} className="hover:bg-[#F2F3F4]/60">
+                    <tr key={p.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#241F21]">{p.title}</p>
+                        <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
+                          {p.title}
+                        </p>
                         {p.description ? (
-                          <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-[#5C5C5C]">
+                          <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                             {p.description}
                           </p>
                         ) : (
-                          <p className="font-mono text-xs text-[#5C5C5C]">/{p.slug}</p>
+                          <p className="font-mono text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                            /{p.slug}
+                          </p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                      <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                         {formatDateRange(p.startsAt, p.endsAt)}
                       </td>
                       <td className="px-4 py-3">
@@ -1005,14 +1020,14 @@ export function CampaignsManager({
                           <button
                             type="button"
                             onClick={() => openEditPromotion(p)}
-                            className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
+                            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
                           >
                             Editar
                           </button>
                           <button
                             type="button"
                             onClick={() => handleTogglePromoStatus(p)}
-                            className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:bg-[#F2F3F4]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                           >
                             {isPublished ? "Rascunho" : "Publicar"}
                           </button>
@@ -1043,9 +1058,9 @@ export function CampaignsManager({
           aria-label={editingProjectId ? "Editar Projeto / Case" : "Novo Projeto / Case"}
         >
           <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Projetos & Instalações
                 </p>
                 <h2 className="font-display text-2xl font-bold uppercase">
@@ -1055,7 +1070,7 @@ export function CampaignsManager({
               <button
                 type="button"
                 onClick={() => setProjectDrawerOpen(false)}
-                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#F58321]"
+                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[var(--theme-action,#F58321)]"
               >
                 Fechar ✕
               </button>
@@ -1141,18 +1156,18 @@ export function CampaignsManager({
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-between border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setProjectDrawerOpen(false)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[#F58321] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
                 >
                   {isSaving ? "Salvando..." : "Salvar Projeto / Case"}
                 </button>
@@ -1171,9 +1186,9 @@ export function CampaignsManager({
           aria-label={editingBannerId ? "Editar Banner" : "Novo Banner"}
         >
           <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Destaques & Avisos do Site
                 </p>
                 <h2 className="font-display text-2xl font-bold uppercase">
@@ -1183,7 +1198,7 @@ export function CampaignsManager({
               <button
                 type="button"
                 onClick={() => setBannerDrawerOpen(false)}
-                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#F58321]"
+                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[var(--theme-action,#F58321)]"
               >
                 Fechar ✕
               </button>
@@ -1203,7 +1218,7 @@ export function CampaignsManager({
                 </div>
 
                 {/* Exibição: Faixa Fixa vs Banner Flutuante */}
-                <div className="space-y-3 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+                <div className="space-y-3 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                   <span className={labelCls}>Modo de Exibição</span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -1211,8 +1226,8 @@ export function CampaignsManager({
                       onClick={() => setBannerMode("fixed")}
                       className={`rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
                         bannerMode === "fixed"
-                          ? "border-[#241F21] bg-[#241F21] text-white"
-                          : "border-[#D4D6D9] bg-white text-[#241F21] hover:border-[#F58321]"
+                          ? "border-[var(--theme-primary,#241F21)] bg-[var(--theme-primary,#241F21)] text-white"
+                          : "border-[var(--theme-outline,#D4D6D9)] bg-white text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                       }`}
                     >
                       Faixa Fixa na Página
@@ -1222,8 +1237,8 @@ export function CampaignsManager({
                       onClick={() => setBannerMode("floating")}
                       className={`rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
                         bannerMode === "floating"
-                          ? "border-[#F58321] bg-[#F58321] text-[#241F21]"
-                          : "border-[#D4D6D9] bg-white text-[#241F21] hover:border-[#F58321]"
+                          ? "border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)] text-[var(--theme-on-action,#241F21)]"
+                          : "border-[var(--theme-outline,#D4D6D9)] bg-white text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                       }`}
                     >
                       Banner Flutuante
@@ -1378,18 +1393,18 @@ export function CampaignsManager({
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-between border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setBannerDrawerOpen(false)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[#F58321] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
                 >
                   {isSaving ? "Salvando..." : "Salvar Banner"}
                 </button>
@@ -1408,9 +1423,9 @@ export function CampaignsManager({
           aria-label={editingPromoId ? "Editar Promoção" : "Nova Promoção"}
         >
           <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Campanhas Comerciais
                 </p>
                 <h2 className="font-display text-2xl font-bold uppercase">
@@ -1420,7 +1435,7 @@ export function CampaignsManager({
               <button
                 type="button"
                 onClick={() => setPromoDrawerOpen(false)}
-                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#F58321]"
+                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[var(--theme-action,#F58321)]"
               >
                 Fechar ✕
               </button>
@@ -1524,18 +1539,18 @@ export function CampaignsManager({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-between border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setPromoDrawerOpen(false)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[#F58321] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
                 >
                   {isSaving ? "Salvando..." : "Salvar Promoção"}
                 </button>

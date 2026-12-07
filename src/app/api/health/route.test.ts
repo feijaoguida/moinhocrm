@@ -13,7 +13,7 @@ describe("GET /api/health", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(body.status).toBe("ok");
-    expect(body.app).toBe("moinhocms");
+    expect(body.app).toBe("rkspace");
     expect(Number.isNaN(Date.parse(body.timestamp))).toBe(false);
   });
 });

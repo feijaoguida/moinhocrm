@@ -47,162 +47,209 @@ export interface SaasFaqItem {
 }
 
 export const SAAS_NAV_ITEMS: SaasNavItem[] = [
+  { label: "Plataforma", href: "#plataforma" },
   { label: "Recursos", href: "#recursos" },
-  { label: "Vitrine ao Vivo", href: "#vitrine" },
-  { label: "Como Funciona", href: "#como-funciona" },
+  { label: "Para quem é", href: "#para-quem-e" },
+  { label: "Como funciona", href: "#como-funciona" },
+  { label: "Vitrine", href: "#vitrine" },
   { label: "Planos", href: "#planos" },
   { label: "FAQ", href: "#faq" },
 ];
 
 export const SAAS_HERO_PILLARS: string[] = [
-  "Page Builder visual com 15 blocos tipados e histórico de revisões",
-  "Catálogo técnico B2B sob consulta com fichas, galeria e PDFs",
-  "Domínio próprio com guia DNS (Registro.br) e SSL automático",
-  "Isolamento multi-tenant real, RBAC, LGPD e SEO técnico nativo",
+  "Editor visual de páginas e seções personalizáveis sem código",
+  "Catálogo de produtos e serviços com solicitação de orçamento",
+  "Domínio próprio com SSL automático e gestão centralizada",
+  "SEO técnico, captação de leads LGPD e IA com revisão humana",
 ];
 
 export const SAAS_FEATURES: SaasFeatureItem[] = [
   {
     code: "01",
-    title: "Page Builder Visual com Governança",
+    title: "Criação de websites",
     summary:
-      "Monte e atualize páginas institucionais sem depender de código, com separação real entre rascunho e versão publicada no ar.",
+      "Monte páginas profissionais utilizando componentes e seções personalizáveis. Organize textos, imagens, vídeos, banners e botões sem precisar escrever código.",
     highlights: [
-      "15 blocos tipados e validados para operação B2B",
-      "Preview responsivo (Desktop, Tablet e Mobile) com token seguro",
-      "Histórico completo de revisões e restauração em 1 clique",
+      "Construtor visual com seções tipadas e responsivas",
+      "Identidade visual, cabeçalho, rodapé e menus sob medida",
+      "Preview em tempo real e histórico de revisões antes de publicar",
     ],
   },
   {
     code: "02",
-    title: "Catálogo Industrial B2B Sob Consulta",
+    title: "Produtos e catálogos",
     summary:
-      "Apresente máquinas, equipamentos e soluções técnicas com organização hierárquica e solicitação de orçamento integrada.",
+      "Apresente produtos, serviços, especificações técnicas, imagens, categorias e solicitações de orçamento em uma vitrine organizada.",
     highlights: [
-      "Categorias hierárquicas, ficha técnica estruturada e aplicações",
-      "Galeria otimizada e anexos técnicos em PDF por produto",
-      "Portfólio de projetos/cases e artigos técnicos com editor rich text",
+      "Categorias hierárquicas, fichas técnicas e aplicações",
+      "Galeria de imagens otimizada e anexos técnicos em PDF",
+      "Solicitação de orçamento contextual integrada ao painel",
     ],
   },
   {
     code: "03",
-    title: "Multi-Domínio e SSL Automático",
+    title: "Conteúdo e publicações",
     summary:
-      "Coloque sua operação no ar imediatamente no endereço da plataforma e conecte seu domínio próprio quando desejar.",
+      "Mantenha informações institucionais e publicações atualizadas. Organize conteúdos e construa uma presença sólida e informativa para seus visitantes.",
     highlights: [
-      "Acesso imediato via /suaempresa ou subdomínio dedicado",
-      "Guia passo a passo de DNS (A, CNAME e TXT) para Registro.br",
-      "Verificação DNS no painel e emissão automática de certificado SSL",
+      "Editor rich text para artigos, notícias e portfólio de cases",
+      "Separação real entre rascunho, agendamento e versão publicada",
+      "Biblioteca centralizada de mídia com organização por pastas",
     ],
   },
   {
     code: "04",
-    title: "SEO Técnico e Descoberta por IA",
+    title: "Contatos e oportunidades",
     summary:
-      "Arquitetura SSR focada em velocidade, rastreabilidade limpa para o Google e controle explícito sobre buscadores de IA.",
+      "Receba solicitações por meio de formulários e organize os contatos comerciais em um ambiente centralizado para sua equipe acompanhar.",
     highlights: [
-      "Metadados, preview SERP/social e canonical por página, produto e artigo",
-      "JSON-LD factual, sitemap.xml e robots.txt dinâmicos por empresa",
-      "Controle independente de OAI-SearchBot e GPTBot + redirects 301",
+      "Captação de leads com consentimento LGPD e proteção anti-spam",
+      "Notificações automáticas por e-mail e triagem por status",
+      "Histórico de atendimento, notas internas e exportação CSV",
     ],
   },
   {
     code: "05",
-    title: "Copiloto de IA Editorial e SEO",
+    title: "SEO e descoberta por IA",
     summary:
-      "Acelere a escrita de páginas, descrições técnicas e títulos de SEO com revisão humana obrigatória antes de publicar.",
+      "Utilize recursos de SEO técnico, metadados, URLs organizadas, dados estruturados e conteúdo bem estruturado para facilitar a compreensão do seu site.",
     highlights: [
-      "Geração baseada apenas em fatos confirmados pela sua equipe",
-      "Chaves de API isoladas por empresa com criptografia AES-256-GCM",
-      "Cotas mensais configuráveis e aprovação explícita antes de ir ao ar",
+      "Metadados, canonical e preview SERP/social por página e produto",
+      "Sitemap XML, robots.txt dinâmico e dados estruturados JSON-LD",
+      "Controle granular para buscadores tradicionais e bots de IA + redirects 301",
     ],
   },
   {
     code: "06",
-    title: "Captação de Leads LGPD e Segurança",
+    title: "Inteligência artificial",
     summary:
-      "Receba pedidos de orçamento com segurança, organize o atendimento comercial e mantenha rastreabilidade total das ações.",
+      "Utilize IA como aliada para sugerir textos, descrições, títulos e melhorias. Você mantém o controle, revisa o conteúdo e decide o que será publicado.",
     highlights: [
-      "Formulários com aceite LGPD, anti-spam (honeypot + rate limit) e SMTP",
-      "Triagem comercial com status, notas internas e exportação CSV",
-      "Controle de acesso RBAC por perfil e trilha completa de auditoria",
+      "Assistência editorial baseada em informações confirmadas da empresa",
+      "Revisão humana obrigatória antes de qualquer publicação",
+      "Chaves de API isoladas e criptografadas com cotas configuráveis",
+    ],
+  },
+  {
+    code: "07",
+    title: "Infraestrutura e gestão",
+    summary:
+      "Domínios próprios, hospedagem gerenciada, SSL automático, usuários, permissões e controle de versões para sua empresa crescer com segurança.",
+    highlights: [
+      "Ambientes independentes e isolados por empresa",
+      "Controle de usuários e permissões por perfil (RBAC)",
+      "Trilha de auditoria completa e publicação com controle de versões",
     ],
   },
 ];
 
+export const SAAS_BUSINESS_SEGMENTS: string[] = [
+  "Websites institucionais",
+  "Catálogos de produtos e equipamentos",
+  "Sites comerciais e corporativos",
+  "Páginas de serviços",
+  "Blogs e portais de conteúdo",
+  "Landing pages para campanhas",
+  "Sites com solicitação de orçamento",
+];
+
+export const SAAS_TECH_ADVANTAGES: string[] = [
+  "Ambientes independentes por empresa",
+  "Controle de usuários e permissões",
+  "Recursos de SEO técnico integrados",
+  "Assistência por inteligência artificial",
+  "Gestão de conteúdo e mídia",
+  "Publicação com controle de versões",
+];
+
+export const SAAS_INSTITUTIONAL_PHRASES: Array<{ context: string; phrase: string }> = [
+  { context: "Institucional", phrase: "Seu negócio. Seu espaço digital." },
+  { context: "Marketing", phrase: "Sua presença digital começa aqui." },
+  { context: "Autonomia", phrase: "Seu site, suas regras, seu controle." },
+  { context: "Tecnologia", phrase: "Tecnologia que acompanha seu negócio." },
+  { context: "Crescimento", phrase: "Crie hoje. Evolua sempre." },
+  { context: "IA", phrase: "Inteligência para criar. Autonomia para decidir." },
+];
+
 export const SAAS_SHOWCASE_LINKS: SaasShowcaseLink[] = [
   {
-    tag: "Página Inicial",
-    label: "Site Institucional Moinho Máquinas",
+    tag: "Tema Industrial",
+    label: "Moinho Máquinas — Site & Catálogo",
     description:
-      "Veja a página principal montada com blocos tipados do Page Builder, banners, cases e navegação multi-nível.",
+      "Ambiente completo com identidade industrial (Grafite & Laranja), Page Builder visual, equipamentos e cases.",
     href: "/moinhomaquinas",
   },
   {
     tag: "Catálogo Técnico",
-    label: "Equipamentos Industriais Sob Consulta",
+    label: "Equipamentos Sob Consulta",
     description:
-      "Explore categorias, especificações estruturadas, galeria e formulário de orçamento contextual por equipamento.",
+      "Categorias hierárquicas, especificações estruturadas, galeria e formulário de orçamento integrado.",
     href: "/moinhomaquinas/equipamentos",
   },
   {
-    tag: "Portfólio",
-    label: "Projetos e Instalações Realizadas",
+    tag: "Tema Corporativo",
+    label: "JC Bebedouros — Identidade Própria",
     description:
-      "Página de cases industriais com páginas individuais, breadcrumbs e dados estruturados para SEO.",
-    href: "/moinhomaquinas/projetos",
+      "Outro cliente na mesma plataforma com paleta Azul Marinho & Água, tipografia própria e atendimento direto.",
+    href: "/jcbebedouros",
   },
   {
-    tag: "Conversão B2B",
+    tag: "Conversão",
     label: "Contato e Solicitação de Orçamento",
     description:
-      "Formulário técnico com consentimento LGPD, validação server-side e integração direta com o painel de leads.",
+      "Formulário estruturado com consentimento LGPD, validação no servidor e envio para o painel da empresa.",
     href: "/moinhomaquinas/contato",
   },
 ];
 
 export const SAAS_ROUTING_MODES: SaasRoutingMode[] = [
   {
-    badge: "Passo 1 · Imediato",
-    title: "Endereço na Plataforma",
-    example: "/moinhomaquinas",
+    badge: "rkspace.com.br",
+    title: "Site Institucional & Acesso Rápido",
+    example: "rkspace.com.br/suaempresa",
     description:
-      "Assim que o ambiente é provisionado no Backoffice, o site já nasce acessível na URL da plataforma sem esperar DNS.",
+      "Sua empresa já nasce com presença acessível na plataforma desde o primeiro minuto, sem depender de DNS.",
   },
   {
-    badge: "Passo 2 · Subdomínio",
-    title: "Subdomínio Dedicado",
-    example: "suaempresa.moinhocms.com.br",
+    badge: "cliente.rkspace.com.br",
+    title: "Espaço Dedicado por Empresa",
+    example: "suaempresa.rkspace.com.br",
     description:
-      "Quando o domínio raiz do SaaS está configurado em wildcard, cada cliente opera automaticamente em subdomínio próprio.",
+      "Subdomínio individual e ambiente administrativo isolado para sua equipe gerenciar páginas, produtos e leads.",
   },
   {
-    badge: "Passo 3 · Marca Própria",
-    title: "Domínio Próprio + SSL",
+    badge: "Domínio Próprio + SSL",
+    title: "Sua Marca em Primeiro Lugar",
     example: "suaempresa.com.br",
     description:
-      "Conecte seu domínio do Registro.br pelo painel com instruções copiáveis, verificação de DNS e HTTPS automático.",
+      "Conecte o domínio personalizado da própria empresa com guia de DNS passo a passo e HTTPS automático.",
   },
 ];
 
 export const SAAS_ONBOARDING_STEPS: SaasOnboardingStep[] = [
   {
     step: "01",
-    title: "Provisionamento imediato da sua empresa",
+    title: "Criamos seu ambiente",
     description:
-      "Criamos seu ambiente isolado com administrador inicial, estrutura base de páginas, perfis de acesso e URL imediata.",
+      "Sua empresa recebe um espaço próprio na plataforma, com acesso administrativo, permissões e estrutura inicial.",
   },
   {
     step: "02",
-    title: "Personalização visual no painel /admin",
+    title: "Personalize seu website",
     description:
-      "Sua equipe organiza páginas no Page Builder, cadastra equipamentos, cases, artigos, menus, identidade visual e SEO.",
+      "Utilize o editor visual para montar páginas, organizar produtos, configurar informações e personalizar a identidade do seu site.",
   },
   {
     step: "03",
-    title: "Publicação no seu domínio com SSL",
+    title: "Publique e compartilhe",
     description:
-      "Adicione seu domínio no painel, aplique os registros DNS no Registro.br, valide em 1 clique e publique com segurança.",
+      "Publique seu website, conecte seu domínio próprio com SSL automático e disponibilize sua presença digital para seus clientes.",
+  },
+  {
+    step: "04",
+    title: "Continue evoluindo",
+    description:
+      "Atualize conteúdos, cadastre produtos, acompanhe contatos e melhore sua presença digital sempre que necessário.",
   },
 ];
 
@@ -211,12 +258,12 @@ export const SAAS_PLAN_PROFILES: SaasPlanProfile[] = [
     key: "starter",
     name: "Starter",
     subtitle:
-      "Ideal para colocar o site institucional e o catálogo técnico da sua empresa no ar com agilidade e autonomia.",
+      "Ideal para pequenas empresas colocarem seu site institucional e catálogo inicial no ar com agilidade e autonomia.",
     ctaLabel: "Solicitar proposta Starter",
     included: [
-      "Site institucional SSR com Page Builder visual",
-      "Catálogo técnico de equipamentos sob consulta",
-      "Acesso imediato via endereço /suaempresa ou subdomínio",
+      "Site institucional completo com editor visual de páginas",
+      "Catálogo de produtos e serviços sob consulta",
+      "Espaço dedicado com acesso imediato na plataforma",
       "Captação de leads com LGPD, triagem e exportação CSV",
       "SEO técnico automático (sitemap.xml, robots.txt e JSON-LD)",
     ],
@@ -226,13 +273,13 @@ export const SAAS_PLAN_PROFILES: SaasPlanProfile[] = [
     name: "Profissional",
     badge: "Mais procurado",
     subtitle:
-      "Para indústrias e operações B2B que buscam marca própria, governança editorial e aceleração com IA assistiva.",
+      "Para empresas em crescimento que buscam identidade própria, domínio personalizado, governança editorial e IA assistiva.",
     ctaLabel: "Solicitar proposta Profissional",
     included: [
-      "Tudo do formato Starter",
-      "Domínio próprio (.com.br) com guia DNS Registro.br e SSL automático",
-      "Separação Rascunho vs. Publicado, agendamentos e histórico de versões",
-      "Copiloto de IA editorial e SEO com revisão humana obrigatória",
+      "Tudo do plano Starter",
+      "Domínio próprio (.com.br) com guia DNS e SSL automático",
+      "Rascunho vs. Publicado, agendamentos e histórico de versões",
+      "Assistente de IA editorial e SEO com revisão humana obrigatória",
       "Múltiplos usuários com controle de permissões (RBAC) e auditoria",
     ],
   },
@@ -240,11 +287,11 @@ export const SAAS_PLAN_PROFILES: SaasPlanProfile[] = [
     key: "enterprise",
     name: "Enterprise",
     subtitle:
-      "Projetado para grupos industriais, fabricantes com múltiplas linhas/marcas e necessidades dedicadas de implantação.",
+      "Projetado para médias e grandes empresas com múltiplas marcas, catálogos extensos e acompanhamento de implantação.",
     ctaLabel: "Falar sobre projeto Enterprise",
     included: [
-      "Tudo do formato Profissional",
-      "Gestão multi-unidades / múltiplos sites sob a mesma plataforma",
+      "Tudo do plano Profissional",
+      "Gestão de múltiplos sites e identidades independentes",
       "Apoio dedicado na migração de conteúdo e redirecionamentos 301",
       "Configuração assistida de SMTP corporativo, GA4/GTM e storage S3/R2",
       "Acompanhamento técnico de implantação e treinamento da equipe",
@@ -254,34 +301,34 @@ export const SAAS_PLAN_PROFILES: SaasPlanProfile[] = [
 
 export const SAAS_FAQ_ITEMS: SaasFaqItem[] = [
   {
-    question: "Posso usar meu domínio próprio comprado no Registro.br?",
+    question: "Posso usar o domínio próprio da minha empresa?",
     answer:
-      "Sim. Você cadastra o domínio diretamente no painel administrativo, recebe os registros DNS exatos (A, CNAME e TXT quando necessário) para copiar no Registro.br e aciona a verificação no próprio painel. Assim que validado, o certificado SSL (HTTPS) é emitido automaticamente.",
+      "Sim. Você cadastra o domínio diretamente no painel, recebe as instruções exatas de DNS (A, CNAME e TXT quando necessário) para configurar no seu provedor ou Registro.br e valida em um clique com emissão automática de certificado SSL (HTTPS).",
   },
   {
-    question: "Preciso de programador para alterar textos, banners ou equipamentos?",
+    question: "Preciso de programador para alterar textos, banners ou páginas?",
     answer:
-      "Não. O painel /admin conta com Page Builder visual de blocos tipados, editor rich text, biblioteca visual de mídia e formulários dedicados para produtos, cases, artigos, menus e SEO. Você pode salvar rascunhos, visualizar o preview e publicar somente quando estiver pronto.",
+      "Não. O painel administrativo oferece editor visual com seções personalizáveis, editor de textos, biblioteca de mídia e formulários dedicados para produtos, conteúdos, menus e SEO. Você salva rascunhos, visualiza o preview e publica quando aprovar.",
   },
   {
-    question: "Os dados e leads da minha empresa ficam isolados de outros clientes?",
+    question: "Cada empresa tem realmente seu próprio espaço e identidade visual?",
     answer:
-      "Sim. A arquitetura é multi-tenant com isolamento estrito no servidor em todas as consultas, sessões autenticadas, mídias e leads. Cada empresa possui sua própria base lógica isolada por tenant, controle de permissões (RBAC) e trilha de auditoria.",
+      "Sim. A arquitetura da RKSpace é multi-tenant com isolamento estrito no servidor. Cada empresa define suas próprias cores, tipografia, logomarca, favicon, menus, páginas, produtos, usuários e leads — sem interferir nos demais clientes.",
+  },
+  {
+    question: "Como funciona a inteligência artificial na plataforma?",
+    answer:
+      "A IA atua como aliada para sugerir textos, descrições, títulos e melhorias de SEO com base nas informações da sua empresa. Toda sugestão passa por revisão humana obrigatória antes de ser publicada.",
+  },
+  {
+    question: "A RKSpace garante primeira página no Google ou posicionamento em buscadores?",
+    answer:
+      "Nenhuma plataforma pode prometer posicionamento externo garantido. A RKSpace fornece a base técnica recomendada — renderização SSR rápida, metadados completos, URLs organizadas, dados estruturados JSON-LD, sitemap.xml e controle para buscadores tradicionais e de IA — para potencializar a estrutura e a descoberta do seu conteúdo.",
   },
   {
     question: "Como funciona a captação de leads e a adequação à LGPD?",
     answer:
-      "Os formulários de contato e de orçamento por equipamento exigem consentimento explícito LGPD com registro de data/versão, contam com proteção anti-spam (honeypot e rate limit), notificam sua equipe por e-mail SMTP e permitem triagem interna com exportação CSV.",
-  },
-  {
-    question: "O site é otimizado para Google e buscadores com IA?",
-    answer:
-      "Sim. As páginas públicas são renderizadas no servidor (SSR) com metadados configuráveis por entidade, JSON-LD factual, sitemap.xml e robots.txt dinâmicos por domínio, permitindo configurar separadamente buscadores tradicionais, busca por IA (OAI-SearchBot) e bots de treinamento (GPTBot).",
-  },
-  {
-    question: "Como funciona a contratação e o início da implantação?",
-    answer:
-      "Preencha o formulário de demonstração nesta página informando o segmento e o perfil desejado. Nossa equipe entra em contato para apresentar a plataforma, alinhar o escopo e provisionar o ambiente inicial da sua empresa.",
+      "Os formulários contam com consentimento explícito LGPD com registro de data e versão, proteção anti-spam (honeypot e rate limit), notificação opcional por e-mail SMTP e gestão centralizada com status, notas e exportação CSV.",
   },
 ];
 

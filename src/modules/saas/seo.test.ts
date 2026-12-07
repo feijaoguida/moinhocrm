@@ -8,11 +8,13 @@ import {
 
 describe("SaaS root SEO helpers", () => {
   it("builds indexable metadata, robots.txt, and sitemap.xml for the SaaS platform root", () => {
-    const origin = "https://moinhocrm.vercel.app";
+    const origin = "https://rkspace.vercel.app";
 
     const metadata = buildSaasRootMetadata(origin);
+    expect(SAAS_BRAND_NAME).toBe("RKSpace");
     expect(String(metadata.title)).toContain(SAAS_BRAND_NAME);
     expect(metadata.alternates?.canonical).toBe(`${origin}/`);
+    expect(metadata.icons).toEqual({ icon: "/brand/rkspace-icon.svg" });
 
     const robots = buildSaasRootRobotsTxt(origin);
     expect(robots).toContain("Allow: /");

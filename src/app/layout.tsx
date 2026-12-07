@@ -4,10 +4,17 @@ import {
   Instrument_Sans,
   Inter,
   Red_Hat_Mono,
+  Sora,
   Wix_Madefor_Display,
 } from "next/font/google";
 import { SAAS_DEFAULT_DESCRIPTION, SAAS_DEFAULT_TITLE } from "@/modules/saas/seo";
 import "./globals.css";
+
+const sora = Sora({
+  variable: "--font-sora",
+  weight: ["500", "600", "700", "800"],
+  subsets: ["latin"],
+});
 
 const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
@@ -42,15 +49,18 @@ const redHatMono = Red_Hat_Mono({
 export const metadata: Metadata = {
   title: SAAS_DEFAULT_TITLE,
   description: SAAS_DEFAULT_DESCRIPTION,
+  icons: {
+    icon: "/brand/rkspace-icon.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${barlowCondensed.variable} ${inter.variable} ${wixMadeforDisplay.variable} ${instrumentSans.variable} ${redHatMono.variable} h-full antialiased`}
+      className={`${sora.variable} ${barlowCondensed.variable} ${inter.variable} ${wixMadeforDisplay.variable} ${instrumentSans.variable} ${redHatMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#241F21] font-sans selection:bg-[#F58321] selection:text-[#241F21]">
+      <body className="min-h-full flex flex-col bg-white text-[#11182E] font-sans selection:bg-[#2563EB] selection:text-white">
         {children}
       </body>
     </html>

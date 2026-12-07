@@ -89,17 +89,20 @@ export function SaasLeadForm({
     }
   }
 
+  const inputClassName =
+    "mt-1 w-full rounded-lg border border-[var(--theme-outline,#DCE3F1)] bg-[var(--theme-surface,#FFFFFF)] px-3 py-2.5 text-sm text-[var(--theme-on-surface,#11182E)] focus:border-[var(--theme-action,#2563EB)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#2563EB)]";
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-lg border border-[#3E3739] bg-white p-6 text-[#241F21] shadow-xl"
+      className="space-y-4 rounded-2xl border border-[var(--theme-outline,#DCE3F1)] bg-[var(--theme-surface,#FFFFFF)] p-6 text-[var(--theme-on-surface,#11182E)] shadow-2xl"
     >
-      <div className="border-b border-[#D4D6D9] pb-3">
-        <h3 className="font-display text-2xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
-          Solicitar Demonstração do {effectiveBrand}
+      <div className="border-b border-[var(--theme-outline-subtle,#E8EDF7)] pb-3">
+        <h3 className="font-display text-2xl font-bold text-[var(--theme-on-surface,#11182E)]">
+          Solicitar demonstração da {effectiveBrand}
         </h3>
-        <p className="mt-1 text-xs text-[#5C5C5C]">
-          Preencha os campos abaixo e nossa equipe entrará em contato para agendar a apresentação.
+        <p className="mt-1 text-xs text-[var(--theme-text-secondary,#475569)]">
+          Preencha os campos abaixo e nossa equipe entrará em contato para apresentar a plataforma.
         </p>
       </div>
 
@@ -115,7 +118,7 @@ export function SaasLeadForm({
             placeholder="Nome completo"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+            className={inputClassName}
           />
         </div>
 
@@ -131,7 +134,7 @@ export function SaasLeadForm({
             placeholder="voce@suaempresa.com.br"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+            className={inputClassName}
           />
         </div>
 
@@ -146,7 +149,7 @@ export function SaasLeadForm({
             placeholder="(00) 00000-0000"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+            className={inputClassName}
           />
         </div>
 
@@ -158,10 +161,10 @@ export function SaasLeadForm({
             id="saas-lead-company"
             name="company"
             required
-            placeholder="Nome da empresa ou indústria"
+            placeholder="Nome da empresa"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+            className={inputClassName}
           />
         </div>
 
@@ -172,10 +175,10 @@ export function SaasLeadForm({
           <input
             id="saas-lead-segment"
             name="segment"
-            placeholder="Ex.: Máquinas industriais, agronegócio, metalurgia"
+            placeholder="Ex.: Indústria, serviços, comércio, tecnologia"
             value={segment}
             onChange={(e) => setSegment(e.target.value)}
-            className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+            className={inputClassName}
           />
         </div>
 
@@ -188,7 +191,7 @@ export function SaasLeadForm({
             name="desiredPlan"
             value={desiredPlan}
             onChange={(e) => setDesiredPlan(parsePlanParam(e.target.value, allowedKeys))}
-            className="mt-1 w-full rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] px-3 py-2.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]"
+            className={inputClassName}
           >
             <option value="">Ainda avaliando</option>
             {effectivePlans.map((plan) => (
@@ -202,7 +205,7 @@ export function SaasLeadForm({
 
       <div>
         <label htmlFor="saas-lead-message" className="block text-xs font-semibold uppercase">
-          O que você deseja construir ou migrar? *
+          O que você deseja construir ou evoluir? *
         </label>
         <textarea
           id="saas-lead-message"
@@ -210,10 +213,10 @@ export function SaasLeadForm({
           required
           minLength={5}
           rows={3}
-          placeholder="Ex.: Precisamos de um novo site institucional, catálogo técnico de equipamentos e domínio próprio."
+          placeholder="Ex.: Precisamos de um novo site institucional, catálogo de produtos e domínio próprio."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1 w-full rounded border border-[#D4D6D9] bg-white px-3 py-2.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+          className={inputClassName}
         />
       </div>
 
@@ -231,29 +234,32 @@ export function SaasLeadForm({
         />
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-[#5C5C5C]">
+      <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-[var(--theme-text-secondary,#475569)]">
         <input
           id="saas-lead-consent"
           type="checkbox"
           required
           checked={consentAccepted}
           onChange={(e) => setConsentAccepted(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-[#D4D6D9] text-[#F58321] focus:ring-[#F58321]"
+          className="mt-0.5 h-4 w-4 rounded border-[var(--theme-outline,#DCE3F1)] text-[var(--theme-action,#2563EB)] focus:ring-[var(--theme-action,#2563EB)]"
         />
         <span>
           Concordo com o tratamento dos meus dados pessoais para retorno comercial e agendamento da
-          demonstração do MoinhoCMS (LGPD). *
+          demonstração da {effectiveBrand} (LGPD). *
         </span>
       </label>
 
       {status === "error" && errorMessage ? (
-        <p role="alert" className="rounded bg-red-50 p-3 text-sm font-medium text-red-700">
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700">
           {errorMessage}
         </p>
       ) : null}
 
       {status === "success" ? (
-        <p role="status" className="rounded bg-emerald-50 p-3 text-sm font-medium text-emerald-800">
+        <p
+          role="status"
+          className="rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-800"
+        >
           Solicitação registrada com sucesso! Nossa equipe comercial entrará em contato pelos canais
           informados.
         </p>
@@ -262,7 +268,11 @@ export function SaasLeadForm({
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="w-full rounded bg-[var(--theme-action,#F58321)] px-5 py-3 text-sm font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] transition-opacity hover:opacity-90 disabled:opacity-60"
+        style={{
+          backgroundImage:
+            "var(--theme-gradient, linear-gradient(135deg, #2563EB 0%, #6657E8 100%))",
+        }}
+        className="w-full rounded-lg bg-[var(--theme-action,#2563EB)] px-5 py-3 text-sm font-semibold text-[var(--theme-on-action,#FFFFFF)] shadow-sm transition-opacity hover:opacity-95 disabled:opacity-60"
       >
         {status === "submitting" ? "Enviando solicitação..." : "Quero agendar minha demonstração"}
       </button>

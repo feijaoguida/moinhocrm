@@ -3,27 +3,27 @@ import { buildPageMetadata } from "@/modules/seo/metadata";
 import { buildRobotsTxt } from "@/modules/seo/robots";
 import { renderSitemapXml, type SitemapEntry } from "@/modules/seo/sitemap";
 
-export const SAAS_BRAND_NAME = "MoinhoCMS";
-export const SAAS_DEFAULT_TITLE =
-  "MoinhoCMS — Plataforma SaaS CMS Multi-Tenant para Empresas e Indústrias B2B";
+export const SAAS_BRAND_NAME = "RKSpace";
+export const SAAS_DEFAULT_TITLE = "RKSpace — Seu negócio. Seu espaço digital.";
 export const SAAS_DEFAULT_DESCRIPTION =
-  "Crie, gerencie e publique sites institucionais e catálogos técnicos B2B com Page Builder visual, Copiloto IA, SEO técnico, leads LGPD e domínio próprio com SSL automático.";
+  "Crie, publique e gerencie o site da sua empresa em uma plataforma completa, com editor visual, gestão de conteúdos, catálogo de produtos, SEO técnico e inteligência artificial.";
 
 export function buildSaasRootMetadata(
   baseOrigin: string,
-  overrides?: { brandName?: string; tagline?: string | null },
+  overrides?: { brandName?: string; tagline?: string | null; faviconUrl?: string | null },
 ): Metadata {
   const brandName = overrides?.brandName?.trim() || SAAS_BRAND_NAME;
   const title =
     brandName === SAAS_BRAND_NAME
       ? SAAS_DEFAULT_TITLE
-      : `${brandName} — Plataforma SaaS CMS Multi-Tenant B2B`;
+      : `${brandName} — Plataforma SaaS de Criação e Gestão de Websites`;
   const description = overrides?.tagline?.trim() || SAAS_DEFAULT_DESCRIPTION;
   return buildPageMetadata({
     baseOrigin,
     path: "/",
     title,
     description,
+    faviconUrl: overrides?.faviconUrl?.trim() || "/brand/rkspace-icon.svg",
     robotsIndex: true,
     robotsFollow: true,
     brandName,

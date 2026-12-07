@@ -65,16 +65,16 @@ export function SeoFieldsPanel({
   }
 
   const inputCls =
-    "mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]";
+    "mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]";
 
   return (
-    <div className="space-y-4 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+    <div className="space-y-4 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-[#241F21]">
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--theme-on-surface,#241F21)]">
             SEO, Indexação & Compartilhamento
           </p>
-          <p className="text-[11px] text-[#5C5C5C]">
+          <p className="text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
             Configure como esta página aparece no Google, WhatsApp e LinkedIn.
           </p>
         </div>
@@ -100,10 +100,12 @@ export function SeoFieldsPanel({
 
       <div>
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase text-[#5C5C5C]">Título SEO</label>
+          <label className="text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
+            Título SEO
+          </label>
           <span
             className={`text-[11px] font-semibold tabular-nums ${
-              titleLen > 60 ? "text-amber-700" : "text-[#5C5C5C]"
+              titleLen > 60 ? "text-amber-700" : "text-[var(--theme-text-secondary,#5C5C5C)]"
             }`}
           >
             {titleLen}/60
@@ -120,10 +122,12 @@ export function SeoFieldsPanel({
 
       <div>
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase text-[#5C5C5C]">Meta Description</label>
+          <label className="text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
+            Meta Description
+          </label>
           <span
             className={`text-[11px] font-semibold tabular-nums ${
-              descLen > 155 ? "text-amber-700" : "text-[#5C5C5C]"
+              descLen > 155 ? "text-amber-700" : "text-[var(--theme-text-secondary,#5C5C5C)]"
             }`}
           >
             {descLen}/155
@@ -141,7 +145,7 @@ export function SeoFieldsPanel({
 
       {showCanonical ? (
         <div>
-          <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+          <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
             URL Canônica (opcional)
           </label>
           <input
@@ -156,7 +160,7 @@ export function SeoFieldsPanel({
       {showOgImage ? (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
               Imagem Social (Open Graph)
             </label>
             <div className="flex items-center gap-1.5">
@@ -172,14 +176,14 @@ export function SeoFieldsPanel({
               <button
                 type="button"
                 onClick={() => setPickerOpen(true)}
-                className="rounded bg-[#241F21] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
+                className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
               >
                 Escolher mídia
               </button>
             </div>
           </div>
           {value.ogImageUrl ? (
-            <div className="overflow-hidden rounded border border-[#D4D6D9] bg-[#241F21]">
+            <div className="overflow-hidden rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={value.ogImageUrl}
@@ -210,7 +214,7 @@ export function SeoFieldsPanel({
       ) : null}
 
       <div className="flex flex-wrap gap-5 pt-1">
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#241F21]">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
           <input
             type="checkbox"
             checked={value.robotsIndex}
@@ -218,7 +222,7 @@ export function SeoFieldsPanel({
           />
           <span>Permitir indexação (index)</span>
         </label>
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#241F21]">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
           <input
             type="checkbox"
             checked={value.robotsFollow}
@@ -237,8 +241,8 @@ export function SeoFieldsPanel({
       ) : null}
 
       {/* Google SERP + Social Approximate Preview */}
-      <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-white p-3.5">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#5C5C5C]">
+      <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white p-3.5">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
           Pré-visualização aproximada (Google / Compartilhamento)
         </p>
         <p className="truncate font-mono text-[11px] text-emerald-700">

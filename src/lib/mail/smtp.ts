@@ -50,7 +50,7 @@ export async function sendSmtpMail(input: {
   });
 
   await transporter.sendMail({
-    from: env.SMTP_FROM || env.SMTP_USER || "no-reply@moinho.local",
+    from: env.SMTP_FROM || env.SMTP_USER || "no-reply@rkspace.com.br",
     to: input.to,
     subject: input.subject,
     text: input.text,
@@ -99,7 +99,7 @@ export async function sendLeadNotificationEmail(
   `;
 
   await transporter.sendMail({
-    from: env.SMTP_FROM ?? env.SMTP_USER ?? `noreply@moinhocms.local`,
+    from: env.SMTP_FROM ?? env.SMTP_USER ?? `noreply@rkspace.local`,
     to: payload.to,
     replyTo: payload.leadEmail,
     subject,

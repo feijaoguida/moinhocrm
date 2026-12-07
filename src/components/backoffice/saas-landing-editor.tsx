@@ -94,21 +94,31 @@ export function SaasLandingEditor({
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
         <div className="space-y-0.5 text-xs">
-          <p className="font-semibold text-[#241F21]">
+          <p className="font-semibold text-[var(--platform-on-surface,#11182E)]">
             Status:{" "}
-            <span className={isCustomized ? "text-[#A34C00]" : "text-emerald-700"}>
+            <span
+              className={
+                isCustomized ? "text-[var(--platform-action,#2563EB)]" : "text-emerald-700"
+              }
+            >
               {isCustomized ? "Personalizada via Backoffice" : "Padrão de fábrica"}
             </span>
           </p>
-          <p className="text-[#5C5C5C]">
+          <p className="text-[var(--platform-text-secondary,#475569)]">
             Os cards da seção de planos vêm automaticamente de{" "}
-            <Link href="/backoffice/plans" className="font-semibold text-[#A34C00] underline">
+            <Link
+              href="/backoffice/plans"
+              className="font-semibold text-[var(--platform-action,#2563EB)] underline"
+            >
               Planos SaaS
             </Link>
             , e as cores seguem{" "}
-            <Link href="/backoffice/settings" className="font-semibold text-[#A34C00] underline">
+            <Link
+              href="/backoffice/settings"
+              className="font-semibold text-[var(--platform-action,#2563EB)] underline"
+            >
               Identidade &amp; Tema Global
             </Link>
             .
@@ -118,7 +128,7 @@ export function SaasLandingEditor({
           <Link
             href="/"
             target="_blank"
-            className="rounded border border-[#D4D6D9] px-3 py-2 text-xs font-semibold uppercase text-[#241F21] hover:bg-[#F2F3F4]"
+            className="rounded border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-xs font-semibold uppercase text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
           >
             Visualizar / ↗
           </Link>
@@ -144,24 +154,26 @@ export function SaasLandingEditor({
         </p>
       ) : null}
 
-      <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
-        <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+      <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+        <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
           1. Hero Principal
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Eyebrow</label>
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Eyebrow
+            </label>
             <input
               required
               value={content.hero.eyebrow}
               onChange={(e) =>
                 setContent((prev) => ({ ...prev, hero: { ...prev.hero, eyebrow: e.target.value } }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               CTA Primário
             </label>
             <input
@@ -173,11 +185,11 @@ export function SaasLandingEditor({
                   hero: { ...prev.hero, primaryCtaLabel: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Headline (H1)
             </label>
             <input
@@ -186,11 +198,11 @@ export function SaasLandingEditor({
               onChange={(e) =>
                 setContent((prev) => ({ ...prev, hero: { ...prev.hero, title: e.target.value } }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Subtítulo
             </label>
             <textarea
@@ -203,11 +215,11 @@ export function SaasLandingEditor({
                   hero: { ...prev.hero, subtitle: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               CTA Secundário (Rótulo)
             </label>
             <input
@@ -219,11 +231,11 @@ export function SaasLandingEditor({
                   hero: { ...prev.hero, secondaryCtaLabel: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               CTA Secundário (Link)
             </label>
             <input
@@ -235,30 +247,30 @@ export function SaasLandingEditor({
                   hero: { ...prev.hero, secondaryCtaHref: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Pilares do Hero (1 por linha)
             </label>
             <textarea
               rows={4}
               value={pillarsText}
               onChange={(e) => setPillarsText(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
-        <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+      <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+        <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
           2. Cabeçalhos das Seções
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Título de Recursos
             </label>
             <input
@@ -270,11 +282,11 @@ export function SaasLandingEditor({
                   featuresSection: { ...prev.featuresSection, title: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Título da Vitrine
             </label>
             <input
@@ -286,11 +298,11 @@ export function SaasLandingEditor({
                   showcaseSection: { ...prev.showcaseSection, title: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Título Como Funciona
             </label>
             <input
@@ -302,11 +314,11 @@ export function SaasLandingEditor({
                   howItWorksSection: { ...prev.howItWorksSection, title: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Título da Seção de Planos
             </label>
             <input
@@ -318,11 +330,11 @@ export function SaasLandingEditor({
                   plansSection: { ...prev.plansSection, title: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Subtítulo da Seção de Planos
             </label>
             <textarea
@@ -335,15 +347,15 @@ export function SaasLandingEditor({
                   plansSection: { ...prev.plansSection, subtitle: e.target.value },
                 }))
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
+      <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+          <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             3. Recursos (Módulos)
           </h2>
         </div>
@@ -351,7 +363,7 @@ export function SaasLandingEditor({
           {content.featuresSection.items.map((item, idx) => (
             <div
               key={idx}
-              className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4]/40 p-4"
+              className="space-y-2 rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)]/40 p-4"
             >
               <div className="flex gap-2">
                 <input
@@ -367,7 +379,7 @@ export function SaasLandingEditor({
                       },
                     }))
                   }
-                  className="w-16 rounded border border-[#D4D6D9] bg-white px-2 py-1 font-mono text-xs"
+                  className="w-16 rounded border border-[var(--platform-outline,#DCE3F1)] bg-white px-2 py-1 font-mono text-xs"
                 />
                 <input
                   value={item.title}
@@ -382,7 +394,7 @@ export function SaasLandingEditor({
                       },
                     }))
                   }
-                  className="flex-1 rounded border border-[#D4D6D9] bg-white px-2 py-1 text-sm font-semibold"
+                  className="flex-1 rounded border border-[var(--platform-outline,#DCE3F1)] bg-white px-2 py-1 text-sm font-semibold"
                 />
               </div>
               <textarea
@@ -399,16 +411,16 @@ export function SaasLandingEditor({
                     },
                   }))
                 }
-                className="w-full rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                className="w-full rounded border border-[var(--platform-outline,#DCE3F1)] bg-white px-2 py-1 text-xs"
               />
             </div>
           ))}
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
+      <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+          <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             4. Perguntas Frequentes (FAQ) &amp; Rodapé
           </h2>
           <button
@@ -428,7 +440,7 @@ export function SaasLandingEditor({
                 },
               }))
             }
-            className="rounded border border-[#D4D6D9] px-3 py-1.5 text-xs font-semibold uppercase hover:bg-[#F2F3F4]"
+            className="rounded border border-[var(--platform-outline,#DCE3F1)] px-3 py-1.5 text-xs font-semibold uppercase hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
           >
             + Adicionar FAQ
           </button>
@@ -438,7 +450,7 @@ export function SaasLandingEditor({
           {content.faqSection.items.map((faq, idx) => (
             <div
               key={idx}
-              className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4]/40 p-4"
+              className="space-y-2 rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)]/40 p-4"
             >
               <div className="flex items-center gap-2">
                 <input
@@ -454,7 +466,7 @@ export function SaasLandingEditor({
                       },
                     }))
                   }
-                  className="flex-1 rounded border border-[#D4D6D9] bg-white px-3 py-1.5 text-sm font-semibold"
+                  className="flex-1 rounded border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-1.5 text-sm font-semibold"
                 />
                 {content.faqSection.items.length > 1 ? (
                   <button
@@ -488,14 +500,14 @@ export function SaasLandingEditor({
                     },
                   }))
                 }
-                className="w-full rounded border border-[#D4D6D9] bg-white px-3 py-1.5 text-xs"
+                className="w-full rounded border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-1.5 text-xs"
               />
             </div>
           ))}
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+          <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
             Descrição do Rodapé
           </label>
           <textarea
@@ -508,7 +520,7 @@ export function SaasLandingEditor({
                 footer: { description: e.target.value },
               }))
             }
-            className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
           />
         </div>
       </section>
@@ -517,7 +529,7 @@ export function SaasLandingEditor({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-[#F58321] px-6 py-3 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+          className="rounded-md bg-[var(--platform-action,#2563EB)] px-6 py-3 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-60"
         >
           {saving ? "Salvando..." : "Salvar e Publicar Landing Page"}
         </button>

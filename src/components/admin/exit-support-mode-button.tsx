@@ -30,7 +30,7 @@ export function ExitSupportModeButton({ tenantId }: { tenantId: string }) {
       type="button"
       onClick={handleExit}
       disabled={loading}
-      className="rounded bg-[#241F21] px-3 py-1 text-xs font-bold uppercase tracking-wide text-white hover:opacity-90 disabled:opacity-60"
+      className="rounded bg-[var(--theme-primary,#241F21)] px-3 py-1 text-xs font-bold uppercase tracking-wide text-white hover:opacity-90 disabled:opacity-60"
     >
       {loading ? "Encerrando..." : "Encerrar suporte e voltar ao Backoffice"}
     </button>

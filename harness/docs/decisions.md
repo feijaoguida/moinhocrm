@@ -156,6 +156,13 @@
 - **Alternativas:** Renderizar HTML/JS bruto enviado em `.zip` diretamente no domínio do tenant (risco severo de XSS/CSP e quebra de governança do Page Builder).
 - **Consequências:** Criação completa de sites de clientes no Super Admin em segundos, sem deploy, mantendo 100% do conteúdo editável no Page Builder e seguro no armazenamento de mídia.
 
+## ADR-027 — Rebrand da Plataforma para RKSpace, Identidade Visual Própria e `/admin` Tematizado por Tenant (`17-01`–`17-06`)
+- **Contexto:** A plataforma SaaS anteriormente nomeada `MoinhoCMS` / `moinhocrm` precisava se descolar da marca do cliente piloto (`Moinho Máquinas`) com nome próprio (**RKSpace**), identidade visual tecnológica corporativa (Midnight `#11182E`, Electric Blue `#2563EB`, Indigo `#6657E8`, Cyan `#22C6D8`, Cloud `#F5F7FB`, White `#FFFFFF`, fontes `Sora` + `Inter`), logomarca SVG e favicon próprios, além de garantir que o Backoffice siga a identidade RKSpace enquanto o `/admin` e site público de cada tenant sigam exclusivamente o esquema de cores do próprio tenant.
+- **Decisão:** (1) Introduzir o preset `rkspace-saas` e a família tipográfica `rkspace-geometric` (`Sora` + `Inter`) como padrão global de `PlatformSetting`, gerando os SVGs vetoriais e `favicon.ico` em `public/brand/` e `src/app/`; (2) Renomear identificadores de plataforma para `RKSpace` / `rkspace` com compatibilidade retroativa na leitura de JWT e limpeza de cookies antigos, preservando integralmente o tenant `moinhomaquinas`, suas imagens e o redirect `/moinho → /moinhomaquinas`; (3) Injetar dinamicamente as variáveis `--theme-*` do tenant em `AdminLayout` (via `<Suspense>` compatível com `cacheComponents: true`), `AdminShell`, `AdminSidebarNav` e páginas de login/recuperação de senha do tenant.
+- **Alternativas:** Hardcodar a nova paleta azul RKSpace no `/admin` de todos os tenants (violaria a identidade própria dos clientes) ou alterar o slug/dados de `moinhomaquinas` (quebraria a vitrine existente).
+- **Consequências:** Separação visual completa entre a plataforma RKSpace (`/`, `/backoffice/**`) e cada cliente (`/moinhomaquinas/**`, `/jcbebedouros/**` e futuros tenants).
+
+
 
 
 

@@ -707,9 +707,9 @@ model PlatformLead {
 
 model PlatformSetting {
   id                         String   @id @default("default")
-  brandName                  String   @default("MoinhoCMS")
+  brandName                  String   @default("RKSpace")
   tagline                    String?
-  themeKey                   String   @default("industrial-default")
+  themeKey                   String   @default("rkspace-saas")
   themeTokens                Json?
   logoUrl                    String?
   darkLogoUrl                String?

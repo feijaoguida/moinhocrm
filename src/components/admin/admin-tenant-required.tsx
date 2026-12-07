@@ -1,25 +1,30 @@
 import Link from "next/link";
+import { RkSpaceLogo } from "@/components/shared/rkspace-logo";
 
 export function AdminTenantRequired() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F2F3F4] px-4 py-12">
-      <div className="w-full max-w-lg space-y-5 rounded-xl border border-[#D4D6D9] bg-white p-8 shadow-sm">
-        <div className="space-y-2 border-b border-[#D4D6D9] pb-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#A34C00]">
-            Acesso Restrito por Empresa
-          </p>
-          <h1 className="font-display text-2xl font-bold uppercase tracking-tight text-[#241F21]">
-            Selecione o endereço da sua empresa
-          </h1>
-          <p className="text-sm text-[#5C5C5C]">
-            O painel administrativo <code className="font-mono text-[#241F21]">/admin</code> é
-            isolado por domínio ou identificador da empresa e não é acessado pela raiz da
-            plataforma.
-          </p>
+    <main className="flex min-h-screen items-center justify-center bg-[var(--theme-surface-alt,#F5F7FB)] px-4 py-12">
+      <div className="w-full max-w-lg space-y-5 rounded-2xl border border-[var(--theme-outline,#DCE3F1)] bg-white p-8 shadow-sm">
+        <div className="space-y-3 border-b border-[var(--theme-outline,#DCE3F1)] pb-4">
+          <RkSpaceLogo variant="light" size="sm" />
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-widest text-[var(--theme-action,#2563EB)]">
+              Acesso Restrito por Empresa
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--theme-on-surface,#11182E)]">
+              Selecione o endereço da sua empresa
+            </h1>
+            <p className="text-sm text-[var(--theme-text-secondary,#475569)]">
+              O painel administrativo{" "}
+              <code className="font-mono text-[var(--theme-on-surface,#11182E)]">/admin</code> é
+              isolado por domínio ou identificador da empresa e não é acessado pela raiz da
+              plataforma.
+            </p>
+          </div>
         </div>
 
-        <div className="space-y-2 rounded-lg border border-[#D4D6D9] bg-[#F2F3F4]/70 p-4 text-xs text-[#241F21]">
-          <p className="font-semibold uppercase tracking-wide text-[#5C5C5C]">
+        <div className="space-y-2 rounded-xl border border-[var(--theme-outline,#DCE3F1)] bg-[var(--theme-surface-alt,#F5F7FB)] p-4 text-xs text-[var(--theme-on-surface,#11182E)]">
+          <p className="font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#475569)]">
             Como acessar o painel da sua empresa:
           </p>
           <p>
@@ -27,7 +32,7 @@ export function AdminTenantRequired() {
             <code className="font-mono font-semibold">/[sua-empresa]/admin</code> (ex.:{" "}
             <Link
               href="/moinhomaquinas/admin/login"
-              className="font-semibold text-[#A34C00] underline"
+              className="font-semibold text-[var(--theme-action,#2563EB)] underline"
             >
               /moinhomaquinas/admin
             </Link>
@@ -42,13 +47,13 @@ export function AdminTenantRequired() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <Link
             href="/"
-            className="rounded-md border border-[#D4D6D9] px-4 py-2 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+            className="rounded-lg border border-[var(--theme-outline,#DCE3F1)] px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#11182E)] hover:bg-[var(--theme-surface-alt,#F5F7FB)]"
           >
             ← Página Inicial
           </Link>
           <Link
             href="/backoffice/login"
-            className="rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white hover:opacity-90"
+            className="rounded-lg bg-[var(--theme-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-white hover:opacity-90"
           >
             Acesso Super Admin (/backoffice)
           </Link>

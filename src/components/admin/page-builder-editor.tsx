@@ -597,16 +597,18 @@ export function PageBuilderEditor({
   return (
     <div className="space-y-6">
       {/* Studio Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-4 shadow-2xs">
         <div className="space-y-0.5">
           <Link
             href={withAdminPath(extractAdminBasePathFromPathname(usePathname()), "/pages")}
-            className="text-xs font-semibold text-[#A34C00] hover:underline"
+            className="text-xs font-semibold text-[var(--theme-action,#A34C00)] hover:underline"
           >
             ← Voltar para Páginas
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-display text-xl font-bold uppercase text-[#241F21]">{pageTitle}</p>
+            <p className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
+              {pageTitle}
+            </p>
             {hasUnpublishedChanges ? (
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
                 Alterações não publicadas
@@ -624,12 +626,12 @@ export function PageBuilderEditor({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-1">
+          <div className="flex items-center gap-1.5 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-1">
             <select
               aria-label="Template controlado"
               value={templateKey}
               onChange={(e) => setTemplateKey(e.target.value)}
-              className="rounded bg-transparent px-2 py-1 text-xs font-medium text-[#241F21] focus:outline-none"
+              className="rounded bg-transparent px-2 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] focus:outline-none"
             >
               {PAGE_TEMPLATE_OPTIONS.map((tpl) => (
                 <option key={tpl.key} value={tpl.key}>
@@ -640,7 +642,7 @@ export function PageBuilderEditor({
             <button
               type="button"
               onClick={handleApplyTemplate}
-              className="rounded bg-white px-2.5 py-1 text-xs font-semibold text-[#241F21] shadow-2xs hover:bg-[#E5E7EB]"
+              className="rounded bg-white px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] shadow-2xs hover:bg-[#E5E7EB]"
             >
               Aplicar
             </button>
@@ -649,7 +651,7 @@ export function PageBuilderEditor({
           <button
             type="button"
             onClick={() => setInserterOpen(true)}
-            className="rounded-md bg-[#F58321] px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-[#241F21] transition-opacity hover:opacity-90"
+            className="rounded-md bg-[var(--theme-action,#F58321)] px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] transition-opacity hover:opacity-90"
           >
             + Bloco
           </button>
@@ -657,7 +659,7 @@ export function PageBuilderEditor({
           <button
             type="button"
             onClick={() => setSeoDrawerOpen(true)}
-            className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-xs font-semibold text-[#241F21] transition-colors hover:border-[#F58321]"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors hover:border-[var(--theme-action,#F58321)]"
           >
             Config & SEO
           </button>
@@ -665,7 +667,7 @@ export function PageBuilderEditor({
           <button
             type="button"
             onClick={openRevisionsDrawer}
-            className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-xs font-semibold text-[#241F21] transition-colors hover:border-[#F58321]"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors hover:border-[var(--theme-action,#F58321)]"
           >
             Histórico
           </button>
@@ -673,7 +675,7 @@ export function PageBuilderEditor({
           <button
             type="button"
             onClick={handlePreview}
-            className="rounded-md border border-[#241F21] bg-white px-3 py-2 text-xs font-semibold text-[#241F21] transition-colors hover:bg-[#F2F3F4]"
+            className="rounded-md border border-[var(--theme-primary,#241F21)] bg-white px-3 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
           >
             Pré-visualizar ↗
           </button>
@@ -714,11 +716,11 @@ export function PageBuilderEditor({
         {/* Left/Center Canvas */}
         <section className="space-y-4 xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+            <h2 className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
               Estrutura Visual da Página ({sections.length})
             </h2>
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-md border border-[#D4D6D9] bg-white p-0.5 text-[11px] font-semibold">
+              <div className="inline-flex rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white p-0.5 text-[11px] font-semibold">
                 {(
                   [
                     { id: "desktop", label: "Desktop" },
@@ -731,28 +733,30 @@ export function PageBuilderEditor({
                     type="button"
                     onClick={() => setViewport(vp.id)}
                     className={`rounded px-2 py-0.5 ${
-                      viewport === vp.id ? "bg-[#241F21] text-white" : "text-[#5C5C5C]"
+                      viewport === vp.id
+                        ? "bg-[var(--theme-primary,#241F21)] text-white"
+                        : "text-[var(--theme-text-secondary,#5C5C5C)]"
                     }`}
                   >
                     {vp.label}
                   </button>
                 ))}
               </div>
-              <span className="hidden text-xs text-[#5C5C5C] sm:inline">
+              <span className="hidden text-xs text-[var(--theme-text-secondary,#5C5C5C)] sm:inline">
                 Arraste por ⋮⋮ para reordenar
               </span>
             </div>
           </div>
 
           {sections.length === 0 ? (
-            <div className="rounded-lg border-2 border-dashed border-[#D4D6D9] bg-white p-10 text-center">
-              <p className="text-sm font-medium text-[#241F21]">
+            <div className="rounded-lg border-2 border-dashed border-[var(--theme-outline,#D4D6D9)] bg-white p-10 text-center">
+              <p className="text-sm font-medium text-[var(--theme-on-surface,#241F21)]">
                 Esta página ainda não possui blocos.
               </p>
               <button
                 type="button"
                 onClick={() => setInserterOpen(true)}
-                className="mt-4 rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase text-[#241F21]"
+                className="mt-4 rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)]"
               >
                 + Adicionar Primeiro Bloco
               </button>
@@ -809,29 +813,29 @@ export function PageBuilderEditor({
                       isDragging ? "opacity-50" : "opacity-100"
                     } ${
                       isDropTarget
-                        ? "border-2 border-[#F58321] bg-[#F58321]/5"
+                        ? "border-2 border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/5"
                         : isSelected
-                          ? "border-[#F58321] ring-2 ring-[#F58321]/40"
-                          : "border-[#D4D6D9] hover:border-[#241F21]/40"
+                          ? "border-[var(--theme-action,#F58321)] ring-2 ring-[#F58321]/40"
+                          : "border-[var(--theme-outline,#D4D6D9)] hover:border-[var(--theme-primary,#241F21)]/40"
                     } ${!section.isVisible ? "opacity-75" : ""}`}
                   >
                     {/* Block Card Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4D6D9] px-4 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--theme-outline,#D4D6D9)] px-4 py-2.5">
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
-                          className="cursor-grab select-none rounded bg-[#F2F3F4] px-1.5 py-0.5 text-xs font-bold text-[#5C5C5C] active:cursor-grabbing"
+                          className="cursor-grab select-none rounded bg-[var(--theme-surface-alt,#F2F3F4)] px-1.5 py-0.5 text-xs font-bold text-[var(--theme-text-secondary,#5C5C5C)] active:cursor-grabbing"
                           title="Arrastar para reordenar"
                         >
                           ⋮⋮
                         </span>
-                        <span className="rounded bg-[#241F21] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                        <span className="rounded bg-[var(--theme-primary,#241F21)] px-2 py-0.5 text-[10px] font-bold text-white tabular-nums">
                           #{idx + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-bold uppercase tracking-wide text-[#241F21]">
+                          <p className="truncate text-xs font-bold uppercase tracking-wide text-[var(--theme-on-surface,#241F21)]">
                             {meta.label}
                           </p>
-                          <p className="truncate text-xs text-[#5C5C5C]">
+                          <p className="truncate text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                             {getSectionSummary(section.type, previewData)}
                           </p>
                         </div>
@@ -857,7 +861,7 @@ export function PageBuilderEditor({
                           onClick={() => handleMove(idx, -1)}
                           disabled={idx === 0}
                           aria-label="Mover para cima"
-                          className="rounded border border-[#D4D6D9] px-2 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] disabled:opacity-40"
+                          className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)] disabled:opacity-40"
                         >
                           ↑
                         </button>
@@ -866,14 +870,14 @@ export function PageBuilderEditor({
                           onClick={() => handleMove(idx, 1)}
                           disabled={idx === sections.length - 1}
                           aria-label="Mover para baixo"
-                          className="rounded border border-[#D4D6D9] px-2 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] disabled:opacity-40"
+                          className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)] disabled:opacity-40"
                         >
                           ↓
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDuplicate(section.id)}
-                          className="rounded border border-[#D4D6D9] px-2 py-1 text-xs font-medium text-[#241F21] hover:bg-[#F2F3F4]"
+                          className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                         >
                           Duplicar
                         </button>
@@ -901,28 +905,28 @@ export function PageBuilderEditor({
           {activeSection ? (
             <form
               onSubmit={handleSaveEdit}
-              className="overflow-hidden rounded-lg border border-[#D4D6D9] bg-white shadow-2xs"
+              className="overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white shadow-2xs"
             >
-              <div className="border-b border-[#D4D6D9] bg-[#F2F3F4] p-4">
+              <div className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#A34C00]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-action,#A34C00)]">
                       Inspetor do Bloco
                     </span>
-                    <h3 className="font-display text-lg font-bold uppercase text-[#241F21]">
+                    <h3 className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                       {SECTION_METADATA[activeSection.type as SectionType]?.label ??
                         activeSection.type}
                     </h3>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-md border border-[#D4D6D9] bg-white p-0.5">
+                    <div className="inline-flex rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white p-0.5">
                       <button
                         type="button"
                         onClick={handleUndo}
                         disabled={!canUndo}
                         title="Desfazer (Ctrl+Z)"
-                        className="rounded px-2 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] disabled:opacity-40"
+                        className="rounded px-2 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)] disabled:opacity-40"
                       >
                         ↶
                       </button>
@@ -931,20 +935,20 @@ export function PageBuilderEditor({
                         onClick={handleRedo}
                         disabled={!canRedo}
                         title="Refazer (Ctrl+Shift+Z)"
-                        className="rounded px-2 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] disabled:opacity-40"
+                        className="rounded px-2 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)] disabled:opacity-40"
                       >
                         ↷
                       </button>
                     </div>
                     {canEditRawJson ? (
-                      <div className="inline-flex rounded-md border border-[#D4D6D9] bg-white p-0.5">
+                      <div className="inline-flex rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white p-0.5">
                         <button
                           type="button"
                           onClick={() => handleSwitchMode("visual")}
                           className={`rounded px-2.5 py-1 text-xs font-semibold ${
                             editorMode === "visual"
-                              ? "bg-[#241F21] text-white"
-                              : "text-[#5C5C5C] hover:text-[#241F21]"
+                              ? "bg-[var(--theme-primary,#241F21)] text-white"
+                              : "text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
                           }`}
                         >
                           Visual
@@ -954,8 +958,8 @@ export function PageBuilderEditor({
                           onClick={() => handleSwitchMode("json")}
                           className={`rounded px-2.5 py-1 text-xs font-semibold ${
                             editorMode === "json"
-                              ? "bg-[#241F21] text-white"
-                              : "text-[#5C5C5C] hover:text-[#241F21]"
+                              ? "bg-[var(--theme-primary,#241F21)] text-white"
+                              : "text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
                           }`}
                         >
                           JSON
@@ -967,14 +971,14 @@ export function PageBuilderEditor({
 
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-[11px] font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Variante visual
                     </label>
                     <select
                       aria-label="Variante visual"
                       value={editVariant}
                       onChange={(e) => handleVariantChange(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-xs font-medium text-[#241F21]"
+                      className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--theme-on-surface,#241F21)]"
                     >
                       {(
                         SECTION_METADATA[activeSection.type as SectionType]?.variants ?? ["default"]
@@ -986,12 +990,12 @@ export function PageBuilderEditor({
                     </select>
                   </div>
                   <div className="flex items-end pb-1">
-                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#241F21]">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
                       <input
                         type="checkbox"
                         checked={editVisible}
                         onChange={(e) => handleVisibleChange(e.target.checked)}
-                        className="h-4 w-4 rounded border-[#D4D6D9] text-[#F58321] focus:ring-[#F58321]"
+                        className="h-4 w-4 rounded border-[var(--theme-outline,#D4D6D9)] text-[var(--theme-action,#F58321)] focus:ring-[var(--theme-action,#F58321)]"
                       />
                       <span>Exibir bloco no site</span>
                     </label>
@@ -1008,20 +1012,20 @@ export function PageBuilderEditor({
                   />
                 ) : (
                   <div className="space-y-2">
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Dados estruturados (JSON)
                     </label>
                     <textarea
                       rows={14}
                       value={editJson}
                       onChange={(e) => setEditJson(e.target.value)}
-                      className="w-full rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3 font-mono text-xs text-[#241F21]"
+                      className="w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3 font-mono text-xs text-[var(--theme-on-surface,#241F21)]"
                     />
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-3 border-t border-[#D4D6D9] bg-white p-4">
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--theme-outline,#D4D6D9)] bg-white p-4">
                 <button
                   type="button"
                   onClick={() => {
@@ -1033,7 +1037,7 @@ export function PageBuilderEditor({
                     }
                     setEditingId(null);
                   }}
-                  className="rounded-md border border-[#D4D6D9] px-3 py-2 text-xs font-semibold text-[#5C5C5C] hover:bg-[#F2F3F4]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-xs font-semibold text-[var(--theme-text-secondary,#5C5C5C)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                 >
                   Fechar
                 </button>
@@ -1044,7 +1048,7 @@ export function PageBuilderEditor({
                   <button
                     type="submit"
                     disabled={isSaving}
-                    className="rounded-md bg-[#F58321] px-5 py-2 text-xs font-bold uppercase tracking-wide text-[#241F21] transition-opacity hover:opacity-90 disabled:opacity-60"
+                    className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] transition-opacity hover:opacity-90 disabled:opacity-60"
                   >
                     {isSaving ? "Salvando..." : "Salvar rascunho"}
                   </button>
@@ -1052,11 +1056,11 @@ export function PageBuilderEditor({
               </div>
             </form>
           ) : (
-            <div className="rounded-lg border border-dashed border-[#D4D6D9] bg-white p-8 text-center">
-              <p className="font-display text-lg font-bold uppercase text-[#241F21]">
+            <div className="rounded-lg border border-dashed border-[var(--theme-outline,#D4D6D9)] bg-white p-8 text-center">
+              <p className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                 Nenhum bloco selecionado
               </p>
-              <p className="mt-1 text-xs text-[#5C5C5C]">
+              <p className="mt-1 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                 Clique em qualquer bloco na estrutura à esquerda para editar seus textos, botões e
                 imagens visualmente.
               </p>
@@ -1073,20 +1077,20 @@ export function PageBuilderEditor({
           aria-modal="true"
           aria-label="Adicionar novo bloco"
         >
-          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-[#D4D6D9] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] px-6 py-4">
+          <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] px-6 py-4">
               <div>
-                <h2 className="font-display text-2xl font-bold uppercase text-[#241F21]">
+                <h2 className="font-display text-2xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                   Biblioteca de Blocos
                 </h2>
-                <p className="text-xs text-[#5C5C5C]">
+                <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                   Escolha o tipo de seção visual para adicionar ao final da página.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setInserterOpen(false)}
-                className="rounded-md border border-[#D4D6D9] px-3 py-1.5 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                className="rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
               >
                 Fechar ✕
               </button>
@@ -1095,7 +1099,7 @@ export function PageBuilderEditor({
             <div className="space-y-6 overflow-y-auto p-6">
               {(["Estrutura", "Catálogo", "Prova & Mídia"] as const).map((cat) => (
                 <div key={cat} className="space-y-2.5">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#A34C00]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--theme-action,#A34C00)]">
                     {cat}
                   </h3>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1106,12 +1110,12 @@ export function PageBuilderEditor({
                         key={type}
                         type="button"
                         onClick={() => handleAddSection(type)}
-                        className="flex flex-col items-start gap-1 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-3.5 text-left transition-all hover:border-[#F58321] hover:bg-white hover:shadow-xs"
+                        className="flex flex-col items-start gap-1 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-3.5 text-left transition-all hover:border-[var(--theme-action,#F58321)] hover:bg-white hover:shadow-xs"
                       >
-                        <span className="text-xs font-bold text-[#241F21]">
+                        <span className="text-xs font-bold text-[var(--theme-on-surface,#241F21)]">
                           {SECTION_METADATA[type].label}
                         </span>
-                        <span className="text-[11px] leading-snug text-[#5C5C5C]">
+                        <span className="text-[11px] leading-snug text-[var(--theme-text-secondary,#5C5C5C)]">
                           {SECTION_INSERTER_DESCRIPTIONS[type].desc}
                         </span>
                       </button>
@@ -1131,9 +1135,9 @@ export function PageBuilderEditor({
           aria-label="Configurações e SEO da página"
         >
           <div className="flex h-full w-full max-w-xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Configurações & SEO
                 </p>
                 <h2 className="font-display text-xl font-bold uppercase">{metaTitle}</h2>
@@ -1187,25 +1191,25 @@ export function PageBuilderEditor({
             >
               <div className="flex-1 space-y-4 overflow-y-auto p-6">
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Título da Página *
                   </label>
                   <input
                     required
                     value={metaTitle}
                     onChange={(e) => setMetaTitle(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+                    className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Slug URL *
                   </label>
                   <input
                     required
                     value={metaSlug}
                     onChange={(e) => setMetaSlug(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm text-[#241F21]"
+                    className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 font-mono text-sm text-[var(--theme-on-surface,#241F21)]"
                   />
                   {currentStatus === "PUBLISHED" &&
                   pageMeta?.slug &&
@@ -1221,14 +1225,14 @@ export function PageBuilderEditor({
                   ) : null}
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Resumo
                   </label>
                   <textarea
                     rows={2}
                     value={metaSummary}
                     onChange={(e) => setMetaSummary(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+                    className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
                   />
                 </div>
                 <SeoFieldsPanel
@@ -1241,18 +1245,18 @@ export function PageBuilderEditor({
                   showOgImage
                 />
               </div>
-              <div className="flex items-center justify-end gap-2 border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setSeoDrawerOpen(false)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[#F58321] px-5 py-2 text-xs font-bold uppercase text-[#241F21] disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] disabled:opacity-60"
                 >
                   {isSaving ? "Salvando..." : "Salvar SEO"}
                 </button>
@@ -1270,9 +1274,9 @@ export function PageBuilderEditor({
           aria-label="Histórico de versões da página"
         >
           <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Versionamento
                 </p>
                 <h2 className="font-display text-xl font-bold uppercase">Histórico de Versões</h2>
@@ -1287,28 +1291,32 @@ export function PageBuilderEditor({
             </div>
             <div className="flex-1 space-y-3 overflow-y-auto p-6">
               {loadingRevisions ? (
-                <p className="text-sm text-[#5C5C5C]">Carregando versões...</p>
+                <p className="text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+                  Carregando versões...
+                </p>
               ) : revisions.length === 0 ? (
-                <p className="text-sm text-[#5C5C5C]">Nenhuma revisão registrada ainda.</p>
+                <p className="text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+                  Nenhuma revisão registrada ainda.
+                </p>
               ) : (
                 revisions.map((rev) => (
                   <div
                     key={rev.id}
-                    className="flex items-center justify-between gap-3 rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-3.5"
+                    className="flex items-center justify-between gap-3 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] p-3.5"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-[#241F21] px-2 py-0.5 text-[11px] font-bold text-white">
+                        <span className="rounded bg-[var(--theme-primary,#241F21)] px-2 py-0.5 text-[11px] font-bold text-white">
                           v{rev.version}
                         </span>
                         <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold text-zinc-700">
                           {rev.status}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-sm font-semibold text-[#241F21]">
+                      <p className="mt-1 truncate text-sm font-semibold text-[var(--theme-on-surface,#241F21)]">
                         {rev.title}
                       </p>
-                      <p className="text-[11px] text-[#5C5C5C]">
+                      <p className="text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
                         {new Date(rev.createdAt).toLocaleString("pt-BR")}
                         {rev.createdByUser ? ` · ${rev.createdByUser.name}` : ""}
                       </p>
@@ -1316,7 +1324,7 @@ export function PageBuilderEditor({
                     <button
                       type="button"
                       onClick={() => handleRestoreRevision(rev.id, rev.version)}
-                      className="shrink-0 rounded-md border border-[#241F21] bg-white px-3 py-1.5 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                      className="shrink-0 rounded-md border border-[var(--theme-primary,#241F21)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                     >
                       Restaurar
                     </button>

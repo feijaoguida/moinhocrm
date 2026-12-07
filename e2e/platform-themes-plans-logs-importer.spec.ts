@@ -53,16 +53,42 @@ test.describe("Phase 16 — Platform Themes, Plans, Landing CMS, Error Logs & Si
         .getAttribute("style");
       expect(landingStyle).toContain("#0D9488");
     } finally {
-      // Restore default industrial theme immediately so other specs stay clean
+      // Restore default RKSpace theme immediately so other specs stay clean
       await page.request.patch("/api/backoffice/settings", {
         headers: { origin },
         data: {
-          brandName: "MoinhoCMS",
-          themeKey: "industrial-default",
+          brandName: "RKSpace",
+          themeKey: "rkspace-saas",
           themeTokens: null,
         },
       });
     }
+
+    // Verify theme isolation between RKSpace platform (/ & /backoffice) and tenant /admin logins
+    await page.goto("/");
+    const rkLandingStyle = await page
+      .locator('[data-platform-landing="true"]')
+      .getAttribute("style");
+    expect(rkLandingStyle).toContain("#11182E");
+    expect(rkLandingStyle).toContain("#2563EB");
+
+    await page.goto("/moinhomaquinas/admin/login");
+    const moinhoAdminTheme = await page
+      .locator("[data-tenant-theme]")
+      .getAttribute("data-tenant-theme");
+    const moinhoAdminStyle = await page.locator("[data-tenant-theme]").getAttribute("style");
+    expect(moinhoAdminTheme).toBe("industrial-default");
+    expect(moinhoAdminStyle).toContain("#241F21");
+    expect(moinhoAdminStyle).toContain("#F58321");
+
+    await page.goto("/jcbebedouros/admin/login");
+    const jcAdminTheme = await page
+      .locator("[data-tenant-theme]")
+      .getAttribute("data-tenant-theme");
+    const jcAdminStyle = await page.locator("[data-tenant-theme]").getAttribute("style");
+    expect(jcAdminTheme).toBe("aqua-clean");
+    expect(jcAdminStyle).toContain("#0B2D6B");
+    expect(jcAdminStyle).toContain("#005BC0");
 
     // 3. Plans CRUD (/backoffice/plans) -> reflected on / (#planos), starter blocked from delete
     await page.goto("/backoffice/plans");

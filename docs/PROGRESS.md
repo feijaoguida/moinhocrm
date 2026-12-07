@@ -1,8 +1,8 @@
 # PROGRESS.md . Controle de fases e tarefas
 
-**Status geral:** Fases 00–16 concluídas (SpecKit `001`–`006`, Harness `phase-00`..`phase-16` e ADRs `001`–`026`).
-**Fase ativa:** Fase 16 — Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer (Concluída).
-**Tarefa ativa:** Nenhuma tarefa pendente na Fase 16 (`16-01`..`16-06` concluídas).
+**Status geral:** Fases 00–17 concluídas (SpecKit `001`–`007`, Harness `phase-00`..`phase-17` e ADRs `001`–`027`).
+**Fase ativa:** Fase 17 — Rebrand RKSpace, Identidade Visual (SVG + Favicon), Nova Landing Page, Backoffice e Tema por Tenant (Concluída).
+**Tarefa ativa:** Nenhuma tarefa pendente na Fase 17 (`17-01`..`17-06` concluídas).
 
 ## Regras de progresso
 - Uma tarefa ativa por vez.
@@ -31,6 +31,7 @@
 | 14 | SaaS Root Landing & `moinhomaquinas` Migration | Concluída | Migrar `moinho` → `moinhomaquinas`, desvincular raiz da plataforma, publicar Página de Venda do SaaS em `/`, captar `PlatformLead` no `/backoffice/leads` e atualizar testes/cutover |
 | 15 | Strict Tenant Admin & Independent Backoffice | Concluída | Desacoplar Super Admin de tenants (`SessionScope`), restringir `/admin` a `/<slug>/admin` ou domínio do tenant com isolamento total de sessão/usuários, e entregar CRUD completo de tenants e usuários no `/backoffice` |
 | 16 | Platform Themes, SaaS Landing CMS, Plans, Error Logs & Site Importer | Concluída | Temas dinâmicos (`themeTokens`) por tenant e plataforma, Landing Page SaaS editável no `/backoffice/landing`, CRUD de planos (`/backoffice/plans`), logs de erros com reciclagem (`/backoffice/logs`) e importador de sites `.zip` (`/backoffice/importer`) |
+| 17 | RKSpace Rebrand, Visual Identity & Tenant-Aware Theming | Concluída | Rebrand da plataforma para **RKSpace**, criação dos SVGs/favicon da logomarca, preset `rkspace-saas` (`Sora` + `Inter`), nova Landing Page comercial, Backoffice na paleta RKSpace e `/admin` + site público respeitando o tema de cada tenant |
 
 ## Concluído
 - Definição inicial do produto e do escopo.
@@ -108,6 +109,13 @@
 - 16-04 . Dependência `fflate`, `src/modules/importer/zip-security.ts` (anti *zip-slip*/*zip-bomb*), `sitePackageManifestSchema` + `SITE_PACKAGE_TEMPLATE`, `structured-importer.ts` (Dry-Run + upload `MediaAsset` + reescrita `/api/media/<id>` + transação completa) e `/api/backoffice/importer/{preview,execute}`.
 - 16-05 . Conversor estático seguro `src/modules/importer/html-converter.ts`, `/api/backoffice/importer/convert-html`, UI `/backoffice/importer` (`BackofficeSiteImporter` com Cenário 1, Cenário 2 + revisão humana JSON e aba **"Guia do ZIP & Prompt para IA"** com download `site-template.json` e cópia de prompt).
 - 16-06 . Suíte E2E `e2e/platform-themes-plans-logs-importer.spec.ts`, atualização de `docs/*`, `specs/006-*` e `harness/tasks/phase-16-*`, e gate completo (`pnpm check`, `pnpm build`, `pnpm test:e2e`).
+- Planejamento da Fase 17 documentado em SpecKit `specs/007-rkspace-rebrand-visual-identity-and-tenant-theming/` (`spec.md`, `plan.md`, `tasks.md`), Harness `harness/tasks/phase-17-rkspace-rebrand-visual-identity/` (`17-01`..`17-06`) e `ADR-027`.
+- 17-01 . Logomarca SVG vetorial (`public/brand/rkspace-{mark,icon,logo,logo-dark}.svg`), `src/app/icon.svg`, `src/app/favicon.ico`, `<RkSpaceLogo />`, fonte `Sora` em `layout.tsx`, preset `rkspace-saas` + `rkspace-geometric` em `src/modules/themes/{registry,tokens}.ts`.
+- 17-02 . Rebrand completo de `MoinhoCMS`/`moinhocrm` para `RKSpace`/`rkspace` (`package.json`, `app-info.ts`, `saas/seo.ts`, `platform/service.ts`, `jwt.ts`, `cookies.ts`, `preview-token.ts`, `smtp.ts`), schema e migration `20261207180000_rebrand_platform_rkspace`, preservando integralmente `moinhomaquinas` e `jcbebedouros`.
+- 17-03 . Redesign e nova copy da Landing Page RKSpace (`/`) com paleta Midnight `#11182E` / Electric Blue `#2563EB` / Indigo `#6657E8` / Cyan `#22C6D8` / Cloud `#F5F7FB`, 7 pilares, 4 passos, preview de workspace e vitrine multi-tenant.
+- 17-04 . Migração visual completa de `/backoffice/**`, `/backoffice/login` e `AdminTenantRequired` para a paleta RKSpace com `--platform-*`.
+- 17-05 . Injeção dinâmica de CSS tokens por tenant no `AdminLayout` (`<Suspense>`), `AdminShell`, `AdminSidebarNav`, `AdminLoginPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `LoginForm` e `PublicSiteShell`, garantindo que cada tenant siga seu próprio esquema de cores.
+- 17-06 . Atualização dos testes Vitest e Playwright E2E, guia de cutover Vercel em `docs/ambientes-e-deploy-vercel.md` e aprovação completa no gate (`pnpm check`, `pnpm build`, `pnpm test:e2e`).
 
 ## Em andamento
 - Nenhuma tarefa em execução.

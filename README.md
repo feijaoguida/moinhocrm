@@ -1,6 +1,6 @@
-# Moinho CMS
+# RKSpace
 
-CMS industrial multi-tenant-ready para gestão de presença digital, catálogo técnico de equipamentos, campanhas, SEO técnico/descoberta por IA, leads comerciais e copiloto editorial de IA, construído com Next.js App Router, TypeScript (`strict`), PostgreSQL e Prisma.
+Plataforma SaaS multi-tenant para criação, publicação e gestão de websites empresariais, catálogos técnicos sob consulta, conteúdos, SEO técnico/descoberta por IA, leads com LGPD e copiloto editorial de IA, construída com Next.js App Router, TypeScript (`strict`), PostgreSQL e Prisma.
 
 ## Requisitos de ambiente
 
@@ -68,15 +68,16 @@ pnpm db:seed       # Seed idempotente inicial
 - `/preview/[pageId]?token=...` — Pré-visualização segura (`noindex`, token 10m)
 - `/robots.txt` e `/sitemap.xml` — Dinâmicos por tenant (`OAI-SearchBot` e `GPTBot` independentes)
 
-### Painel administrativo (`/admin`)
+### Painel Administrativo por Tenant (`/<slug>/admin`) e Backoffice SaaS (`/backoffice`)
 
-- `/admin/login` e `/admin` — Autenticação JWT/HttpOnly e dashboard
-- `/admin/pages` e `/admin/pages/[id]` — Páginas, revisões e Page Builder (14 seções + templates)
-- `/admin/media` — Biblioteca de mídia (JPEG, PNG, WebP, PDF; SVG bloqueado)
-- `/admin/articles` e `/admin/menus` — Artigos editoriais e menus de navegação
-- `/admin/products`, `/admin/campaigns`, `/admin/leads` — Catálogo, campanhas, cases e leads
-- `/admin/seo` — Metadados globais, crawlers e redirects 301/308
-- `/admin/ai` — Copiloto editorial de IA com revisão humana obrigatória (`PENDING_REVIEW`)
+- `/backoffice/login` e `/backoffice` — Portal do Super Admin da plataforma RKSpace (`tenants`, `leads`, `plans`, `landing`, `importer`, `logs`, `settings`)
+- `/<slug>/admin/login` e `/<slug>/admin` — Autenticação JWT/HttpOnly isolada por tenant com tema próprio da empresa
+- `/<slug>/admin/pages` e `/<slug>/admin/pages/[id]` — Páginas, revisões e Page Builder (blocos tipados + templates)
+- `/<slug>/admin/media` — Biblioteca de mídia (JPEG, PNG, WebP, PDF; SVG bloqueado para uploads)
+- `/<slug>/admin/articles` e `/<slug>/admin/menus` — Artigos editoriais e menus de navegação
+- `/<slug>/admin/products`, `/<slug>/admin/campaigns`, `/<slug>/admin/leads` — Catálogo, campanhas, cases e leads
+- `/<slug>/admin/seo` — Metadados globais, crawlers e redirects 301/308
+- `/<slug>/admin/ai` — Copiloto editorial de IA com revisão humana obrigatória (`PENDING_REVIEW`)
 
 ## Documentação e Harness
 

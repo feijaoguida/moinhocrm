@@ -197,13 +197,13 @@ export function DomainsManager({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-[#D4D6D9] bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4D6D9] pb-3">
+      <section className="rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-outline,#D4D6D9)] pb-3">
           <div>
-            <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
+            <h2 className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
               Endereços de acesso do site ({tenantSlug})
             </h2>
-            <p className="text-xs text-[#5C5C5C]">
+            <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
               Seu site já funciona imediatamente pela URL padrão abaixo, mesmo antes de apontar um
               domínio próprio.
             </p>
@@ -219,21 +219,27 @@ export function DomainsManager({
           </span>
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <div className="rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-3">
-            <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">URL por Path</p>
-            <p className="mt-1 break-all font-mono text-xs font-semibold text-[#241F21]">
+          <div className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] p-3">
+            <p className="text-[11px] font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
+              URL por Path
+            </p>
+            <p className="mt-1 break-all font-mono text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
               {accessUrls.pathUrl}
             </p>
           </div>
-          <div className="rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-3">
-            <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Subdomínio SaaS</p>
-            <p className="mt-1 break-all font-mono text-xs font-semibold text-[#241F21]">
+          <div className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] p-3">
+            <p className="text-[11px] font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
+              Subdomínio SaaS
+            </p>
+            <p className="mt-1 break-all font-mono text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
               {accessUrls.subdomainUrl ?? "Disponível após configurar domínio raiz próprio"}
             </p>
           </div>
-          <div className="rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-3">
-            <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Domínio Próprio</p>
-            <p className="mt-1 break-all font-mono text-xs font-semibold text-[#241F21]">
+          <div className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] p-3">
+            <p className="text-[11px] font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
+              Domínio Próprio
+            </p>
+            <p className="mt-1 break-all font-mono text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
               {accessUrls.primaryCustomDomainUrl ?? "Nenhum domínio próprio ativo"}
             </p>
           </div>
@@ -259,10 +265,10 @@ export function DomainsManager({
       ) : (
         <form
           onSubmit={handleCreate}
-          className="grid gap-3 rounded-lg border border-[#D4D6D9] bg-white p-5 md:grid-cols-12 md:items-end"
+          className="grid gap-3 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5 md:grid-cols-12 md:items-end"
         >
           <div className="md:col-span-5">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
               Domínio Próprio (Registro.br / DNS externo) *
             </label>
             <input
@@ -270,21 +276,21 @@ export function DomainsManager({
               value={hostname}
               onChange={(e) => setHostname(e.target.value)}
               placeholder="ex: empresa1.com.br ou www.empresa1.com.br"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 font-mono text-sm text-[var(--theme-on-surface,#241F21)]"
             />
           </div>
           <div className="md:col-span-3">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
               Redirecionar para (opcional)
             </label>
             <input
               value={redirectToHostname}
               onChange={(e) => setRedirectToHostname(e.target.value)}
               placeholder="ex: www.empresa1.com.br"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 font-mono text-sm text-[var(--theme-on-surface,#241F21)]"
             />
           </div>
-          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs font-semibold text-[#241F21] md:col-span-2">
+          <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] md:col-span-2">
             <input
               type="checkbox"
               checked={isPrimary}
@@ -296,7 +302,7 @@ export function DomainsManager({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase text-[#241F21] hover:opacity-90 disabled:opacity-60"
+              className="w-full rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
             >
               {isSubmitting ? "Registrando..." : "+ Conectar"}
             </button>
@@ -306,7 +312,7 @@ export function DomainsManager({
 
       <div className="space-y-4">
         {domains.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[#D4D6D9] bg-white p-8 text-center text-sm text-[#5C5C5C]">
+          <div className="rounded-lg border border-dashed border-[var(--theme-outline,#D4D6D9)] bg-white p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
             Nenhum domínio próprio cadastrado ainda. Use o formulário acima após comprar seu domínio
             (ex.: no Registro.br).
           </div>
@@ -319,13 +325,15 @@ export function DomainsManager({
             return (
               <div
                 key={d.id}
-                className="overflow-hidden rounded-lg border border-[#D4D6D9] bg-white"
+                className="overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4D6D9] bg-[#F9F9FA] px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] px-5 py-3.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-bold text-[#241F21]">{d.hostname}</span>
+                    <span className="font-mono text-sm font-bold text-[var(--theme-on-surface,#241F21)]">
+                      {d.hostname}
+                    </span>
                     {d.isPrimary ? (
-                      <span className="rounded-full bg-[#F58321]/20 px-2 py-0.5 text-[10px] font-bold uppercase text-[#A34C00]">
+                      <span className="rounded-full bg-[var(--theme-action,#F58321)]/20 px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--theme-action,#A34C00)]">
                         Principal
                       </span>
                     ) : null}
@@ -341,7 +349,7 @@ export function DomainsManager({
                       {d.status === "PENDING" ? "AGUARDANDO DNS" : d.status}
                     </span>
                     {d.redirectToHostname ? (
-                      <span className="text-xs text-[#5C5C5C]">
+                      <span className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                         → redireciona para <code className="font-mono">{d.redirectToHostname}</code>
                       </span>
                     ) : null}
@@ -352,7 +360,7 @@ export function DomainsManager({
                       type="button"
                       disabled={verifyingId === d.id}
                       onClick={() => void handleVerify(d)}
-                      className="rounded border border-[#F58321] bg-[#F58321]/15 px-3 py-1 text-xs font-bold text-[#241F21] hover:bg-[#F58321]/30 disabled:opacity-60"
+                      className="rounded border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/15 px-3 py-1 text-xs font-bold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-action,#F58321)]/30 disabled:opacity-60"
                     >
                       {verifyingId === d.id ? "Verificando..." : "Verificar DNS"}
                     </button>
@@ -360,7 +368,7 @@ export function DomainsManager({
                       <button
                         type="button"
                         onClick={() => void handleUpdate(d.id, { isPrimary: true })}
-                        className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                       >
                         Tornar principal
                       </button>
@@ -372,7 +380,7 @@ export function DomainsManager({
                           status: d.status === "ACTIVE" ? "DISABLED" : "ACTIVE",
                         })
                       }
-                      className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                      className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                     >
                       {d.status === "ACTIVE" ? "Desativar" : "Ativar"}
                     </button>
@@ -388,15 +396,15 @@ export function DomainsManager({
 
                 {d.status !== "ACTIVE" ? (
                   <div className="space-y-3 p-5">
-                    <p className="text-xs text-[#5C5C5C]">
+                    <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                       <strong>Passo a passo no Registro.br:</strong> Acesse o painel do domínio →
                       <em> Editar Zona DNS</em> → adicione os registros abaixo e aguarde a
                       propagação (geralmente alguns minutos). Depois clique em{" "}
                       <strong>Verificar DNS</strong>.
                     </p>
-                    <div className="overflow-x-auto rounded border border-[#D4D6D9]">
+                    <div className="overflow-x-auto rounded border border-[var(--theme-outline,#D4D6D9)]">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4] uppercase text-[#5C5C5C]">
+                        <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                           <tr>
                             <th className="px-3 py-2">Tipo</th>
                             <th className="px-3 py-2">Nome / Host</th>
@@ -404,21 +412,25 @@ export function DomainsManager({
                             <th className="px-3 py-2 text-right">Copiar</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#D4D6D9]">
+                        <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
                           {dnsRecords.map((rec, idx) => {
                             const copyId = `${d.id}-${idx}`;
                             return (
                               <tr key={copyId}>
-                                <td className="px-3 py-2 font-mono font-bold text-[#241F21]">
+                                <td className="px-3 py-2 font-mono font-bold text-[var(--theme-on-surface,#241F21)]">
                                   {rec.type}
                                 </td>
-                                <td className="px-3 py-2 font-mono text-[#241F21]">{rec.name}</td>
-                                <td className="px-3 py-2 font-mono text-[#241F21]">{rec.value}</td>
+                                <td className="px-3 py-2 font-mono text-[var(--theme-on-surface,#241F21)]">
+                                  {rec.name}
+                                </td>
+                                <td className="px-3 py-2 font-mono text-[var(--theme-on-surface,#241F21)]">
+                                  {rec.value}
+                                </td>
                                 <td className="px-3 py-2 text-right">
                                   <button
                                     type="button"
                                     onClick={() => void handleCopy(copyId, rec.value)}
-                                    className="rounded border border-[#D4D6D9] px-2 py-0.5 text-[11px] font-semibold hover:bg-[#F2F3F4]"
+                                    className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-0.5 text-[11px] font-semibold hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                                   >
                                     {copiedKey === copyId ? "Copiado!" : "Copiar"}
                                   </button>
@@ -431,10 +443,13 @@ export function DomainsManager({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs text-[#5C5C5C]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                     <span>
                       SSL/HTTPS ativo e roteamento multi-tenant pronto para{" "}
-                      <strong className="font-mono text-[#241F21]">{d.hostname}</strong>.
+                      <strong className="font-mono text-[var(--theme-on-surface,#241F21)]">
+                        {d.hostname}
+                      </strong>
+                      .
                     </span>
                     {d.lastCheckedAt ? (
                       <span>

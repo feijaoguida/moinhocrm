@@ -207,14 +207,14 @@ export function BackofficeSiteImporter({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 border-b border-[#D4D6D9] pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[var(--platform-outline,#DCE3F1)] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab("structured")}
           className={`rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wide ${
             activeTab === "structured"
-              ? "bg-[#241F21] text-white"
-              : "border border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"
+              ? "bg-[var(--platform-primary,#11182E)] text-white"
+              : "border border-[var(--platform-outline,#DCE3F1)] bg-white text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
           }`}
         >
           Cenário 1: ZIP Estruturado (site.json)
@@ -224,8 +224,8 @@ export function BackofficeSiteImporter({
           onClick={() => setActiveTab("html")}
           className={`rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wide ${
             activeTab === "html"
-              ? "bg-[#241F21] text-white"
-              : "border border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"
+              ? "bg-[var(--platform-primary,#11182E)] text-white"
+              : "border border-[var(--platform-outline,#DCE3F1)] bg-white text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
           }`}
         >
           Cenário 2: Converter ZIP HTML Estático
@@ -235,8 +235,8 @@ export function BackofficeSiteImporter({
           onClick={() => setActiveTab("docs")}
           className={`rounded-md px-4 py-2 text-xs font-bold uppercase tracking-wide ${
             activeTab === "docs"
-              ? "bg-[#F58321] text-[#241F21]"
-              : "border border-[#D4D6D9] bg-white text-[#241F21] hover:bg-[#F2F3F4]"
+              ? "bg-[var(--platform-action,#2563EB)] text-[var(--platform-on-action,#FFFFFF)]"
+              : "border border-[var(--platform-outline,#DCE3F1)] bg-white text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
           }`}
         >
           Guia do ZIP &amp; Prompt para IA
@@ -262,7 +262,7 @@ export function BackofficeSiteImporter({
               <Link
                 href={executeResult.accessUrls.pathUrl}
                 target="_blank"
-                className="rounded bg-[#241F21] px-3 py-1.5 text-xs font-bold uppercase text-white"
+                className="rounded bg-[var(--platform-primary,#11182E)] px-3 py-1.5 text-xs font-bold uppercase text-white"
               >
                 Abrir Site Publicado ↗
               </Link>
@@ -292,18 +292,18 @@ export function BackofficeSiteImporter({
 
       {activeTab === "structured" ? (
         <div className="space-y-6">
-          <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
-            <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+          <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+            <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
               Importação Controlada — Pacote Estruturado (`site.json` + `assets/`)
             </h2>
-            <p className="text-xs text-[#5C5C5C]">
-              Selecione um arquivo `.zip` gerado no padrão MoinhoCMS. A validação em Dry-Run é
+            <p className="text-xs text-[var(--platform-text-secondary,#475569)]">
+              Selecione um arquivo `.zip` gerado no padrão RKSpace. A validação em Dry-Run é
               obrigatória antes da gravação no banco.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                   Arquivo `.zip` *
                 </label>
                 <input
@@ -318,7 +318,7 @@ export function BackofficeSiteImporter({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                   Modo de Destino
                 </label>
                 <select
@@ -327,7 +327,7 @@ export function BackofficeSiteImporter({
                     setMode(e.target.value as "create" | "update");
                     setPreview(null);
                   }}
-                  className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
                 >
                   <option value="create">Criar novo tenant a partir do site.json</option>
                   <option value="update">Atualizar tenant existente</option>
@@ -336,7 +336,7 @@ export function BackofficeSiteImporter({
 
               {mode === "update" ? (
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                     Tenant de Destino
                   </label>
                   <select
@@ -345,7 +345,7 @@ export function BackofficeSiteImporter({
                       setTargetSlug(e.target.value);
                       setPreview(null);
                     }}
-                    className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
                   >
                     {existingTenants.map((t) => (
                       <option key={t.id} value={t.slug}>
@@ -365,7 +365,7 @@ export function BackofficeSiteImporter({
                   zipFile &&
                   void runPreview(zipFile, { mode, targetTenantSlug: targetSlug }, "structured")
                 }
-                className="rounded-md bg-[#241F21] px-5 py-2.5 text-xs font-bold uppercase text-white hover:bg-[#3E3739] disabled:opacity-50"
+                className="rounded-md bg-[var(--platform-primary,#11182E)] px-5 py-2.5 text-xs font-bold uppercase text-white hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? "Validando..." : "1. Pré-visualizar (Dry-Run)"}
               </button>
@@ -377,7 +377,7 @@ export function BackofficeSiteImporter({
                   onClick={() =>
                     zipFile && void runExecute(zipFile, { mode, targetTenantSlug: targetSlug })
                   }
-                  className="rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase text-[#241F21] hover:opacity-90 disabled:opacity-50"
+                  className="rounded-md bg-[var(--platform-action,#2563EB)] px-5 py-2.5 text-xs font-bold uppercase text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-50"
                 >
                   {busy ? "Importando..." : "2. Confirmar e Executar Importação"}
                 </button>
@@ -391,18 +391,18 @@ export function BackofficeSiteImporter({
 
       {activeTab === "html" ? (
         <div className="space-y-6">
-          <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
-            <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+          <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+            <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
               Conversor Assistido — Site HTML/Tailwind/JS Estático
             </h2>
-            <p className="text-xs text-[#5C5C5C]">
+            <p className="text-xs text-[var(--platform-text-secondary,#475569)]">
               Extrai textos, paleta hex, links e imagens sem executar JavaScript do pacote. Revise o
               JSON resultante antes de validar e importar.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                   Arquivo `.zip` HTML *
                 </label>
                 <input
@@ -417,25 +417,25 @@ export function BackofficeSiteImporter({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                   Nome do Tenant (opcional)
                 </label>
                 <input
                   value={htmlTenantName}
                   onChange={(e) => setHtmlTenantName(e.target.value)}
                   placeholder="Sobrescrever nome"
-                  className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                   Slug do Tenant (opcional)
                 </label>
                 <input
                   value={htmlTenantSlug}
                   onChange={(e) => setHtmlTenantSlug(e.target.value)}
                   placeholder="ex: cliente-novo"
-                  className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+                  className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
                 />
               </div>
             </div>
@@ -444,19 +444,19 @@ export function BackofficeSiteImporter({
               type="button"
               disabled={!htmlZipFile || busy}
               onClick={() => void handleConvertHtml()}
-              className="rounded-md bg-[#241F21] px-5 py-2.5 text-xs font-bold uppercase text-white disabled:opacity-50"
+              className="rounded-md bg-[var(--platform-primary,#11182E)] px-5 py-2.5 text-xs font-bold uppercase text-white disabled:opacity-50"
             >
               {busy ? "Analisando..." : "1. Analisar e Gerar Draft `site.json`"}
             </button>
           </section>
 
           {htmlReport ? (
-            <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
+            <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-base font-bold uppercase text-[#241F21]">
+                <h3 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
                   Relatório de Compatibilidade (Score: {htmlReport.score}/100)
                 </h3>
-                <span className="text-xs text-[#5C5C5C]">
+                <span className="text-xs text-[var(--platform-text-secondary,#475569)]">
                   {htmlReport.detectedPages.length} HTML · {htmlReport.detectedAssets.length} mídias
                   · {htmlReport.detectedProductsCount} produtos detectados
                 </span>
@@ -471,7 +471,7 @@ export function BackofficeSiteImporter({
               ) : null}
 
               <div>
-                <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
                   Manifesto `site.json` (revisão humana obrigatória antes do Dry-Run)
                 </label>
                 <textarea
@@ -481,7 +481,7 @@ export function BackofficeSiteImporter({
                     setDraftJsonText(e.target.value);
                     setHtmlPreview(null);
                   }}
-                  className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-[#F8FAFC] p-3 font-mono text-xs"
+                  className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] p-3 font-mono text-xs"
                 />
               </div>
 
@@ -497,7 +497,7 @@ export function BackofficeSiteImporter({
                       "html",
                     )
                   }
-                  className="rounded-md bg-[#241F21] px-5 py-2.5 text-xs font-bold uppercase text-white disabled:opacity-50"
+                  className="rounded-md bg-[var(--platform-primary,#11182E)] px-5 py-2.5 text-xs font-bold uppercase text-white disabled:opacity-50"
                 >
                   2. Validar Dry-Run com este JSON
                 </button>
@@ -512,7 +512,7 @@ export function BackofficeSiteImporter({
                         manifestOverride: draftJsonText,
                       })
                     }
-                    className="rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase text-[#241F21] disabled:opacity-50"
+                    className="rounded-md bg-[var(--platform-action,#2563EB)] px-5 py-2.5 text-xs font-bold uppercase text-[var(--platform-on-action,#FFFFFF)] disabled:opacity-50"
                   >
                     3. Executar Importação
                   </button>
@@ -527,12 +527,12 @@ export function BackofficeSiteImporter({
 
       {activeTab === "docs" ? (
         <div className="space-y-6">
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D6D9] bg-white p-5">
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-5">
             <div className="space-y-1">
-              <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+              <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
                 Ferramentas Rápidas para Gerar Pacotes Compatíveis com IA
               </h2>
-              <p className="text-xs text-[#5C5C5C]">
+              <p className="text-xs text-[var(--platform-text-secondary,#475569)]">
                 Copie o bloco de instruções para o final do prompt da sua IA ou baixe o template
                 v1.0 de referência.
               </p>
@@ -541,34 +541,34 @@ export function BackofficeSiteImporter({
               <button
                 type="button"
                 onClick={() => void handleCopyAiPrompt()}
-                className="rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase text-[#241F21] hover:opacity-90"
+                className="rounded-md bg-[var(--platform-action,#2563EB)] px-4 py-2 text-xs font-bold uppercase text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90"
               >
                 {copiedPrompt ? "✓ Prompt Copiado!" : "Copiar Prompt Completo para IA"}
               </button>
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="rounded-md border border-[#241F21] px-4 py-2 text-xs font-bold uppercase text-[#241F21] hover:bg-[#F2F3F4]"
+                className="rounded-md border border-[var(--platform-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
               >
                 Baixar `site-template.json`
               </button>
             </div>
           </section>
 
-          <section className="space-y-3 rounded-lg border border-[#D4D6D9] bg-white p-6">
-            <h3 className="font-display text-base font-bold uppercase text-[#241F21]">
+          <section className="space-y-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+            <h3 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
               Guia de Prompt para IA (`docs/prompt-ia-geracao-sites-moinhocms.md`)
             </h3>
-            <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-md border border-[#D4D6D9] bg-[#F8FAFC] p-4 font-mono text-xs text-[#241F21]">
+            <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] p-4 font-mono text-xs text-[var(--platform-on-surface,#11182E)]">
               {promptMarkdown}
             </pre>
           </section>
 
-          <section className="space-y-3 rounded-lg border border-[#D4D6D9] bg-white p-6">
-            <h3 className="font-display text-base font-bold uppercase text-[#241F21]">
+          <section className="space-y-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+            <h3 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
               Especificação Técnica Completa (`docs/importador-sites-especificacao.md`)
             </h3>
-            <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-md border border-[#D4D6D9] bg-[#F8FAFC] p-4 font-mono text-xs text-[#241F21]">
+            <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] p-4 font-mono text-xs text-[var(--platform-on-surface,#11182E)]">
               {specMarkdown}
             </pre>
           </section>
@@ -586,31 +586,31 @@ function PreviewSummaryCard({ preview }: { preview: StructuredImportPreviewResul
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-display text-base font-bold uppercase text-[#241F21]">
+        <h3 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
           Resultado do Dry-Run:{" "}
           <span className={preview.valid ? "text-emerald-800" : "text-red-700"}>
             {preview.valid ? "APROVADO PARA IMPORTAÇÃO" : "REJEITADO COM ERROS"}
           </span>
         </h3>
-        <span className="font-mono text-xs text-[#5C5C5C]">
+        <span className="font-mono text-xs text-[var(--platform-text-secondary,#475569)]">
           /{preview.summary.tenantSlug || "-"} · tema: {preview.summary.themeKey}
         </span>
       </div>
 
       <div className="grid gap-2 text-xs sm:grid-cols-4">
-        <div className="rounded bg-white p-2.5 border border-[#D4D6D9]">
+        <div className="rounded bg-white p-2.5 border border-[var(--platform-outline,#DCE3F1)]">
           Páginas: <strong>{preview.summary.pagesCount}</strong> ({preview.summary.sectionsCount}{" "}
           blocos)
         </div>
-        <div className="rounded bg-white p-2.5 border border-[#D4D6D9]">
+        <div className="rounded bg-white p-2.5 border border-[var(--platform-outline,#DCE3F1)]">
           Catálogo: <strong>{preview.summary.categoriesCount}</strong> categ. /{" "}
           <strong>{preview.summary.productsCount}</strong> prod.
         </div>
-        <div className="rounded bg-white p-2.5 border border-[#D4D6D9]">
+        <div className="rounded bg-white p-2.5 border border-[var(--platform-outline,#DCE3F1)]">
           Assets no ZIP: <strong>{preview.summary.assetsInZipCount}</strong> (ref:{" "}
           {preview.summary.referencedAssetsCount})
         </div>
-        <div className="rounded bg-white p-2.5 border border-[#D4D6D9]">
+        <div className="rounded bg-white p-2.5 border border-[var(--platform-outline,#DCE3F1)]">
           Extras: <strong>{preview.summary.articlesCount}</strong> artigos /{" "}
           <strong>{preview.summary.projectCasesCount}</strong> cases
         </div>

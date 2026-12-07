@@ -15,6 +15,7 @@ export const RESERVED_TENANT_SLUGS = new Set<string>([
   "_next",
   "favicon.ico",
   "images",
+  "brand",
   "assets",
   "static",
   "www",
@@ -51,6 +52,7 @@ export function withBasePath(basePath: string | null | undefined, href: string):
     trimmed.startsWith("tel:") ||
     trimmed.startsWith("#") ||
     trimmed.startsWith("/images/") ||
+    trimmed.startsWith("/brand/") ||
     trimmed === cleanBase ||
     trimmed.startsWith(`${cleanBase}/`) ||
     trimmed.startsWith(`${cleanBase}?`) ||

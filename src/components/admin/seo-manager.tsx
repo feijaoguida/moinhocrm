@@ -150,61 +150,61 @@ export function SeoManager({
 
       <form
         onSubmit={handleSaveSettings}
-        className="space-y-5 rounded-lg border border-[#D4D6D9] bg-white p-6"
+        className="space-y-5 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-6"
       >
-        <h2 className="font-display text-xl font-bold uppercase text-[#241F21]">
+        <h2 className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
           Identidade, Indexação & Crawlers
         </h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               Nome da marca
             </label>
             <input
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               E-mail de contato
             </label>
             <input
               type="email"
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               Telefone
             </label>
             <input
               value={contactPhone}
               onChange={(e) => setContactPhone(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               Endereço
             </label>
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="space-y-2.5 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#241F21]">
+        <div className="space-y-2.5 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-on-surface,#241F21)]">
             Políticas de rastreamento (robots.txt)
           </p>
-          <label className="flex cursor-pointer items-start gap-2 text-sm text-[#241F21]">
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-[var(--theme-on-surface,#241F21)]">
             <input
               type="checkbox"
               checked={allowSearchIndexing}
@@ -213,7 +213,7 @@ export function SeoManager({
             />
             <span>Permitir buscadores públicos (Google, Bing e sitemap.xml)</span>
           </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm text-[#241F21]">
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-[var(--theme-on-surface,#241F21)]">
             <input
               type="checkbox"
               checked={allowOaiSearchBot}
@@ -224,7 +224,7 @@ export function SeoManager({
               Permitir <code>OAI-SearchBot</code> (inclusão em resultados de busca do ChatGPT)
             </span>
           </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm text-[#241F21]">
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-[var(--theme-on-surface,#241F21)]">
             <input
               type="checkbox"
               checked={allowGptBot}
@@ -239,49 +239,49 @@ export function SeoManager({
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               Google Site Verification
             </label>
             <input
               value={googleSiteVerification}
               onChange={(e) => setGoogleSiteVerification(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               GA4 (G-...)
             </label>
             <input
               value={ga4MeasurementId}
               onChange={(e) => setGa4MeasurementId(e.target.value)}
               placeholder="G-XXXXXXXXXX"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-[var(--theme-text-secondary,#5C5C5C)]">
               GTM (GTM-...)
             </label>
             <input
               value={gtmContainerId}
               onChange={(e) => setGtmContainerId(e.target.value)}
               placeholder="GTM-XXXXXXX"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90"
+          className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90"
         >
           Salvar configurações SEO
         </button>
       </form>
 
-      <div className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
-        <h2 className="font-display text-xl font-bold uppercase text-[#241F21]">
+      <div className="space-y-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-6">
+        <h2 className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
           Redirecionamentos (301 / 308)
         </h2>
         <form onSubmit={handleAddRedirect} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto]">
@@ -290,41 +290,51 @@ export function SeoManager({
             value={fromPath}
             onChange={(e) => setFromPath(e.target.value)}
             placeholder="/origem-antiga"
-            className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
           />
           <input
             required
             value={toPath}
             onChange={(e) => setToPath(e.target.value)}
             placeholder="/destino-atual"
-            className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
           />
           <select
             value={statusCode}
             onChange={(e) => setStatusCode(Number(e.target.value) === 308 ? 308 : 301)}
-            className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
           >
             <option value={301}>301</option>
             <option value={308}>308</option>
           </select>
           <button
             type="submit"
-            className="rounded-md bg-[#241F21] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2E282A]"
+            className="rounded-md bg-[var(--theme-primary,#241F21)] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2E282A]"
           >
             Adicionar
           </button>
         </form>
 
         {redirects.length === 0 ? (
-          <p className="text-sm text-[#5C5C5C]">Nenhum redirecionamento cadastrado.</p>
+          <p className="text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+            Nenhum redirecionamento cadastrado.
+          </p>
         ) : (
-          <ul className="divide-y divide-[#D4D6D9] text-sm">
+          <ul className="divide-y divide-[var(--theme-outline,#D4D6D9)] text-sm">
             {redirects.map((r) => (
-              <li key={r.id} className="flex items-center justify-between py-2.5 text-[#241F21]">
+              <li
+                key={r.id}
+                className="flex items-center justify-between py-2.5 text-[var(--theme-on-surface,#241F21)]"
+              >
                 <span>
-                  <code className="rounded bg-[#F2F3F4] px-1.5 py-0.5 text-xs">{r.fromPath}</code> →{" "}
-                  <code className="rounded bg-[#F2F3F4] px-1.5 py-0.5 text-xs">{r.toPath}</code> (
-                  {r.statusCode})
+                  <code className="rounded bg-[var(--theme-surface-alt,#F2F3F4)] px-1.5 py-0.5 text-xs">
+                    {r.fromPath}
+                  </code>{" "}
+                  →{" "}
+                  <code className="rounded bg-[var(--theme-surface-alt,#F2F3F4)] px-1.5 py-0.5 text-xs">
+                    {r.toPath}
+                  </code>{" "}
+                  ({r.statusCode})
                 </span>
                 <button
                   type="button"

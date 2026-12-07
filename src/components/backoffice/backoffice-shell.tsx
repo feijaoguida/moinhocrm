@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { LogoutButton } from "@/components/admin/logout-button";
+import { RkSpaceLogo } from "@/components/shared/rkspace-logo";
 
 interface BackofficeShellProps {
   userName: string;
@@ -34,22 +35,17 @@ export function BackofficeShell({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  function isActive(href: string, exact: boolean) {
+  function isActive(href: string, exact?: boolean) {
     if (exact) return pathname === href;
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[var(--platform-primary,#181416)] text-[var(--platform-on-primary,#FFFFFF)]">
+    <div className="flex h-full flex-col justify-between bg-[var(--platform-primary,#11182E)] text-[var(--platform-on-primary,#FFFFFF)]">
       <div className="space-y-6 p-4">
-        <div className="flex items-center justify-between border-b border-white/15 pb-4">
-          <Link href="/backoffice" className="space-y-0.5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--platform-accent,#F58321)]">
-              Super Admin
-            </p>
-            <p className="font-display text-lg font-bold uppercase tracking-tight text-[var(--platform-on-primary,#FFFFFF)]">
-              Backoffice SaaS
-            </p>
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <Link href="/backoffice" className="min-w-0">
+            <RkSpaceLogo variant="dark" size="sm" subtitle="Backoffice SaaS" />
           </Link>
           <button
             type="button"
@@ -69,10 +65,10 @@ export function BackofficeShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`block rounded-md border-l-4 px-3 py-2 text-sm font-medium transition-colors ${
+                className={`block rounded-lg border-l-4 px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "border-[var(--platform-accent,#F58321)] bg-white/10 text-[var(--platform-on-primary,#FFFFFF)]"
-                    : "border-transparent text-white/80 hover:bg-white/5 hover:text-white"
+                    ? "border-[var(--platform-cyan,#22C6D8)] bg-white/10 text-[var(--platform-on-primary,#FFFFFF)]"
+                    : "border-transparent text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 {item.label}
@@ -81,28 +77,28 @@ export function BackofficeShell({
           })}
         </nav>
 
-        <div className="rounded-lg border border-white/15 bg-black/20 p-3 text-xs text-white/75">
-          <p className="font-semibold text-white">Governança & Operação</p>
+        <div className="rounded-xl border border-white/10 bg-[var(--platform-primary-container,#1B2547)] p-3.5 text-xs text-slate-300">
+          <p className="font-semibold text-white">Governança &amp; Operação</p>
           <p className="mt-1 leading-relaxed">
-            Gerencie planos, tema global, landing SaaS, logs e importação de novos sites via{" "}
-            <code className="font-mono text-[var(--platform-accent,#F58321)]">.zip</code>.
+            Gerencie planos, tema global, landing RKSpace, logs e importação de novos sites via{" "}
+            <code className="font-mono text-[var(--platform-cyan,#22C6D8)]">.zip</code>.
           </p>
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-white/15 p-4">
+      <div className="space-y-3 border-t border-white/10 p-4">
         <Link
           href="/"
-          className="flex w-full items-center justify-between rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[var(--platform-accent,#F58321)]"
+          className="flex w-full items-center justify-between rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[var(--platform-cyan,#22C6D8)]"
         >
-          <span>Página do SaaS (/)</span>
+          <span>Página da RKSpace (/)</span>
           <span aria-hidden="true">↗</span>
         </Link>
 
         <div className="flex items-center justify-between gap-2 pt-1">
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold text-white">{userName}</p>
-            <p className="truncate text-[11px] text-white/70">{userEmail}</p>
+            <p className="truncate text-[11px] text-slate-300">{userEmail}</p>
           </div>
           <LogoutButton redirectTo="/backoffice/login" />
         </div>
@@ -111,8 +107,8 @@ export function BackofficeShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[var(--platform-surface-alt,#F2F3F4)] text-[#241F21]">
-      <aside className="hidden w-64 shrink-0 border-r border-black/15 bg-[var(--platform-primary,#181416)] lg:block">
+    <div className="flex min-h-screen bg-[var(--platform-surface-alt,#F5F7FB)] text-[var(--platform-on-surface,#11182E)]">
+      <aside className="hidden w-64 shrink-0 border-r border-slate-900/15 bg-[var(--platform-primary,#11182E)] lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
       </aside>
 
@@ -130,28 +126,30 @@ export function BackofficeShell({
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#D4D6D9] bg-white px-6 shadow-2xs">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--platform-outline,#DCE3F1)] bg-white px-6 shadow-2xs">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#241F21] lg:hidden"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--platform-on-surface,#11182E)] lg:hidden"
               aria-label="Abrir navegação"
             >
               ☰
             </button>
             <div className="min-w-0">
-              <h1 className="truncate font-display text-xl font-bold uppercase tracking-tight text-[#241F21] md:text-2xl">
+              <h1 className="truncate font-display text-xl font-bold tracking-tight text-[var(--platform-on-surface,#11182E)] md:text-2xl">
                 {title}
               </h1>
               {description ? (
-                <p className="truncate text-xs text-[#5C5C5C]">{description}</p>
+                <p className="truncate text-xs text-[var(--platform-text-secondary,#475569)]">
+                  {description}
+                </p>
               ) : null}
             </div>
           </div>
 
-          <span className="hidden rounded-full bg-[var(--platform-primary,#241F21)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--platform-accent,#F58321)] sm:inline-block">
-            Platform Super Admin
+          <span className="hidden rounded-full bg-[var(--platform-primary,#11182E)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--platform-cyan,#22C6D8)] sm:inline-block">
+            RKSpace Super Admin
           </span>
         </header>
 

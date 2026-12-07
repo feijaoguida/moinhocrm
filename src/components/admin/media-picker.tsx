@@ -161,10 +161,10 @@ function MediaPickerModalContent({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[#D4D6D9] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+      <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
               Biblioteca de Mídia
             </p>
             <h2 className="font-display text-xl font-bold uppercase">{title}</h2>
@@ -172,19 +172,21 @@ function MediaPickerModalContent({
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#F58321]"
+            className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[var(--theme-action,#F58321)]"
           >
             Fechar ✕
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4D6D9] bg-[#F2F3F4] px-6 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setTab("library")}
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                tab === "library" ? "bg-[#241F21] text-white" : "bg-white text-[#5C5C5C]"
+                tab === "library"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "bg-white text-[var(--theme-text-secondary,#5C5C5C)]"
               }`}
             >
               Mídias do Tenant
@@ -194,7 +196,9 @@ function MediaPickerModalContent({
                 type="button"
                 onClick={() => setTab("presets")}
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  tab === "presets" ? "bg-[#241F21] text-white" : "bg-white text-[#5C5C5C]"
+                  tab === "presets"
+                    ? "bg-[var(--theme-primary,#241F21)] text-white"
+                    : "bg-white text-[var(--theme-text-secondary,#5C5C5C)]"
                 }`}
               >
                 Atalhos do Tema ({presets.length})
@@ -209,21 +213,21 @@ function MediaPickerModalContent({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar arquivo ou alt text..."
-                className="w-48 rounded-md border border-[#D4D6D9] bg-white px-3 py-1.5 text-xs text-[#241F21] focus:border-[#F58321] focus:outline-none"
+                className="w-48 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-1.5 text-xs text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
               />
               {acceptType === "all" ? (
                 <select
                   aria-label="Filtrar tipo de mídia"
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as "image" | "pdf" | "all")}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   <option value="all">Todos</option>
                   <option value="image">Imagens</option>
                   <option value="pdf">PDFs</option>
                 </select>
               ) : null}
-              <label className="cursor-pointer rounded-md bg-[#F58321] px-3 py-1.5 text-xs font-bold uppercase text-[#241F21] hover:opacity-90">
+              <label className="cursor-pointer rounded-md bg-[var(--theme-action,#F58321)] px-3 py-1.5 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] hover:opacity-90">
                 {isUploading ? "Enviando..." : "+ Enviar arquivo"}
                 <input
                   type="file"
@@ -258,20 +262,22 @@ function MediaPickerModalContent({
                     onSelectPresetUrl(preset.url, preset.label);
                     onClose();
                   }}
-                  className="overflow-hidden rounded-md border border-[#D4D6D9] bg-white text-left transition-all hover:border-[#F58321] hover:shadow-xs"
+                  className="overflow-hidden rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white text-left transition-all hover:border-[var(--theme-action,#F58321)] hover:shadow-xs"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={preset.url} alt={preset.label} className="h-24 w-full object-cover" />
-                  <p className="truncate px-2.5 py-1.5 text-xs font-semibold text-[#241F21]">
+                  <p className="truncate px-2.5 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
                     {preset.label}
                   </p>
                 </button>
               ))}
             </div>
           ) : isLoading ? (
-            <p className="py-12 text-center text-sm text-[#5C5C5C]">Carregando mídias...</p>
+            <p className="py-12 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+              Carregando mídias...
+            </p>
           ) : assets.length === 0 ? (
-            <p className="py-12 text-center text-sm text-[#5C5C5C]">
+            <p className="py-12 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
               Nenhum arquivo encontrado. Envie uma nova mídia pelo botão acima.
             </p>
           ) : (
@@ -286,11 +292,11 @@ function MediaPickerModalContent({
                     onClick={() => togglePick(asset)}
                     className={`group flex flex-col overflow-hidden rounded-md border bg-white text-left transition-all ${
                       isSelected
-                        ? "border-2 border-[#F58321] ring-2 ring-[#F58321]/30"
-                        : "border-[#D4D6D9] hover:border-[#F58321]"
+                        ? "border-2 border-[var(--theme-action,#F58321)] ring-2 ring-[#F58321]/30"
+                        : "border-[var(--theme-outline,#D4D6D9)] hover:border-[var(--theme-action,#F58321)]"
                     }`}
                   >
-                    <div className="relative flex h-28 w-full items-center justify-center overflow-hidden bg-[#241F21]">
+                    <div className="relative flex h-28 w-full items-center justify-center overflow-hidden bg-[var(--theme-primary,#241F21)]">
                       {isImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
@@ -305,16 +311,16 @@ function MediaPickerModalContent({
                         </span>
                       )}
                       {isSelected ? (
-                        <span className="absolute right-2 top-2 rounded-full bg-[#F58321] px-2 py-0.5 text-[10px] font-bold text-[#241F21]">
+                        <span className="absolute right-2 top-2 rounded-full bg-[var(--theme-action,#F58321)] px-2 py-0.5 text-[10px] font-bold text-[var(--theme-on-action,#241F21)]">
                           ✓
                         </span>
                       ) : null}
                     </div>
                     <div className="space-y-0.5 p-2">
-                      <p className="truncate text-xs font-semibold text-[#241F21]">
+                      <p className="truncate text-xs font-semibold text-[var(--theme-on-surface,#241F21)]">
                         {asset.originalFilename}
                       </p>
-                      <p className="truncate text-[11px] text-[#5C5C5C]">
+                      <p className="truncate text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
                         {Math.ceil(asset.sizeBytes / 1024)} KB · {asset.altText || "Sem alt text"}
                       </p>
                     </div>
@@ -326,22 +332,22 @@ function MediaPickerModalContent({
         </div>
 
         {mode === "multiple" && tab === "library" ? (
-          <div className="flex items-center justify-between border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-3">
-            <span className="text-xs font-semibold text-[#5C5C5C]">
+          <div className="flex items-center justify-between border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-3">
+            <span className="text-xs font-semibold text-[var(--theme-text-secondary,#5C5C5C)]">
               {pickedIds.length} arquivo(s) selecionado(s)
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-[#D4D6D9] bg-white px-4 py-1.5 text-xs font-semibold text-[#241F21]"
+                className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={confirmMultiple}
-                className="rounded-md bg-[#F58321] px-5 py-1.5 text-xs font-bold uppercase text-[#241F21] hover:opacity-90"
+                className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-1.5 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] hover:opacity-90"
               >
                 Confirmar seleção
               </button>

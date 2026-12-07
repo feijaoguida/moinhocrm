@@ -389,7 +389,7 @@ export function ProductsManager({
   });
 
   const inputCls =
-    "w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]";
+    "w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]";
 
   return (
     <div className="space-y-6">
@@ -412,7 +412,7 @@ export function ProductsManager({
       ) : null}
 
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
@@ -433,8 +433,8 @@ export function ProductsManager({
               onClick={() => setStatusFilter(pill.key)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 statusFilter === pill.key
-                  ? "bg-[#241F21] text-white"
-                  : "bg-[#F2F3F4] text-[#5C5C5C] hover:text-[#241F21]"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
               }`}
             >
               {pill.label}
@@ -448,13 +448,13 @@ export function ProductsManager({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar equipamento..."
-            className="w-52 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-sm text-[#241F21] focus:border-[#F58321] focus:bg-white focus:outline-none"
+            className="w-52 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:bg-white focus:outline-none"
           />
           <select
             aria-label="Filtrar por categoria"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-xs font-semibold text-[#241F21]"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
           >
             <option value="">Todas as categorias</option>
             {categories.map((cat) => (
@@ -466,7 +466,7 @@ export function ProductsManager({
           <button
             type="button"
             onClick={openCreateDrawer}
-            className="rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90"
+            className="rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90"
           >
             + Novo Equipamento
           </button>
@@ -475,54 +475,60 @@ export function ProductsManager({
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white lg:col-span-9">
+        <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white lg:col-span-9">
           {filteredProducts.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#5C5C5C]">
+            <p className="p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
               Nenhum equipamento encontrado para este filtro.
             </p>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+              <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Equipamento
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Categoria
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Mídia / Specs
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Ações
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4D6D9]">
+              <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
                 {filteredProducts.map((product) => {
                   const specsCount = parseSpecifications(product.specifications).length;
                   const imgsCount = product.images?.length ?? 0;
                   const docsCount = product.documents?.length ?? 0;
                   const isPublished = product.status === "PUBLISHED";
                   return (
-                    <tr key={product.id} className="hover:bg-[#F2F3F4]/60">
+                    <tr key={product.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#241F21]">{product.name}</p>
-                        <p className="font-mono text-xs text-[#5C5C5C]">/{product.slug}</p>
+                        <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
+                          {product.name}
+                        </p>
+                        <p className="font-mono text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                          /{product.slug}
+                        </p>
                       </td>
                       <td className="px-4 py-3">
                         {product.category ? (
-                          <span className="rounded bg-[#F2F3F4] px-2 py-0.5 text-xs font-medium text-[#241F21]">
+                          <span className="rounded bg-[var(--theme-surface-alt,#F2F3F4)] px-2 py-0.5 text-xs font-medium text-[var(--theme-on-surface,#241F21)]">
                             {product.category.name}
                           </span>
                         ) : (
-                          <span className="text-xs text-[#5C5C5C]">—</span>
+                          <span className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                            —
+                          </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#5C5C5C] tabular-nums">
+                      <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)] tabular-nums">
                         {imgsCount} foto(s) · {docsCount} PDF · {specsCount} specs
                       </td>
                       <td className="px-4 py-3">
@@ -541,7 +547,7 @@ export function ProductsManager({
                           <button
                             type="button"
                             onClick={() => openEditDrawer(product)}
-                            className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
+                            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
                           >
                             Editar
                           </button>
@@ -550,7 +556,7 @@ export function ProductsManager({
                               href={`/equipamentos/${product.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded border border-[#D4D6D9] px-2 py-1 text-xs font-medium text-[#241F21] hover:border-[#F58321]"
+                              className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                             >
                               Ver ↗
                             </a>
@@ -558,7 +564,7 @@ export function ProductsManager({
                           <button
                             type="button"
                             onClick={() => handleToggleStatus(product)}
-                            className="rounded border border-[#D4D6D9] px-2 py-1 text-xs font-medium text-[#241F21] hover:bg-[#F2F3F4]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                           >
                             {isPublished ? "Rascunho" : "Publicar"}
                           </button>
@@ -580,10 +586,14 @@ export function ProductsManager({
         </div>
 
         {/* Categories Card */}
-        <aside className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-5 lg:col-span-3">
+        <aside className="space-y-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5 lg:col-span-3">
           <div>
-            <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">Categorias</h2>
-            <p className="text-xs text-[#5C5C5C]">Organização do catálogo industrial.</p>
+            <h2 className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
+              Categorias
+            </h2>
+            <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+              Organização do catálogo industrial.
+            </p>
           </div>
 
           <form onSubmit={handleCreateCategory} className="flex gap-2">
@@ -596,29 +606,29 @@ export function ProductsManager({
             />
             <button
               type="submit"
-              className="shrink-0 rounded-md bg-[#241F21] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2E282A]"
+              className="shrink-0 rounded-md bg-[var(--theme-primary,#241F21)] px-3 py-2 text-xs font-semibold text-white hover:bg-[#2E282A]"
             >
               Criar
             </button>
           </form>
 
-          <ul className="divide-y divide-[#D4D6D9] text-sm">
+          <ul className="divide-y divide-[var(--theme-outline,#D4D6D9)] text-sm">
             {categories.map((cat) => (
               <li key={cat.id} className="py-2.5">
                 {editingCatId === cat.id ? (
-                  <div className="space-y-2 rounded border border-[#D4D6D9] bg-[#F9F9FA] p-2.5">
+                  <div className="space-y-2 rounded border border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] p-2.5">
                     <input
                       value={editingCatName}
                       onChange={(e) => setEditingCatName(e.target.value)}
                       placeholder="Nome da categoria"
-                      className="w-full rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                      className="w-full rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                     />
                     <div className="grid grid-cols-2 gap-1.5">
                       <select
                         aria-label="Categoria pai"
                         value={editingCatParentId}
                         onChange={(e) => setEditingCatParentId(e.target.value)}
-                        className="rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                       >
                         <option value="">Sem pai (raiz)</option>
                         {categories
@@ -635,39 +645,39 @@ export function ProductsManager({
                         value={editingCatPosition}
                         onChange={(e) => setEditingCatPosition(Number(e.target.value))}
                         placeholder="Ordem"
-                        className="rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                       />
                     </div>
                     <input
                       value={editingCatDescription}
                       onChange={(e) => setEditingCatDescription(e.target.value)}
                       placeholder="Descrição curta (opcional)"
-                      className="w-full rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                      className="w-full rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                     />
                     <input
                       value={editingCatSeoTitle}
                       onChange={(e) => setEditingCatSeoTitle(e.target.value)}
                       placeholder="SEO Title (opcional)"
-                      className="w-full rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                      className="w-full rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                     />
                     <input
                       value={editingCatSeoDesc}
                       onChange={(e) => setEditingCatSeoDesc(e.target.value)}
                       placeholder="SEO Description (opcional)"
-                      className="w-full rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                      className="w-full rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                     />
                     <div className="flex justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleUpdateCategory(cat.id)}
-                        className="rounded bg-[#F58321] px-2.5 py-1 text-xs font-bold text-[#241F21]"
+                        className="rounded bg-[var(--theme-action,#F58321)] px-2.5 py-1 text-xs font-bold text-[var(--theme-on-action,#241F21)]"
                       >
                         Salvar
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingCatId(null)}
-                        className="rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-1 text-xs"
                       >
                         Cancelar
                       </button>
@@ -676,11 +686,11 @@ export function ProductsManager({
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-[#241F21]">
+                      <p className="truncate font-medium text-[var(--theme-on-surface,#241F21)]">
                         {cat.parentId ? "↳ " : ""}
                         {cat.name}
                       </p>
-                      <span className="inline-block rounded-full bg-[#F2F3F4] px-2 py-0.5 text-[11px] font-semibold text-[#5C5C5C]">
+                      <span className="inline-block rounded-full bg-[var(--theme-surface-alt,#F2F3F4)] px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-text-secondary,#5C5C5C)]">
                         {cat._count.products} equipamento(s) · pos {cat.position ?? 0}
                       </span>
                     </div>
@@ -696,7 +706,7 @@ export function ProductsManager({
                           setEditingCatSeoTitle(cat.seoTitle ?? "");
                           setEditingCatSeoDesc(cat.seoDescription ?? "");
                         }}
-                        className="rounded border border-[#D4D6D9] px-2 py-1 text-xs text-[#241F21]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs text-[var(--theme-on-surface,#241F21)]"
                       >
                         Editar
                       </button>
@@ -725,9 +735,9 @@ export function ProductsManager({
           aria-label={editingId ? "Editar equipamento" : "Novo equipamento"}
         >
           <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Ficha Técnica do Catálogo
                 </p>
                 <h2 className="font-display text-2xl font-bold uppercase">
@@ -737,7 +747,7 @@ export function ProductsManager({
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#F58321]"
+                className="rounded border border-[#3E3739] px-3 py-1.5 text-xs font-semibold text-white hover:border-[var(--theme-action,#F58321)]"
               >
                 Fechar ✕
               </button>
@@ -747,7 +757,7 @@ export function ProductsManager({
               <div className="flex-1 space-y-5 overflow-y-auto p-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Nome do Equipamento *
                     </label>
                     <input
@@ -759,7 +769,7 @@ export function ProductsManager({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Slug URL (opcional)
                     </label>
                     <input
@@ -786,7 +796,7 @@ export function ProductsManager({
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Categoria
                     </label>
                     <select
@@ -803,7 +813,7 @@ export function ProductsManager({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Status
                     </label>
                     <select
@@ -818,7 +828,7 @@ export function ProductsManager({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Resumo Comercial
                   </label>
                   <textarea
@@ -832,7 +842,7 @@ export function ProductsManager({
 
                 <div>
                   <div className="mb-1 flex items-center justify-between gap-2">
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Descrição Técnica
                     </label>
                     <AiAssistButton
@@ -865,21 +875,21 @@ export function ProductsManager({
                 </div>
 
                 {/* Product Gallery Images */}
-                <div className="space-y-3 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+                <div className="space-y-3 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#241F21]">
+                    <span className="text-xs font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                       Galeria de Imagens ({prodImages.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setImagePickerOpen(true)}
-                      className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white"
+                      className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white"
                     >
                       + Adicionar fotos
                     </button>
                   </div>
                   {prodImages.length === 0 ? (
-                    <p className="text-xs text-[#5C5C5C]">
+                    <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                       Nenhuma imagem vinculada. Adicione fotos pela Biblioteca de Mídia.
                     </p>
                   ) : (
@@ -888,7 +898,9 @@ export function ProductsManager({
                         <div
                           key={`${img.mediaAssetId}-${idx}`}
                           className={`overflow-hidden rounded border bg-white ${
-                            img.isPrimary ? "border-2 border-[#F58321]" : "border-[#D4D6D9]"
+                            img.isPrimary
+                              ? "border-2 border-[var(--theme-action,#F58321)]"
+                              : "border-[var(--theme-outline,#D4D6D9)]"
                           }`}
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -903,8 +915,8 @@ export function ProductsManager({
                               onClick={() => setPrimaryImage(idx)}
                               className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                                 img.isPrimary
-                                  ? "bg-[#F58321] text-[#241F21]"
-                                  : "bg-[#F2F3F4] text-[#5C5C5C]"
+                                  ? "bg-[var(--theme-action,#F58321)] text-[var(--theme-on-action,#241F21)]"
+                                  : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)]"
                               }`}
                             >
                               {img.isPrimary ? "Capa" : "Tornar capa"}
@@ -914,7 +926,7 @@ export function ProductsManager({
                                 type="button"
                                 onClick={() => moveImage(idx, -1)}
                                 disabled={idx === 0}
-                                className="rounded border border-[#D4D6D9] px-1 text-[10px] disabled:opacity-40"
+                                className="rounded border border-[var(--theme-outline,#D4D6D9)] px-1 text-[10px] disabled:opacity-40"
                                 aria-label="Mover imagem para esquerda"
                               >
                                 ←
@@ -923,7 +935,7 @@ export function ProductsManager({
                                 type="button"
                                 onClick={() => moveImage(idx, 1)}
                                 disabled={idx === prodImages.length - 1}
-                                className="rounded border border-[#D4D6D9] px-1 text-[10px] disabled:opacity-40"
+                                className="rounded border border-[var(--theme-outline,#D4D6D9)] px-1 text-[10px] disabled:opacity-40"
                                 aria-label="Mover imagem para direita"
                               >
                                 →
@@ -947,21 +959,23 @@ export function ProductsManager({
                 </div>
 
                 {/* Product Technical PDFs */}
-                <div className="space-y-2.5 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+                <div className="space-y-2.5 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#241F21]">
+                    <span className="text-xs font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                       Fichas Técnicas PDF ({prodDocs.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setDocPickerOpen(true)}
-                      className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white"
+                      className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white"
                     >
                       + Anexar PDF
                     </button>
                   </div>
                   {prodDocs.length === 0 ? (
-                    <p className="text-xs text-[#5C5C5C]">Nenhum documento PDF anexado.</p>
+                    <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                      Nenhum documento PDF anexado.
+                    </p>
                   ) : (
                     prodDocs.map((doc, idx) => (
                       <div key={`${doc.mediaAssetId}-${idx}`} className="flex items-center gap-2">
@@ -979,7 +993,7 @@ export function ProductsManager({
                           href={withTenantApiPath(basePath, `/api/media/${doc.mediaAssetId}`)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="shrink-0 rounded border border-[#D4D6D9] bg-white px-2.5 py-2 text-xs font-semibold text-[#A34C00]"
+                          className="shrink-0 rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2.5 py-2 text-xs font-semibold text-[var(--theme-action,#A34C00)]"
                         >
                           PDF ↗
                         </a>
@@ -996,7 +1010,7 @@ export function ProductsManager({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Principais Aplicações (separe por ponto e vírgula ou quebra de linha)
                   </label>
                   <textarea
@@ -1009,15 +1023,15 @@ export function ProductsManager({
                 </div>
 
                 {/* Highlights Repeater */}
-                <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+                <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#241F21]">
+                    <span className="text-xs font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                       Diferenciais Construtivos ({prodHighlights.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setProdHighlights([...prodHighlights, ""])}
-                      className="rounded border border-[#F58321] bg-white px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                      className="rounded border border-[var(--theme-action,#F58321)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                     >
                       + Adicionar diferencial
                     </button>
@@ -1048,9 +1062,9 @@ export function ProductsManager({
                 </div>
 
                 {/* Specifications Repeater */}
-                <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+                <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#241F21]">
+                    <span className="text-xs font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                       Especificações Técnicas ({prodSpecs.length})
                     </span>
                     <button
@@ -1058,7 +1072,7 @@ export function ProductsManager({
                       onClick={() =>
                         setProdSpecs([...prodSpecs, { label: "", value: "", unit: "" }])
                       }
-                      className="rounded border border-[#F58321] bg-white px-2.5 py-1 text-xs font-semibold text-[#241F21]"
+                      className="rounded border border-[var(--theme-action,#F58321)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                     >
                       + Adicionar especificação
                     </button>
@@ -1116,18 +1130,18 @@ export function ProductsManager({
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-between border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[#F58321] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
                 >
                   {isSaving ? "Salvando..." : "Salvar Equipamento"}
                 </button>

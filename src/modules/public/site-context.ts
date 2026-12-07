@@ -54,6 +54,9 @@ export async function loadPublicSiteContext() {
   const darkLogoUrl = settings.logoMediaId
     ? withBasePath(basePath, `/api/media/${settings.logoMediaId}`)
     : defaultLogos.dark;
+  const faviconUrl = settings.faviconMediaId
+    ? withBasePath(basePath, `/api/media/${settings.faviconMediaId}`)
+    : null;
   const socialLinks = extractSafeSocialLinks(settings.socialLinks);
 
   return {
@@ -69,6 +72,7 @@ export async function loadPublicSiteContext() {
     whatsappHref,
     logoUrl,
     darkLogoUrl,
+    faviconUrl,
     socialLinks,
     menuItems: headerMenu?.items ?? [],
     footerMenuItems: footerMenu?.items ?? [],
@@ -89,6 +93,7 @@ export function shellPropsFromContext(ctx: PublicSiteContext) {
     whatsappHref: ctx.whatsappHref,
     logoUrl: ctx.logoUrl,
     darkLogoUrl: ctx.darkLogoUrl,
+    faviconUrl: ctx.faviconUrl,
     address: ctx.settings.address,
     tagline: ctx.settings.tagline,
     socialLinks: ctx.socialLinks,

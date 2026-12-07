@@ -41,7 +41,9 @@ export function ReadableAIOutput({
   }
 
   if (!data || typeof data !== "object") {
-    return <p className="text-xs text-[#5C5C5C]">{String(data ?? "")}</p>;
+    return (
+      <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">{String(data ?? "")}</p>
+    );
   }
 
   const entries = Object.entries(data as Record<string, unknown>);
@@ -62,20 +64,23 @@ export function ReadableAIOutput({
               : JSON.stringify(value, null, 2);
 
         return (
-          <div key={key} className="rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-3">
+          <div
+            key={key}
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] p-3"
+          >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-[#A34C00]">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--theme-action,#A34C00)]">
                 {label}
               </span>
               <button
                 type="button"
                 onClick={() => void copyText(key, formatted)}
-                className="rounded border border-[#D4D6D9] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#241F21] hover:border-[#F58321]"
+                className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2 py-0.5 text-[10px] font-semibold text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
               >
                 {copiedKey === key ? "Copiado ✓" : "Copiar"}
               </button>
             </div>
-            <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#241F21]">
+            <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[var(--theme-on-surface,#241F21)]">
               {formatted}
             </p>
           </div>
@@ -170,7 +175,7 @@ export function AiAssistButton({
       <button
         type="button"
         onClick={() => void handleGenerate()}
-        className="inline-flex items-center gap-1 rounded-md border border-[#F58321] bg-[#F58321]/10 px-2.5 py-1 text-[11px] font-bold text-[#A34C00] transition-colors hover:bg-[#F58321]/20"
+        className="inline-flex items-center gap-1 rounded-md border border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/10 px-2.5 py-1 text-[11px] font-bold text-[var(--theme-action,#A34C00)] transition-colors hover:bg-[var(--theme-action,#F58321)]/20"
       >
         {label}
       </button>
@@ -182,10 +187,10 @@ export function AiAssistButton({
           aria-modal="true"
           aria-label="Sugestão assistida por IA"
         >
-          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-[#D4D6D9] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-5 py-3.5 text-white">
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-5 py-3.5 text-white">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Revisão Humana Obrigatória
                 </p>
                 <h3 className="font-display text-lg font-bold uppercase">
@@ -203,7 +208,9 @@ export function AiAssistButton({
 
             <div className="flex-1 space-y-4 overflow-y-auto p-5">
               {loading ? (
-                <p className="text-sm text-[#5C5C5C]">Gerando rascunho contextual...</p>
+                <p className="text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+                  Gerando rascunho contextual...
+                </p>
               ) : error ? (
                 <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                   {error}
@@ -222,11 +229,11 @@ export function AiAssistButton({
               ) : null}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-[#D4D6D9] bg-[#F2F3F4] px-5 py-3.5">
+            <div className="flex items-center justify-end gap-2 border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-5 py-3.5">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
               >
                 Descartar
               </button>
@@ -234,7 +241,7 @@ export function AiAssistButton({
                 <button
                   type="button"
                   onClick={() => void handleApply()}
-                  className="rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase text-[#241F21] hover:opacity-90"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] hover:opacity-90"
                 >
                   Aplicar no rascunho
                 </button>

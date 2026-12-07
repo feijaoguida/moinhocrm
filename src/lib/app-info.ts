@@ -1,2 +1,2 @@
-export const APP_NAME = "Moinho CMS";
-export const APP_SLUG = "moinhocms";
+export const APP_NAME = "RKSpace";
+export const APP_SLUG = "rkspace";

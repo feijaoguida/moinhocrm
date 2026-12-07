@@ -282,7 +282,7 @@ export function ArticlesManager({
   });
 
   const inputCls =
-    "mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]";
+    "mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none focus:ring-1 focus:ring-[var(--theme-action,#F58321)]";
 
   return (
     <div className="space-y-6">
@@ -304,7 +304,7 @@ export function ArticlesManager({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
@@ -325,8 +325,8 @@ export function ArticlesManager({
               onClick={() => setStatusFilter(pill.key)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 statusFilter === pill.key
-                  ? "bg-[#241F21] text-white"
-                  : "bg-[#F2F3F4] text-[#5C5C5C] hover:text-[#241F21]"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
               }`}
             >
               {pill.label}
@@ -340,13 +340,13 @@ export function ArticlesManager({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar artigo..."
-            className="w-48 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-sm text-[#241F21] focus:border-[#F58321] focus:bg-white focus:outline-none"
+            className="w-48 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:bg-white focus:outline-none"
           />
           <select
             aria-label="Filtrar por categoria editorial"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-xs font-semibold text-[#241F21]"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
           >
             <option value="">Todas as categorias</option>
             {categories.map((cat) => (
@@ -358,7 +358,7 @@ export function ArticlesManager({
           <button
             type="button"
             onClick={openCreateDrawer}
-            className="rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90"
+            className="rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90"
           >
             + Novo Artigo
           </button>
@@ -366,47 +366,51 @@ export function ArticlesManager({
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white lg:col-span-9">
+        <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white lg:col-span-9">
           {filtered.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#5C5C5C]">
+            <p className="p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
               Nenhum artigo encontrado neste filtro.
             </p>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+              <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
                 <tr>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Artigo
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Categoria
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                     Ações
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4D6D9]">
+              <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
                 {filtered.map((article) => {
                   const isPublished = article.status === "PUBLISHED";
                   return (
-                    <tr key={article.id} className="hover:bg-[#F2F3F4]/60">
+                    <tr key={article.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-[#241F21]">{article.title}</p>
-                        <p className="font-mono text-xs text-[#5C5C5C]">
+                        <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
+                          {article.title}
+                        </p>
+                        <p className="font-mono text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                           /conteudos/{article.slug}
                         </p>
                       </td>
                       <td className="px-4 py-3">
                         {article.category ? (
-                          <span className="rounded bg-[#F2F3F4] px-2 py-0.5 text-xs font-medium text-[#241F21]">
+                          <span className="rounded bg-[var(--theme-surface-alt,#F2F3F4)] px-2 py-0.5 text-xs font-medium text-[var(--theme-on-surface,#241F21)]">
                             {article.category.name}
                           </span>
                         ) : (
-                          <span className="text-xs text-[#5C5C5C]">—</span>
+                          <span className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                            —
+                          </span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -425,7 +429,7 @@ export function ArticlesManager({
                           <button
                             type="button"
                             onClick={() => openEditDrawer(article)}
-                            className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
+                            className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#2E282A]"
                           >
                             Editar
                           </button>
@@ -434,7 +438,7 @@ export function ArticlesManager({
                               href={`/conteudos/${article.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:border-[#F58321]"
+                              className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                             >
                               Ver ↗
                             </a>
@@ -442,7 +446,7 @@ export function ArticlesManager({
                           <button
                             type="button"
                             onClick={() => handleToggleStatus(article)}
-                            className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:bg-[#F2F3F4]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
                           >
                             {isPublished ? "Rascunho" : "Publicar"}
                           </button>
@@ -464,10 +468,14 @@ export function ArticlesManager({
         </div>
 
         {/* Editorial Categories Sidebar */}
-        <aside className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-5 lg:col-span-3">
+        <aside className="space-y-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5 lg:col-span-3">
           <div>
-            <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">Categorias</h2>
-            <p className="text-xs text-[#5C5C5C]">Organização editorial do blog.</p>
+            <h2 className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
+              Categorias
+            </h2>
+            <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+              Organização editorial do blog.
+            </p>
           </div>
           <form onSubmit={handleCreateCategory} className="flex gap-2">
             <input
@@ -475,16 +483,16 @@ export function ArticlesManager({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               placeholder="Nova categoria"
-              className="w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-1.5 text-sm text-[#241F21] focus:border-[#F58321] focus:outline-none"
+              className="w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-1.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:outline-none"
             />
             <button
               type="submit"
-              className="shrink-0 rounded-md bg-[#241F21] px-3 py-1.5 text-xs font-semibold text-white"
+              className="shrink-0 rounded-md bg-[var(--theme-primary,#241F21)] px-3 py-1.5 text-xs font-semibold text-white"
             >
               Criar
             </button>
           </form>
-          <ul className="divide-y divide-[#D4D6D9] text-sm">
+          <ul className="divide-y divide-[var(--theme-outline,#D4D6D9)] text-sm">
             {categories.map((cat) => (
               <li key={cat.id} className="space-y-1.5 py-2.5">
                 {editingCatId === cat.id ? (
@@ -492,19 +500,19 @@ export function ArticlesManager({
                     <input
                       value={editingCatName}
                       onChange={(e) => setEditingCatName(e.target.value)}
-                      className="w-full rounded border border-[#D4D6D9] px-2 py-1 text-xs"
+                      className="w-full rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs"
                     />
                     <button
                       type="button"
                       onClick={() => handleUpdateCategory(cat.id)}
-                      className="rounded bg-[#F58321] px-2 py-1 text-xs font-bold text-[#241F21]"
+                      className="rounded bg-[var(--theme-action,#F58321)] px-2 py-1 text-xs font-bold text-[var(--theme-on-action,#241F21)]"
                     >
                       OK
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingCatId(null)}
-                      className="rounded border border-[#D4D6D9] px-2 py-1 text-xs"
+                      className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs"
                     >
                       ✕
                     </button>
@@ -512,8 +520,10 @@ export function ArticlesManager({
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-[#241F21]">{cat.name}</p>
-                      <span className="text-[11px] text-[#5C5C5C]">
+                      <p className="truncate font-medium text-[var(--theme-on-surface,#241F21)]">
+                        {cat.name}
+                      </p>
+                      <span className="text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
                         {cat._count.articles} artigo(s)
                       </span>
                     </div>
@@ -524,7 +534,7 @@ export function ArticlesManager({
                           setEditingCatId(cat.id);
                           setEditingCatName(cat.name);
                         }}
-                        className="rounded border border-[#D4D6D9] px-2 py-1 text-xs text-[#241F21]"
+                        className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs text-[var(--theme-on-surface,#241F21)]"
                       >
                         Editar
                       </button>
@@ -553,7 +563,7 @@ export function ArticlesManager({
           aria-label={editingId ? "Editar artigo técnico" : "Novo artigo técnico"}
         >
           <div className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <h2 className="font-display text-2xl font-bold uppercase">
                 {editingId ? "Editar Artigo Técnico" : "Novo Artigo Técnico"}
               </h2>
@@ -571,7 +581,7 @@ export function ArticlesManager({
                   <div>
                     <label
                       htmlFor="article-title"
-                      className="block text-xs font-semibold uppercase text-[#5C5C5C]"
+                      className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]"
                     >
                       Título *
                     </label>
@@ -587,7 +597,7 @@ export function ArticlesManager({
                   <div>
                     <label
                       htmlFor="article-slug"
-                      className="block text-xs font-semibold uppercase text-[#5C5C5C]"
+                      className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]"
                     >
                       Slug URL (opcional)
                     </label>
@@ -614,7 +624,7 @@ export function ArticlesManager({
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Categoria Editorial
                     </label>
                     <select
@@ -631,7 +641,7 @@ export function ArticlesManager({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Status
                     </label>
                     <select
@@ -650,7 +660,7 @@ export function ArticlesManager({
 
                 {articleStatus === "SCHEDULED" ? (
                   <div>
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Data e hora de publicação agendada *
                     </label>
                     <input
@@ -664,9 +674,9 @@ export function ArticlesManager({
                 ) : null}
 
                 {/* Cover Image */}
-                <div className="space-y-2 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4">
+                <div className="space-y-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase text-[#241F21]">
+                    <span className="text-xs font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                       Imagem de Capa
                     </span>
                     <div className="flex gap-2">
@@ -682,14 +692,14 @@ export function ArticlesManager({
                       <button
                         type="button"
                         onClick={() => setCoverPickerOpen(true)}
-                        className="rounded bg-[#241F21] px-2.5 py-1 text-xs font-semibold text-white"
+                        className="rounded bg-[var(--theme-primary,#241F21)] px-2.5 py-1 text-xs font-semibold text-white"
                       >
                         Escolher da Biblioteca
                       </button>
                     </div>
                   </div>
                   {coverImageId ? (
-                    <div className="overflow-hidden rounded border border-[#D4D6D9] bg-[#241F21]">
+                    <div className="overflow-hidden rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={withTenantApiPath(basePath, `/api/media/${coverImageId}`)}
@@ -698,14 +708,16 @@ export function ArticlesManager({
                       />
                     </div>
                   ) : (
-                    <p className="text-xs text-[#5C5C5C]">Nenhuma imagem de capa selecionada.</p>
+                    <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                      Nenhuma imagem de capa selecionada.
+                    </p>
                   )}
                 </div>
 
                 <div>
                   <label
                     htmlFor="article-excerpt"
-                    className="block text-xs font-semibold uppercase text-[#5C5C5C]"
+                    className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]"
                   >
                     Resumo / Chamada
                   </label>
@@ -720,7 +732,7 @@ export function ArticlesManager({
 
                 <div>
                   <div className="mb-1 flex items-center justify-between gap-2">
-                    <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                    <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                       Conteúdo do Artigo *
                     </label>
                     <AiAssistButton
@@ -760,18 +772,18 @@ export function ArticlesManager({
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="rounded-md bg-[#F58321] px-5 py-2 text-xs font-bold uppercase text-[#241F21] disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] disabled:opacity-60"
                 >
                   {isSubmitting ? "Salvando..." : editingId ? "Salvar Alterações" : "Criar Artigo"}
                 </button>

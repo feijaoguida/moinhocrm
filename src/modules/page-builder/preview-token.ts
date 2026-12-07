@@ -1,8 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { getServerEnv } from "@/lib/env";
 
-const PREVIEW_ISSUER = "moinhocms";
-const PREVIEW_AUDIENCE = "moinhocms-preview";
+const PREVIEW_ISSUER = "rkspace";
+const PREVIEW_AUDIENCE = "rkspace-preview";
+const ACCEPTED_PREVIEW_ISSUERS = ["rkspace", "moinhocms"];
+const ACCEPTED_PREVIEW_AUDIENCES = ["rkspace-preview", "moinhocms-preview"];
 const PREVIEW_EXPIRATION = "10m";
 
 export interface PreviewTokenPayload {
@@ -62,8 +64,8 @@ export async function verifyPreviewToken(
   try {
     const { payload } = await jwtVerify(token, key, {
       algorithms: ["HS256"],
-      issuer: PREVIEW_ISSUER,
-      audience: PREVIEW_AUDIENCE,
+      issuer: ACCEPTED_PREVIEW_ISSUERS,
+      audience: ACCEPTED_PREVIEW_AUDIENCES,
     });
 
     if (

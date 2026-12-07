@@ -298,7 +298,7 @@ export function PublicSiteShell({
                 className="h-10 w-auto object-contain md:h-11"
               />
             ) : (
-              <span className="font-display text-2xl font-bold uppercase tracking-tight text-[#241F21]">
+              <span className="font-display text-2xl font-bold uppercase tracking-tight text-[var(--theme-on-surface,#241F21)]">
                 {brandName}
               </span>
             )}
@@ -313,7 +313,7 @@ export function PublicSiteShell({
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                      className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors duration-150 hover:text-[var(--theme-action,#A34C00)]"
                     >
                       <span>{item.label}</span>
                       <span className="text-[10px]" aria-hidden="true">
@@ -323,7 +323,7 @@ export function PublicSiteShell({
                   ) : (
                     <Link
                       href={item.href}
-                      className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                      className="inline-flex items-center gap-1 py-1 text-sm font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors duration-150 hover:text-[var(--theme-action,#A34C00)]"
                     >
                       <span>{item.label}</span>
                       <span className="text-[10px]" aria-hidden="true">
@@ -332,7 +332,7 @@ export function PublicSiteShell({
                     </Link>
                   )}
                   <div className="invisible absolute left-0 top-full z-50 min-w-[200px] pt-2 opacity-0 transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    <div className="rounded-md border border-[#D4D6D9] bg-white py-1.5 shadow-lg">
+                    <div className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] py-1.5 shadow-lg">
                       {item.children.map((child, cIdx) =>
                         child.openInNewTab ? (
                           <a
@@ -340,7 +340,7 @@ export function PublicSiteShell({
                             href={child.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block px-4 py-2 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] hover:text-[#A34C00]"
+                            className="block px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)] hover:text-[var(--theme-action,#A34C00)]"
                           >
                             {child.label}
                           </a>
@@ -348,7 +348,7 @@ export function PublicSiteShell({
                           <Link
                             key={`${child.href}-${cIdx}`}
                             href={child.href}
-                            className="block px-4 py-2 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] hover:text-[#A34C00]"
+                            className="block px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)] hover:text-[var(--theme-action,#A34C00)]"
                           >
                             {child.label}
                           </Link>
@@ -363,7 +363,7 @@ export function PublicSiteShell({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                  className="py-1 text-sm font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors duration-150 hover:text-[var(--theme-action,#A34C00)]"
                 >
                   {item.label}
                 </a>
@@ -371,7 +371,7 @@ export function PublicSiteShell({
                 <Link
                   key={`${item.href}-${idx}`}
                   href={item.href}
-                  className="py-1 text-sm font-semibold text-[#241F21] transition-colors duration-150 hover:text-[#A34C00]"
+                  className="py-1 text-sm font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors duration-150 hover:text-[var(--theme-action,#A34C00)]"
                 >
                   {item.label}
                 </Link>
@@ -385,7 +385,7 @@ export function PublicSiteShell({
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center rounded border border-[#D4D6D9] bg-white px-4 py-2 text-sm font-semibold text-[#241F21] transition-colors hover:bg-[#F2F3F4]"
+                className="inline-flex items-center rounded border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] px-4 py-2 text-sm font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
               >
                 WhatsApp
               </a>
@@ -431,7 +431,7 @@ export function PublicSiteShell({
                       href={socialLinks[item.key]}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded border border-[#3E3739] px-2.5 py-1 text-xs font-semibold text-[#D4D6D9] transition-colors hover:border-[#F58321] hover:text-white"
+                      className="rounded border border-white/20 px-2.5 py-1 text-xs font-semibold text-white/80 transition-colors hover:border-[var(--theme-action,#F58321)] hover:text-white"
                     >
                       {item.label} ↗
                     </a>
@@ -441,10 +441,10 @@ export function PublicSiteShell({
           </div>
 
           <div className="space-y-2 text-sm md:col-span-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#F58321]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
               Navegação
             </p>
-            <ul className="space-y-1.5 text-[#B8B5B7]">
+            <ul className="space-y-1.5 text-white/75">
               {footerLinks.map((item, idx) => (
                 <li key={`${item.href}-foot-${idx}`}>
                   {item.openInNewTab ? (
@@ -466,8 +466,8 @@ export function PublicSiteShell({
             </ul>
           </div>
 
-          <div className="space-y-2 text-sm text-[#B8B5B7] md:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#F58321]">
+          <div className="space-y-2 text-sm text-white/75 md:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
               Atendimento Técnico
             </p>
             <p>E-mail: {contactEmail || "Pendente de definição no painel"}</p>
@@ -475,7 +475,7 @@ export function PublicSiteShell({
             <p>Endereço: {address || "Pendente de definição no painel"}</p>
             <Link
               href={contactHref}
-              className="mt-3 inline-block rounded bg-[#F58321] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#241F21] hover:opacity-90"
+              className="mt-3 inline-block rounded bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--theme-on-action,#241F21)] hover:opacity-90"
             >
               Falar com Engenharia
             </Link>

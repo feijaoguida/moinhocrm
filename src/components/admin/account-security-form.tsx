@@ -48,17 +48,19 @@ export function AccountSecurityForm({ email, name }: { email: string; name: stri
 
   return (
     <div className="max-w-xl space-y-6">
-      <div className="rounded-lg border border-[#D4D6D9] bg-white p-5">
-        <p className="text-xs font-semibold uppercase text-[#5C5C5C]">Conta conectada</p>
-        <p className="mt-1 text-base font-bold text-[#241F21]">{name}</p>
-        <p className="text-xs text-[#5C5C5C]">{email}</p>
+      <div className="rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5">
+        <p className="text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
+          Conta conectada
+        </p>
+        <p className="mt-1 text-base font-bold text-[var(--theme-on-surface,#241F21)]">{name}</p>
+        <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">{email}</p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6"
+        className="space-y-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-6"
       >
-        <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+        <h2 className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
           Alterar Minha Senha
         </h2>
 
@@ -74,7 +76,7 @@ export function AccountSecurityForm({ email, name }: { email: string; name: stri
         ) : null}
 
         <div>
-          <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+          <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
             Senha atual *
           </label>
           <input
@@ -82,11 +84,11 @@ export function AccountSecurityForm({ email, name }: { email: string; name: stri
             required
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+          <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
             Nova senha (mínimo 8 caracteres) *
           </label>
           <input
@@ -95,11 +97,11 @@ export function AccountSecurityForm({ email, name }: { email: string; name: stri
             minLength={8}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+          <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
             Confirmar nova senha *
           </label>
           <input
@@ -108,14 +110,14 @@ export function AccountSecurityForm({ email, name }: { email: string; name: stri
             minLength={8}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm"
           />
         </div>
 
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-md bg-[#F58321] px-5 py-2 text-xs font-bold uppercase text-[#241F21] hover:opacity-90 disabled:opacity-60"
+          className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
         >
           {isSaving ? "Salvando..." : "Atualizar senha"}
         </button>

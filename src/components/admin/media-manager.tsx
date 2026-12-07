@@ -239,16 +239,16 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
         onDrop={handleDrop}
         className={`rounded-lg border-2 border-dashed p-6 transition-colors ${
           isDraggingOver
-            ? "border-[#F58321] bg-[#F58321]/10"
-            : "border-[#D4D6D9] bg-white hover:border-[#F58321]/70"
+            ? "border-[var(--theme-action,#F58321)] bg-[var(--theme-action,#F58321)]/10"
+            : "border-[var(--theme-outline,#D4D6D9)] bg-white hover:border-[var(--theme-action,#F58321)]/70"
         }`}
       >
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div className="space-y-1">
-            <h2 className="font-display text-xl font-bold uppercase text-[#241F21]">
+            <h2 className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
               Enviar arquivos (JPEG, PNG, WebP ou PDF)
             </h2>
-            <p className="text-xs text-[#5C5C5C]">
+            <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
               Arraste um ou mais arquivos para esta área ou selecione no computador.
             </p>
           </div>
@@ -259,18 +259,18 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
               value={altText}
               onChange={(e) => setAltText(e.target.value)}
               placeholder="Alt text (opcional p/ envio único)"
-              className="w-60 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-2 text-xs text-[#241F21] focus:border-[#F58321] focus:bg-white focus:outline-none"
+              className="w-60 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-2 text-xs text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:bg-white focus:outline-none"
             />
             <select
               aria-label="Visibilidade do arquivo enviado"
               value={uploadVisibility}
               onChange={(e) => setUploadVisibility(e.target.value as "PUBLIC" | "PRIVATE")}
-              className="rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-2.5 py-2 text-xs font-semibold text-[#241F21]"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-2.5 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
             >
               <option value="PUBLIC">Visibilidade: Pública</option>
               <option value="PRIVATE">Visibilidade: Privada</option>
             </select>
-            <label className="cursor-pointer rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90">
+            <label className="cursor-pointer rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90">
               {isUploading ? "Enviando..." : "+ Selecionar arquivos"}
               <input
                 type="file"
@@ -286,7 +286,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
       </div>
 
       {/* Filter & View Mode Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           {(
             [
@@ -307,8 +307,8 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
               onClick={() => setTypeFilter(pill.key)}
               className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                 typeFilter === pill.key
-                  ? "bg-[#241F21] text-white"
-                  : "bg-[#F2F3F4] text-[#5C5C5C] hover:text-[#241F21]"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
               }`}
             >
               {pill.label}
@@ -322,14 +322,16 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar arquivo ou alt text..."
-            className="w-56 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-sm text-[#241F21] focus:border-[#F58321] focus:bg-white focus:outline-none"
+            className="w-56 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:bg-white focus:outline-none"
           />
-          <div className="inline-flex rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-0.5">
+          <div className="inline-flex rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
               className={`rounded px-3 py-1 text-xs font-semibold ${
-                viewMode === "grid" ? "bg-[#241F21] text-white" : "text-[#5C5C5C]"
+                viewMode === "grid"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "text-[var(--theme-text-secondary,#5C5C5C)]"
               }`}
             >
               Grade
@@ -338,7 +340,9 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
               type="button"
               onClick={() => setViewMode("list")}
               className={`rounded px-3 py-1 text-xs font-semibold ${
-                viewMode === "list" ? "bg-[#241F21] text-white" : "text-[#5C5C5C]"
+                viewMode === "list"
+                  ? "bg-[var(--theme-primary,#241F21)] text-white"
+                  : "text-[var(--theme-text-secondary,#5C5C5C)]"
               }`}
             >
               Lista
@@ -349,7 +353,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
 
       {/* Content Display */}
       {filteredAssets.length === 0 ? (
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-10 text-center text-sm text-[#5C5C5C]">
+        <div className="rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-10 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
           Nenhuma mídia encontrada para este filtro.
         </div>
       ) : viewMode === "grid" ? (
@@ -360,13 +364,13 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
             return (
               <article
                 key={asset.id}
-                className="flex flex-col overflow-hidden rounded-lg border border-[#D4D6D9] bg-white"
+                className="flex flex-col overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white"
               >
                 <a
                   href={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-40 items-center justify-center overflow-hidden bg-[#241F21]"
+                  className="flex h-40 items-center justify-center overflow-hidden bg-[var(--theme-primary,#241F21)]"
                 >
                   {isImage ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
@@ -386,13 +390,13 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                 <div className="flex flex-1 flex-col justify-between gap-3 p-3.5">
                   <div className="space-y-1.5">
                     <p
-                      className="truncate text-xs font-bold text-[#241F21]"
+                      className="truncate text-xs font-bold text-[var(--theme-on-surface,#241F21)]"
                       title={asset.originalFilename}
                     >
                       {asset.originalFilename}
                     </p>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] text-[#5C5C5C]">
+                      <p className="text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
                         {asset.mimeType} · {Math.ceil(asset.sizeBytes / 1024)} KB
                       </p>
                       <button
@@ -414,20 +418,20 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                           value={editingAltValue}
                           onChange={(e) => setEditingAltValue(e.target.value)}
                           placeholder="Descrição acessível (alt text)"
-                          className="w-full rounded border border-[#D4D6D9] px-2 py-1 text-xs text-[#241F21]"
+                          className="w-full rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs text-[var(--theme-on-surface,#241F21)]"
                         />
                         <div className="flex gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleSaveAlt(asset.id)}
-                            className="rounded bg-[#F58321] px-2.5 py-1 text-[11px] font-bold text-[#241F21]"
+                            className="rounded bg-[var(--theme-action,#F58321)] px-2.5 py-1 text-[11px] font-bold text-[var(--theme-on-action,#241F21)]"
                           >
                             Salvar
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingAltId(null)}
-                            className="rounded border border-[#D4D6D9] px-2 py-1 text-[11px] text-[#5C5C5C]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]"
                           >
                             Cancelar
                           </button>
@@ -435,8 +439,8 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                       </div>
                     ) : (
                       <div className="flex items-start justify-between gap-2 pt-0.5">
-                        <p className="line-clamp-2 text-[11px] text-[#5C5C5C]">
-                          <strong className="text-[#241F21]">Alt:</strong>{" "}
+                        <p className="line-clamp-2 text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
+                          <strong className="text-[var(--theme-on-surface,#241F21)]">Alt:</strong>{" "}
                           {asset.altText || "Não definido"}
                         </p>
                         <button
@@ -445,7 +449,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                             setEditingAltId(asset.id);
                             setEditingAltValue(asset.altText ?? "");
                           }}
-                          className="shrink-0 text-[11px] font-semibold text-[#A34C00] hover:underline"
+                          className="shrink-0 text-[11px] font-semibold text-[var(--theme-action,#A34C00)] hover:underline"
                         >
                           Editar
                         </button>
@@ -453,11 +457,11 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-1.5 border-t border-[#D4D6D9] pt-2.5">
+                  <div className="flex items-center justify-between gap-1.5 border-t border-[var(--theme-outline,#D4D6D9)] pt-2.5">
                     <button
                       type="button"
                       onClick={() => handleCopyUrl(asset.id)}
-                      className="rounded border border-[#D4D6D9] px-2.5 py-1 text-[11px] font-semibold text-[#241F21] hover:border-[#F58321]"
+                      className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-[11px] font-semibold text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                     >
                       {copiedId === asset.id ? "Copiado ✓" : "Copiar URL"}
                     </button>
@@ -475,33 +479,33 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
           })}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+            <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
               <tr>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Arquivo
                 </th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Tipo / Tamanho
                 </th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Alt text
                 </th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Ações
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D4D6D9]">
+            <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
               {filteredAssets.map((asset) => {
                 const isImage = asset.mimeType.startsWith("image/");
                 const isEditingAlt = editingAltId === asset.id;
                 return (
-                  <tr key={asset.id} className="hover:bg-[#F2F3F4]/60">
+                  <tr key={asset.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-[#241F21]">
+                        <div className="flex h-10 w-12 shrink-0 items-center justify-center overflow-hidden rounded bg-[var(--theme-primary,#241F21)]">
                           {isImage ? (
                             /* eslint-disable-next-line @next/next/no-img-element */
                             <img
@@ -517,34 +521,34 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                           href={withTenantApiPath(basePath, `/api/media/${asset.id}`)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-medium text-[#A34C00] underline hover:text-[#241F21]"
+                          className="font-medium text-[var(--theme-action,#A34C00)] underline hover:text-[var(--theme-on-surface,#241F21)]"
                         >
                           {asset.originalFilename}
                         </a>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#5C5C5C] tabular-nums">
+                    <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)] tabular-nums">
                       {asset.mimeType} · {Math.ceil(asset.sizeBytes / 1024)} KB
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                    <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                       {isEditingAlt ? (
                         <div className="flex items-center gap-1.5">
                           <input
                             value={editingAltValue}
                             onChange={(e) => setEditingAltValue(e.target.value)}
-                            className="w-48 rounded border border-[#D4D6D9] px-2 py-1 text-xs text-[#241F21]"
+                            className="w-48 rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs text-[var(--theme-on-surface,#241F21)]"
                           />
                           <button
                             type="button"
                             onClick={() => handleSaveAlt(asset.id)}
-                            className="rounded bg-[#F58321] px-2 py-1 text-xs font-bold text-[#241F21]"
+                            className="rounded bg-[var(--theme-action,#F58321)] px-2 py-1 text-xs font-bold text-[var(--theme-on-action,#241F21)]"
                           >
                             Salvar
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingAltId(null)}
-                            className="rounded border border-[#D4D6D9] px-2 py-1 text-xs"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-xs"
                           >
                             ✕
                           </button>
@@ -558,7 +562,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                               setEditingAltId(asset.id);
                               setEditingAltValue(asset.altText ?? "");
                             }}
-                            className="text-[11px] font-semibold text-[#A34C00] hover:underline"
+                            className="text-[11px] font-semibold text-[var(--theme-action,#A34C00)] hover:underline"
                           >
                             Editar
                           </button>
@@ -570,7 +574,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
                         <button
                           type="button"
                           onClick={() => handleCopyUrl(asset.id)}
-                          className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-medium text-[#241F21] hover:border-[#F58321]"
+                          className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                         >
                           {copiedId === asset.id ? "Copiado ✓" : "Copiar URL"}
                         </button>
@@ -597,7 +601,7 @@ export function MediaManager({ initialAssets }: { initialAssets: MediaRow[] }) {
             type="button"
             disabled={isLoadingMore}
             onClick={() => void handleLoadMore()}
-            className="rounded-md border border-[#D4D6D9] bg-white px-5 py-2 text-xs font-semibold text-[#241F21] hover:border-[#F58321] disabled:opacity-60"
+            className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-5 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)] disabled:opacity-60"
           >
             {isLoadingMore ? "Carregando..." : "Carregar mais mídias"}
           </button>

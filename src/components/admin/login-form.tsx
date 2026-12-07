@@ -59,7 +59,7 @@ export function LoginForm({
       <div>
         <label
           htmlFor="email"
-          className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]"
+          className="block text-xs font-semibold uppercase tracking-wide text-[var(--platform-text-secondary,var(--theme-text-secondary,#475569))]"
         >
           E-mail
         </label>
@@ -71,7 +71,7 @@ export function LoginForm({
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] shadow-2xs focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+          className="mt-1 block w-full rounded-md border border-[var(--platform-outline,var(--theme-outline,#DCE3F1))] bg-white px-3 py-2 text-sm text-[var(--platform-on-surface,var(--theme-on-surface,#11182E))] shadow-2xs focus:border-[var(--platform-action,var(--theme-action,#2563EB))] focus:outline-none focus:ring-1 focus:ring-[var(--platform-action,var(--theme-action,#2563EB))]"
           placeholder={emailPlaceholder}
         />
       </div>
@@ -79,7 +79,7 @@ export function LoginForm({
       <div>
         <label
           htmlFor="password"
-          className="block text-xs font-semibold uppercase tracking-wide text-[#5C5C5C]"
+          className="block text-xs font-semibold uppercase tracking-wide text-[var(--platform-text-secondary,var(--theme-text-secondary,#475569))]"
         >
           Senha
         </label>
@@ -91,7 +91,7 @@ export function LoginForm({
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 block w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21] shadow-2xs focus:border-[#F58321] focus:outline-none focus:ring-1 focus:ring-[#F58321]"
+          className="mt-1 block w-full rounded-md border border-[var(--platform-outline,var(--theme-outline,#DCE3F1))] bg-white px-3 py-2 text-sm text-[var(--platform-on-surface,var(--theme-on-surface,#11182E))] shadow-2xs focus:border-[var(--platform-action,var(--theme-action,#2563EB))] focus:outline-none focus:ring-1 focus:ring-[var(--platform-action,var(--theme-action,#2563EB))]"
         />
       </div>
 
@@ -107,7 +107,7 @@ export function LoginForm({
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-md bg-[#F58321] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-md bg-[var(--platform-action,var(--theme-action,#2563EB))] px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,var(--theme-on-action,#FFFFFF))] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Entrando..." : "Entrar no Painel"}
       </button>
@@ -116,7 +116,7 @@ export function LoginForm({
         <div className="text-center">
           <Link
             href={forgotPasswordHref}
-            className="text-xs font-semibold text-[#A34C00] hover:underline"
+            className="text-xs font-semibold text-[var(--platform-action,var(--theme-action,#2563EB))] hover:underline"
           >
             Esqueci minha senha
           </Link>

@@ -91,67 +91,67 @@ export function PlatformSettingsManager({
         </p>
       ) : null}
 
-      <section className="rounded-lg border border-[#D4D6D9] bg-white p-6">
-        <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+      <section className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+        <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
           Identidade Global da Plataforma (Backoffice + Landing SaaS)
         </h2>
-        <p className="mt-1 text-xs text-[#5C5C5C]">
+        <p className="mt-1 text-xs text-[var(--platform-text-secondary,#475569)]">
           Estas configurações controlam a aparência do portal `/backoffice` e da Landing Page
           comercial na raiz `/`.
         </p>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Nome da Plataforma *
             </label>
             <input
               required
               value={values.brandName}
               onChange={(e) => setValues({ ...values, brandName: e.target.value })}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Tagline / Descrição Curta
             </label>
             <input
               value={values.tagline}
               onChange={(e) => setValues({ ...values, tagline: e.target.value })}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               URL do Logo (Fundo Claro)
             </label>
             <input
               value={values.logoUrl}
               onChange={(e) => setValues({ ...values, logoUrl: e.target.value })}
               placeholder="/images/..."
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               URL do Logo (Fundo Escuro)
             </label>
             <input
               value={values.darkLogoUrl}
               onChange={(e) => setValues({ ...values, darkLogoUrl: e.target.value })}
               placeholder="/images/..."
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div className="md:col-span-2">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Tema Base da Plataforma
             </label>
             <select
               value={values.themeKey}
               onChange={(e) => setValues({ ...values, themeKey: e.target.value as ThemeKey })}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             >
               {THEME_KEYS.map((key) => (
                 <option key={key} value={key}>
@@ -170,13 +170,13 @@ export function PlatformSettingsManager({
         </div>
       </section>
 
-      <section className="rounded-lg border border-[#D4D6D9] bg-white p-6">
-        <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+      <section className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
+        <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
           Política de Reciclagem de Logs de Erros
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Retenção (dias)
             </label>
             <input
@@ -190,11 +190,11 @@ export function PlatformSettingsManager({
                   errorLogRetentionDays: Number(e.target.value) || 30,
                 })
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Máximo de Registros Mantidos
             </label>
             <input
@@ -208,18 +208,18 @@ export function PlatformSettingsManager({
                   errorLogMaxRows: Number(e.target.value) || 5000,
                 })
               }
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--platform-on-surface,#11182E)]"
             />
           </div>
           <div className="flex items-end pb-2">
-            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[#241F21]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-[var(--platform-on-surface,#11182E)]">
               <input
                 type="checkbox"
                 checked={values.errorLogAutoRecycleEnabled}
                 onChange={(e) =>
                   setValues({ ...values, errorLogAutoRecycleEnabled: e.target.checked })
                 }
-                className="h-4 w-4 rounded border-[#D4D6D9]"
+                className="h-4 w-4 rounded border-[var(--platform-outline,#DCE3F1)]"
               />
               <span>Reciclagem automática via cron ativa</span>
             </label>
@@ -231,7 +231,7 @@ export function PlatformSettingsManager({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-[var(--platform-action,#F58321)] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
+          className="rounded-md bg-[var(--platform-action,#2563EB)] px-6 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-60"
         >
           {saving ? "Salvando..." : "Salvar configurações da plataforma"}
         </button>

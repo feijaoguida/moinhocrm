@@ -179,15 +179,15 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setStatusFilter("ALL")}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
               statusFilter === "ALL"
-                ? "bg-[#241F21] text-white"
-                : "bg-[#F2F3F4] text-[#5C5C5C] hover:text-[#241F21]"
+                ? "bg-[var(--theme-primary,#241F21)] text-white"
+                : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
             }`}
           >
             Todos ({leads.length})
@@ -202,8 +202,8 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
                 onClick={() => setStatusFilter(st)}
                 className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                   statusFilter === st
-                    ? "bg-[#241F21] text-white"
-                    : "bg-[#F2F3F4] text-[#5C5C5C] hover:text-[#241F21]"
+                    ? "bg-[var(--theme-primary,#241F21)] text-white"
+                    : "bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-text-secondary,#5C5C5C)] hover:text-[var(--theme-on-surface,#241F21)]"
                 }`}
               >
                 {LEAD_STATUS_META[st]?.label ?? st} ({count})
@@ -218,71 +218,79 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar cliente, empresa ou máquina..."
-            className="w-56 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] px-3 py-1.5 text-sm text-[#241F21] focus:border-[#F58321] focus:bg-white focus:outline-none"
+            className="w-56 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1.5 text-sm text-[var(--theme-on-surface,#241F21)] focus:border-[var(--theme-action,#F58321)] focus:bg-white focus:outline-none"
           />
           <a
             href={exportHref}
-            className="rounded-md border border-[#241F21] bg-[#241F21] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2E282A]"
+            className="rounded-md border border-[var(--theme-primary,#241F21)] bg-[var(--theme-primary,#241F21)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2E282A]"
           >
             Exportar CSV ↓
           </a>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white">
+      <div className="overflow-x-auto rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white">
         {filteredLeads.length === 0 ? (
-          <p className="p-8 text-center text-sm text-[#5C5C5C]">
+          <p className="p-8 text-center text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
             Nenhum lead encontrado para este filtro.
           </p>
         ) : (
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4]">
+            <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]">
               <tr>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Data / Contato
                 </th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Empresa / Interesse
                 </th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Mensagem & Notas
                 </th>
-                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+                <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                   Status / Ações
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D4D6D9]">
+            <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
               {filteredLeads.map((lead) => {
                 const statusStyle =
                   LEAD_STATUS_META[lead.status]?.cls ??
-                  "border-[#D4D6D9] bg-[#F2F3F4] text-[#241F21]";
+                  "border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-on-surface,#241F21)]";
                 const waUrl = buildLeadWhatsappUrl(lead.phone);
                 return (
-                  <tr key={lead.id} className="hover:bg-[#F2F3F4]/60">
+                  <tr key={lead.id} className="hover:bg-[var(--theme-surface-alt,#F2F3F4)]/60">
                     <td className="px-4 py-3">
                       <p className="text-[11px] font-medium text-[#8C8789] tabular-nums">
                         {formatDateTime(lead.createdAt)}
                       </p>
-                      <p className="font-semibold text-[#241F21]">{lead.name}</p>
-                      <p className="text-xs text-[#5C5C5C]">{lead.email}</p>
+                      <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
+                        {lead.name}
+                      </p>
+                      <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                        {lead.email}
+                      </p>
                       {lead.phone ? (
-                        <p className="text-xs font-medium text-[#A34C00] tabular-nums">
+                        <p className="text-xs font-medium text-[var(--theme-action,#A34C00)] tabular-nums">
                           {lead.phone}
                         </p>
                       ) : null}
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <p className="font-medium text-[#241F21]">{lead.company || "—"}</p>
+                      <p className="font-medium text-[var(--theme-on-surface,#241F21)]">
+                        {lead.company || "—"}
+                      </p>
                       {lead.product?.name ? (
-                        <span className="mt-1 inline-block rounded bg-[#F58321]/15 px-2 py-0.5 font-semibold text-[#A34C00]">
+                        <span className="mt-1 inline-block rounded bg-[var(--theme-action,#F58321)]/15 px-2 py-0.5 font-semibold text-[var(--theme-action,#A34C00)]">
                           {lead.product.name}
                         </span>
                       ) : (
-                        <span className="text-[#5C5C5C]">{lead.originPath || lead.source}</span>
+                        <span className="text-[var(--theme-text-secondary,#5C5C5C)]">
+                          {lead.originPath || lead.source}
+                        </span>
                       )}
                     </td>
-                    <td className="max-w-md px-4 py-3 text-xs leading-relaxed text-[#5C5C5C]">
+                    <td className="max-w-md px-4 py-3 text-xs leading-relaxed text-[var(--theme-text-secondary,#5C5C5C)]">
                       <p className="line-clamp-2">{lead.message}</p>
                       {lead.notes ? (
                         <p className="mt-1 rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
@@ -308,13 +316,13 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
                           <button
                             type="button"
                             onClick={() => openLeadDrawer(lead)}
-                            className="rounded bg-[#241F21] px-2 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
+                            className="rounded bg-[var(--theme-primary,#241F21)] px-2 py-1 text-[11px] font-semibold text-white hover:bg-[#2E282A]"
                           >
                             Detalhes & Notas
                           </button>
                           <a
                             href={`mailto:${lead.email}`}
-                            className="rounded border border-[#D4D6D9] px-2 py-1 text-[11px] font-medium text-[#241F21] hover:border-[#F58321]"
+                            className="rounded border border-[var(--theme-outline,#D4D6D9)] px-2 py-1 text-[11px] font-medium text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)]"
                           >
                             E-mail
                           </a>
@@ -338,12 +346,12 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
           </table>
         )}
         {nextCursor ? (
-          <div className="border-t border-[#D4D6D9] bg-[#F9F9FA] px-5 py-3 text-center">
+          <div className="border-t border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] px-5 py-3 text-center">
             <button
               type="button"
               disabled={isLoadingMore}
               onClick={() => void handleLoadMore()}
-              className="rounded-md border border-[#D4D6D9] bg-white px-4 py-1.5 text-xs font-semibold text-[#241F21] hover:border-[#F58321] disabled:opacity-60"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:border-[var(--theme-action,#F58321)] disabled:opacity-60"
             >
               {isLoadingMore ? "Carregando..." : "Carregar mais leads"}
             </button>
@@ -360,9 +368,9 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
           aria-label={`Detalhes do lead ${selectedLead.name}`}
         >
           <div className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D4D6D9] bg-[#241F21] px-6 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-6 py-4 text-white">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
                   Atendimento Comercial
                 </p>
                 <h2 className="font-display text-xl font-bold uppercase">{selectedLead.name}</h2>
@@ -378,7 +386,7 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
 
             <form onSubmit={handleSaveDetails} className="flex flex-1 flex-col overflow-hidden">
               <div className="flex-1 space-y-4 overflow-y-auto p-6 text-sm">
-                <div className="space-y-1 rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4 text-xs">
+                <div className="space-y-1 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4 text-xs">
                   <p>
                     <strong>Recebido em:</strong> {formatDateTime(selectedLead.createdAt)}
                   </p>
@@ -404,22 +412,22 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <p className="text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Mensagem do cliente
                   </p>
-                  <p className="mt-1 whitespace-pre-line rounded-md border border-[#D4D6D9] bg-white p-3 text-sm text-[#241F21]">
+                  <p className="mt-1 whitespace-pre-line rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white p-3 text-sm text-[var(--theme-on-surface,#241F21)]">
                     {selectedLead.message}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Status do Funil
                   </label>
                   <select
                     value={statusDraft}
                     onChange={(e) => setStatusDraft(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21]"
+                    className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
                   >
                     {LEAD_STATUS_OPTIONS.map((st) => (
                       <option key={st} value={st}>
@@ -430,7 +438,7 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+                  <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                     Anotações Internas do Atendimento
                   </label>
                   <textarea
@@ -438,23 +446,23 @@ export function LeadsManager({ initialLeads }: { initialLeads: LeadRow[] }) {
                     value={notesDraft}
                     onChange={(e) => setNotesDraft(e.target.value)}
                     placeholder="Registre retornos, proposta enviada, prazo ou observações técnicas..."
-                    className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21]"
+                    className="mt-1 w-full rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#D4D6D9] bg-[#F2F3F4] px-6 py-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setSelectedLead(null)}
-                  className="rounded-md border border-[#D4D6D9] bg-white px-4 py-2 text-xs font-semibold text-[#241F21]"
+                  className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-4 py-2 text-xs font-semibold text-[var(--theme-on-surface,#241F21)]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-md bg-[#F58321] px-5 py-2 text-xs font-bold uppercase text-[#241F21] disabled:opacity-60"
+                  className="rounded-md bg-[var(--theme-action,#F58321)] px-5 py-2 text-xs font-bold uppercase text-[var(--theme-on-action,#241F21)] disabled:opacity-60"
                 >
                   {isSaving ? "Salvando..." : "Salvar Atendimento"}
                 </button>

@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { ThemeKey } from "@/modules/themes/registry";
 
 export const FONT_PRESETS = [
+  "rkspace-geometric",
   "industrial-condensed",
   "clean-modern",
   "editorial-sans",
@@ -11,6 +12,7 @@ export const FONT_PRESETS = [
 export type FontPreset = (typeof FONT_PRESETS)[number];
 
 export const FONT_PRESET_LABELS: Record<FontPreset, string> = {
+  "rkspace-geometric": "RKSpace Geométrica (Sora + Inter)",
   "industrial-condensed": "Industrial Condensada (Barlow Condensed + Inter)",
   "clean-modern": "Corporativa Limpa (Wix Madefor + Instrument Sans)",
   "editorial-sans": "Editorial Moderna (Inter + Instrument Sans)",
@@ -82,6 +84,27 @@ export interface ResolvedThemeTokens {
 }
 
 export const DEFAULT_THEME_TOKENS: Record<ThemeKey, ResolvedThemeTokens> = {
+  "rkspace-saas": {
+    primary: "#11182E",
+    onPrimary: "#FFFFFF",
+    primaryContainer: "#1B2547",
+    onPrimaryContainer: "#FFFFFF",
+    action: "#2563EB",
+    onAction: "#FFFFFF",
+    accent: "#6657E8",
+    onAccent: "#FFFFFF",
+    surface: "#FFFFFF",
+    onSurface: "#11182E",
+    surfaceAlt: "#F5F7FB",
+    outline: "#DCE3F1",
+    outlineSubtle: "#E8EDF7",
+    textSecondary: "#475569",
+    textMuted: "#64748B",
+    whatsapp: "#15803D",
+    onWhatsapp: "#FFFFFF",
+    fontPreset: "rkspace-geometric",
+    radiusPreset: "rounded",
+  },
   "industrial-default": {
     primary: "#241F21",
     onPrimary: "#FFFFFF",
@@ -169,6 +192,11 @@ export function resolveThemeTokens(themeKey: ThemeKey, rawTokens?: unknown): Res
 
 function fontVarsForPreset(preset: FontPreset): { display: string; sans: string } {
   switch (preset) {
+    case "rkspace-geometric":
+      return {
+        display: "var(--font-sora), sans-serif",
+        sans: "var(--font-inter), sans-serif",
+      };
     case "clean-modern":
       return {
         display: "var(--font-wix-madefor), sans-serif",
@@ -219,6 +247,8 @@ export function buildThemeCssVars(themeKey: ThemeKey, rawTokens?: unknown): Reco
     "--theme-on-action": resolved.onAction,
     "--theme-accent": resolved.accent,
     "--theme-on-accent": resolved.onAccent,
+    "--theme-cyan": "#22C6D8",
+    "--theme-gradient": `linear-gradient(135deg, ${resolved.action} 0%, ${resolved.accent} 100%)`,
     "--theme-surface": resolved.surface,
     "--theme-on-surface": resolved.onSurface,
     "--theme-surface-alt": resolved.surfaceAlt,

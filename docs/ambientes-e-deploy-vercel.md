@@ -1,4 +1,4 @@
-# Ambientes, Roteamento Multi-Tenant e Deploy na Vercel — Moinho CMS
+# Ambientes, Roteamento Multi-Tenant e Deploy na Vercel — RKSpace
 
 Este guia detalha como operar o sistema nos **3 ambientes** (**Local**, **Homologação** e **Produção**) usando a arquitetura híbrida de domínios (path, subdomínio e domínio próprio) e o portal **`/backoffice`** do Super Admin.
 
@@ -8,7 +8,7 @@ Este guia detalha como operar o sistema nos **3 ambientes** (**Local**, **Homolo
 
 O servidor resolve cada tenant automaticamente em `src/proxy.ts` + `src/modules/tenants/resolve-tenant.ts` seguindo esta ordem de prioridade:
 
-1. **Path no domínio raiz (`https://moinhocrm.vercel.app/<slug>`):**
+1. **Path no domínio raiz (`https://rkspace.vercel.app/<slug>`):**
    - Funciona imediatamente no subdomínio gratuito `.vercel.app` (que não aceita wildcard `*.vercel.app`).
    - O `src/proxy.ts` valida se o primeiro segmento não é reservado (`admin`, `backoffice`, `api`, `equipamentos`, `conteudos`, `projetos`, `contato`, `preview`, `robots.txt`, `sitemap.xml`) e se corresponde a um `Tenant.slug` cadastrado, reescrevendo internamente e propagando `basePath`.
 2. **Domínio próprio (`https://empresa1.com.br`):**
@@ -49,15 +49,15 @@ O servidor resolve cada tenant automaticamente em `src/proxy.ts` + `src/modules/
 Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `homolog`):
 
 1. **Git & Domínio fixo na Vercel:**
-   - Em **Project Settings → Domains**, vincule um domínio fixo à branch `staging` (ex.: `moinhocrm-homolog.vercel.app`).
+   - Em **Project Settings → Domains**, vincule um domínio fixo à branch `staging` (ex.: `rkspace-homolog.vercel.app`).
 2. **Banco e Storage isolados (NUNCA compartilhar com Produção):**
    - Crie uma branch separada no **Neon Postgres** (`staging`) e um bucket S3/R2 exclusivo de homologação.
 3. **Variáveis no Environment `Preview` (ou Custom Environment `Staging`) da Vercel:**
    ```env
    APP_ENV=staging
-   APP_URL=https://moinhocrm-homolog.vercel.app
-   APP_ROOT_DOMAIN=moinhocrm-homolog.vercel.app
-   DEFAULT_TENANT_HOST=moinhocrm-homolog.vercel.app
+   APP_URL=https://rkspace-homolog.vercel.app
+   APP_ROOT_DOMAIN=rkspace-homolog.vercel.app
+   DEFAULT_TENANT_HOST=rkspace-homolog.vercel.app
    VERCEL_DOMAINS_MODE=mock
    DATABASE_URL=<connection-string-neon-staging>
    JWT_SECRET=<segredo-32+-chars-homolog>
@@ -72,13 +72,13 @@ Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `
 
 ## 4. Ambiente de Produção (Vercel / Branch `main`)
 
-### Fase A — Usando `moinhocrm.vercel.app` (Modo Path `/empresa1`)
+### Fase A — Usando `rkspace.vercel.app` (Modo Path `/empresa1`)
 1. **Variáveis no Environment `Production` da Vercel:**
    ```env
    APP_ENV=production
-   APP_URL=https://moinhocrm.vercel.app
-   APP_ROOT_DOMAIN=moinhocrm.vercel.app
-   DEFAULT_TENANT_HOST=moinhocrm.vercel.app
+   APP_URL=https://rkspace.vercel.app
+   APP_ROOT_DOMAIN=rkspace.vercel.app
+   DEFAULT_TENANT_HOST=rkspace.vercel.app
    VERCEL_DOMAINS_MODE=live
    VERCEL_API_TOKEN=<token-da-conta-vercel>
    VERCEL_PROJECT_ID=<id-do-projeto-vercel>
@@ -88,20 +88,20 @@ Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `
    S3_BUCKET=<bucket-producao>
    ```
 2. Os clientes criados via `/backoffice` já entram no ar imediatamente em:
-   - `https://moinhocrm.vercel.app/empresa1`
-   - `https://moinhocrm.vercel.app/empresa2`
+   - `https://rkspace.vercel.app/empresa1`
+   - `https://rkspace.vercel.app/empresa2`
 3. Caso um cliente compre um domínio próprio no **Registro.br** (`empresa1.com.br`), ele (ou o Super Admin) cadastra o domínio no painel, copia os registros `A` (`76.76.21.21`) / `CNAME` (`cname.vercel-dns.com`) / `TXT _vercel`, aplica na zona DNS do Registro.br e clica em **Verificar DNS**. A Vercel emite o certificado HTTPS automaticamente.
 
-### Fase B — Migração futura para o Domínio Próprio do SaaS (`sistemasaas.com.br`)
-Quando o domínio oficial da plataforma for comprado (ex.: `sistemasaas.com.br`):
-1. Adicione `sistemasaas.com.br` e o wildcard `*.sistemasaas.com.br` em **Vercel → Project Settings → Domains** (apontando o DNS do domínio na Vercel / Registro.br conforme instruído pela Vercel).
+### Fase B — Migração futura para o Domínio Próprio da RKSpace (`rkspace.com.br`)
+Quando o domínio oficial da plataforma estiver ativo (ex.: `rkspace.com.br`):
+1. Adicione `rkspace.com.br` e o wildcard `*.rkspace.com.br` em **Vercel → Project Settings → Domains** (apontando o DNS do domínio na Vercel / Registro.br conforme instruído pela Vercel).
 2. Atualize apenas 3 variáveis de ambiente em Produção na Vercel e faça Redeploy:
    ```env
-   APP_URL=https://sistemasaas.com.br
-   APP_ROOT_DOMAIN=sistemasaas.com.br
-   DEFAULT_TENANT_HOST=sistemasaas.com.br
+   APP_URL=https://rkspace.com.br
+   APP_ROOT_DOMAIN=rkspace.com.br
+   DEFAULT_TENANT_HOST=rkspace.com.br
    ```
-3. A partir desse momento, todos os tenants passam a funcionar automaticamente em `https://empresa1.sistemasaas.com.br`, mantendo compatibilidade com `/empresa1` e com os domínios próprios (`empresa1.com.br`).
+3. A partir desse momento, todos os tenants passam a funcionar automaticamente em `https://empresa1.rkspace.com.br`, mantendo compatibilidade com `/empresa1` e com os domínios próprios (`empresa1.com.br`).
 
 ---
 
@@ -110,7 +110,7 @@ Quando o domínio oficial da plataforma for comprado (ex.: `sistemasaas.com.br`)
 - **Acesso independente do Super Admin:** `/backoffice/login` (`POST /api/backoffice/auth/login`), exclusivo para usuários com `User.isPlatformAdmin = true`. Super Admins operam com `SessionScope.PLATFORM` (`activeTenantId = null`) e **não possuem vínculos `Membership` em tenants**.
 - **Provisionamento e CRUD completo de clientes:** em `/backoffice/tenants`, cadastre empresa, slug e administrador inicial. Em `/backoffice/tenants/[id]`, o Super Admin edita dados (inclusive `slug`, `locale` e `timezone`), gerencia domínios DNS, realiza CRUD completo dos usuários do tenant e pode excluir o tenant permanentemente digitando o `confirmSlug`.
 - **Modo Suporte auditado:** ao acionar **"Acessar Admin em Modo Suporte"** em `/backoffice/tenants/[id]`, a sessão muda temporariamente para `SessionScope.PLATFORM_IMPERSONATION` sem criar `Membership`, abrindo `/<slug>/admin` com banner laranja de suporte e botão para encerrar e retornar ao `/backoffice`.
-- **Acesso exclusivo de `/admin` por empresa/domínio:** o `/admin` na raiz da plataforma (`https://moinhocrm.vercel.app/admin` ou `http://localhost:3000/admin`) exibe apenas tela neutra orientando acesso via `/<slug>/admin`, `<slug>.dominio/admin` ou `<dominio-proprio>/admin`. Login e sessão validam estritamente `session.activeTenantId === requestTenant.tenantId`.
+- **Acesso exclusivo de `/admin` por empresa/domínio:** o `/admin` na raiz da plataforma (`https://rkspace.vercel.app/admin` ou `http://localhost:3000/admin`) exibe apenas tela neutra orientando acesso via `/<slug>/admin`, `<slug>.dominio/admin` ou `<dominio-proprio>/admin`. Login e sessão validam estritamente `session.activeTenantId === requestTenant.tenantId`.
 - **Leads Comerciais do SaaS:** em `/backoffice/leads`, o Super Admin acompanha todas as solicitações recebidas pela página de venda do SaaS na raiz (`/`), registra notas/status e pode acionar **"+ Provisionar Tenant"** com os dados pré-preenchidos.
 
 ---
@@ -131,13 +131,13 @@ Ao publicar em **Homologação** (`staging`) e depois em **Produção** (`main`)
    - `db:migrate-moinhomaquinas`: renomeia `slug: "moinho"` → `"moinhomaquinas"` e remove vínculos de `Domain` em hosts raiz da plataforma.
    - `db:detach-superadmin-memberships`: remove vínculos `Membership` residuais de contas `User.isPlatformAdmin = true` e reseta sessões `PLATFORM`.
 3. **Smoke test pós-deploy:**
-   - `https://moinhocrm.vercel.app/` → exibe a **Página de Venda do MoinhoCMS**.
-   - `https://moinhocrm.vercel.app/admin` → bloqueado com tela neutra exigindo `/<slug>/admin` ou domínio próprio.
-   - `https://moinhocrm.vercel.app/moinhomaquinas` → exibe o **site completo da Moinho Máquinas**.
-   - `https://moinhocrm.vercel.app/moinhomaquinas/admin/login` → autentica apenas usuários vinculados ao tenant `moinhomaquinas` (rejeita usuários de outras empresas e Super Admins).
-   - `https://moinhocrm.vercel.app/backoffice/login` → autentica o Super Admin independente para CRUD de tenants e usuários.
-   - `https://moinhocrm.vercel.app/moinho` → redireciona com HTTP `308` para `/moinhomaquinas`.
-   - `https://moinhocrm.vercel.app/robots.txt` e `/sitemap.xml` → retornam SEO da raiz SaaS; `/moinhomaquinas/robots.txt` e `/moinhomaquinas/sitemap.xml` retornam SEO do tenant.
+   - `https://rkspace.vercel.app/` → exibe a **Landing Page da RKSpace**.
+   - `https://rkspace.vercel.app/admin` → bloqueado com tela neutra exigindo `/<slug>/admin` ou domínio próprio.
+   - `https://rkspace.vercel.app/moinhomaquinas` → exibe o **site completo da Moinho Máquinas** (com tema industrial Grafite & Laranja).
+   - `https://rkspace.vercel.app/moinhomaquinas/admin/login` → autentica apenas usuários vinculados ao tenant `moinhomaquinas` no tema do tenant.
+   - `https://rkspace.vercel.app/backoffice/login` → autentica o Super Admin no tema RKSpace.
+   - `https://rkspace.vercel.app/moinho` → redireciona com HTTP `308` para `/moinhomaquinas`.
+   - `https://rkspace.vercel.app/robots.txt` e `/sitemap.xml` → retornam SEO da raiz RKSpace; `/moinhomaquinas/robots.txt` e `/moinhomaquinas/sitemap.xml` retornam SEO do tenant.
 
 ---
 
@@ -146,5 +146,25 @@ Ao publicar em **Homologação** (`staging`) e depois em **Produção** (`main`)
 - **Migration (`20261207163000_add_platform_settings_plans_error_logs`):** adiciona `PlatformSetting`, `PlatformPlan`, `enum ErrorLogLevel`, `SystemErrorLog`, `SiteSetting.themeTokens` e `SiteSetting.faviconMediaId`. Aplicar em Homologação e Produção com `npx prisma migrate deploy` e garantir seed inicial dos planos com `pnpm db:seed`.
 - **Dependência `fflate` (ADR-026):** biblioteca pure-JS sem acesso nativo para parsing seguro em memória de pacotes `.zip` no importador controlado (`/backoffice/importer`). Não exige variáveis de ambiente extras.
 - **Cron de Reciclagem Automática de Logs:** agendar `POST /api/internal/cron/recycle-error-logs` (ou `GET` para Vercel Cron) com header `Authorization: Bearer <CRON_SECRET>`, respeitando `errorLogAutoRecycleEnabled`, `errorLogRetentionDays` e `errorLogMaxRows` configurados em `/backoffice/settings`.
+
+---
+
+## 8. Fase 17 — Checklist de Alterações na Vercel para Cutover `moinhocrm` → `RKSpace`
+
+Ao publicar a Fase 17 na Vercel:
+1. **Projeto / Domínio Vercel (opcional se quiser mudar a URL gratuita):**
+   - Em **Project Settings → General → Project Name**, renomear de `moinhocrm` para `rkspace` (ou manter o projeto e atualizar em **Settings → Domains** adicionando `rkspace.vercel.app` / `rkspace.com.br` + `*.rkspace.com.br`).
+   - Se o nome/ID do projeto mudar ou criar um novo projeto, atualizar `VERCEL_PROJECT_ID` nas variáveis de ambiente.
+2. **Variáveis de Ambiente (`Production` e `Preview`):**
+   - `APP_URL`: atualizar de `https://moinhocrm.vercel.app` para `https://rkspace.vercel.app` (ou `https://rkspace.com.br`).
+   - `APP_ROOT_DOMAIN`: atualizar para `rkspace.vercel.app` (ou `rkspace.com.br`).
+   - `DEFAULT_TENANT_HOST`: atualizar para `rkspace.vercel.app` (ou `rkspace.com.br`).
+   - `SMTP_FROM` / `PLATFORM_LEAD_NOTIFICATION_EMAIL` (se configuradas): atualizar para o remetente/e-mail da marca RKSpace (ex.: `no-reply@rkspace.com.br`).
+3. **Banco de Dados (Neon / Vercel Postgres):**
+   - Executar `npx prisma migrate deploy` apontando para o banco de Homologação e depois para o de Produção para aplicar `20261207180000_rebrand_platform_rkspace` (que atualiza os defaults de `PlatformSetting` para `RKSpace` e tema `rkspace-saas` sem alterar nenhum dado dos tenants).
+   - Se a landing page já tiver sido salva manualmente no `/backoffice/landing` antes deste deploy, revisar ou clicar em **"Restaurar Padrões"** em `/backoffice/landing` para adotar os textos oficiais da RKSpace.
+4. **Sessões / Cookies:**
+   - Os cookies de autenticação passam a usar `rkspace_access` e `rkspace_refresh`. Usuários logados antes do deploy apenas farão novo login (tokens JWT antigos ainda são aceitos caso o cookie antigo seja enviado, e o logout limpa ambos).
+
 
 

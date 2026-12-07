@@ -28,6 +28,7 @@ export interface BuildPageMetadataInput {
   robotsIndex?: boolean;
   robotsFollow?: boolean;
   ogImageUrl?: string | null;
+  faviconUrl?: string | null;
   brandName?: string | null;
   type?: "website" | "article";
   googleSiteVerification?: string | null;
@@ -66,6 +67,7 @@ export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
       title: input.title,
       description: input.description ?? undefined,
     },
+    ...(input.faviconUrl ? { icons: { icon: input.faviconUrl } } : {}),
     ...(input.googleSiteVerification
       ? { verification: { google: input.googleSiteVerification } }
       : {}),

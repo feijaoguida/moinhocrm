@@ -93,7 +93,11 @@ export function ThemeTokensEditor({
               <div className="flex items-center gap-2 rounded border border-[#D4D6D9] bg-white px-2 py-1.5">
                 <input
                   type="color"
-                  value={/^#[0-9A-Fa-f]{6}$/.test(currentValue) ? currentValue : "#241F21"}
+                  value={
+                    /^#[0-9A-Fa-f]{6}$/.test(currentValue)
+                      ? currentValue
+                      : presetDefaults[field.key]
+                  }
                   onChange={(e) => updateField(field.key, e.target.value.toUpperCase())}
                   className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
                   aria-label={field.label}

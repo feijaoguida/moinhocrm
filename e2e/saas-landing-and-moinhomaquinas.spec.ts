@@ -8,13 +8,13 @@ test.describe("SaaS Root Landing Page & /moinhomaquinas Migration Flow", () => {
     page,
     request,
   }) => {
-    // 1. Root serves the MoinhoCMS SaaS landing page
+    // 1. Root serves the RKSpace SaaS landing page
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Seu site industrial e catálogo técnico/i }),
+      page.getByRole("heading", { name: /Seu site profissional\. Com autonomia para evoluir\./i }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: /Planos estruturados sob consulta/i }),
+      page.getByRole("heading", { name: /Formatos preparados para acompanhar o crescimento/i }),
     ).toBeVisible();
 
     // 2. Legacy /moinho redirects permanently (308) to /moinhomaquinas
@@ -25,9 +25,12 @@ test.describe("SaaS Root Landing Page & /moinhomaquinas Migration Flow", () => {
     // 3. Clicking live demo CTA opens /moinhomaquinas and preserves basePath on navigation
     await page.getByRole("link", { name: /Ver Demo ao Vivo/i }).click();
     await expect(page).toHaveURL(/\/moinhomaquinas$/);
-    await expect(page.getByRole("link", { name: "Equipamentos" }).first()).toBeVisible();
+    const equipamentosLink = page
+      .getByRole("navigation", { name: "Navegação principal" })
+      .getByRole("link", { name: "Equipamentos", exact: true });
+    await expect(equipamentosLink).toBeVisible();
 
-    await page.getByRole("link", { name: "Equipamentos" }).first().click();
+    await equipamentosLink.click();
     await expect(page).toHaveURL(/\/moinhomaquinas\/equipamentos$/);
     await expect(page.getByRole("heading", { name: /Catálogo de Equipamentos/i })).toBeVisible();
 
@@ -45,7 +48,7 @@ test.describe("SaaS Root Landing Page & /moinhomaquinas Migration Flow", () => {
     await page.selectOption("#saas-lead-plan", "professional");
     await page.fill(
       "#saas-lead-message",
-      "Queremos agendar uma demonstração do MoinhoCMS para nosso catálogo industrial.",
+      "Queremos agendar uma demonstração da RKSpace para nosso site e catálogo.",
     );
     await page.check("#saas-lead-consent");
     await page.click('button:has-text("Quero agendar minha demonstração")');

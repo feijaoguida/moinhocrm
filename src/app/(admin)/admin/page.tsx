@@ -82,7 +82,7 @@ async function AdminDashboardContent() {
       label: "Páginas",
       value: totalPages,
       hint: `${publishedPages} publicadas no ar`,
-      badgeBg: "bg-[#F58321]/15 text-[#A34C00]",
+      badgeBg: "bg-[var(--theme-action,#F58321)]/15 text-[var(--theme-action,#A34C00)]",
       tag: "CMS",
       requiredAny: ["pages.read"],
     },
@@ -91,7 +91,7 @@ async function AdminDashboardContent() {
       label: "Equipamentos",
       value: totalProducts,
       hint: "Catálogo industrial",
-      badgeBg: "bg-[#241F21]/10 text-[#241F21]",
+      badgeBg: "bg-[var(--theme-primary,#241F21)]/10 text-[var(--theme-on-surface,#241F21)]",
       tag: "CATÁLOGO",
       requiredAny: ["products.read", "products.manage"],
     },
@@ -225,10 +225,10 @@ async function AdminDashboardContent() {
           <Link
             key={kpi.href}
             href={kpi.href}
-            className="group rounded-lg border border-[#D4D6D9] bg-white p-5 transition-all hover:border-[#F58321] hover:shadow-sm"
+            className="group rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5 transition-all hover:border-[var(--theme-action,#F58321)] hover:shadow-sm"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#5C5C5C]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-text-secondary,#5C5C5C)]">
                 {kpi.label}
               </span>
               <span
@@ -237,21 +237,21 @@ async function AdminDashboardContent() {
                 {kpi.tag}
               </span>
             </div>
-            <p className="mt-2 font-display text-4xl font-bold text-[#241F21] tabular-nums">
+            <p className="mt-2 font-display text-4xl font-bold text-[var(--theme-on-surface,#241F21)] tabular-nums">
               {kpi.value}
             </p>
-            <p className="mt-1 flex items-center justify-between text-xs text-[#5C5C5C]">
+            <p className="mt-1 flex items-center justify-between text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
               <span>{kpi.hint}</span>
-              <span className="font-semibold text-[#A34C00] transition-transform group-hover:translate-x-0.5">
+              <span className="font-semibold text-[var(--theme-action,#A34C00)] transition-transform group-hover:translate-x-0.5">
                 Abrir →
               </span>
             </p>
           </Link>
         ))}
 
-        <div className="rounded-lg border border-[#3E3739] bg-[#241F21] p-5 text-white">
+        <div className="rounded-lg border border-[#3E3739] bg-[var(--theme-primary,#241F21)] p-5 text-white">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#F58321]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--theme-action,#F58321)]">
               Ambiente & Acesso
             </span>
             <span className="rounded-full bg-[#2E282A] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
@@ -268,17 +268,17 @@ async function AdminDashboardContent() {
       </section>
 
       {/* Operational Pendencies */}
-      <section className="rounded-lg border border-[#D4D6D9] bg-white p-6">
+      <section className="rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-6">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-bold uppercase text-[#241F21]">
+            <h2 className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
               Pendências Operacionais
             </h2>
-            <p className="text-xs text-[#5C5C5C]">
+            <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
               Itens que merecem atenção editorial ou comercial antes de impactar conversões.
             </p>
           </div>
-          <span className="rounded-full bg-[#F2F3F4] px-3 py-1 text-xs font-bold text-[#241F21]">
+          <span className="rounded-full bg-[var(--theme-surface-alt,#F2F3F4)] px-3 py-1 text-xs font-bold text-[var(--theme-on-surface,#241F21)]">
             {pendencies.length} alerta(s)
           </span>
         </div>
@@ -288,7 +288,7 @@ async function AdminDashboardContent() {
             Tudo em dia! Nenhuma pendência crítica detectada no momento.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-[#D4D6D9] rounded-md border border-[#D4D6D9]">
+          <ul className="mt-4 divide-y divide-[var(--theme-outline,#D4D6D9)] rounded-md border border-[var(--theme-outline,#D4D6D9)]">
             {pendencies.map((item) => (
               <li key={item.label} className="flex items-center justify-between gap-4 px-4 py-3">
                 <div className="flex items-center gap-3">
@@ -301,11 +301,13 @@ async function AdminDashboardContent() {
                   >
                     {item.count}
                   </span>
-                  <span className="text-sm font-medium text-[#241F21]">{item.label}</span>
+                  <span className="text-sm font-medium text-[var(--theme-on-surface,#241F21)]">
+                    {item.label}
+                  </span>
                 </div>
                 <Link
                   href={item.href}
-                  className="shrink-0 text-xs font-semibold text-[#A34C00] hover:underline"
+                  className="shrink-0 text-xs font-semibold text-[var(--theme-action,#A34C00)] hover:underline"
                 >
                   Resolver →
                 </Link>
@@ -316,10 +318,12 @@ async function AdminDashboardContent() {
       </section>
 
       {/* Quick Actions */}
-      <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
+      <section className="space-y-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-6">
         <div>
-          <h2 className="font-display text-xl font-bold uppercase text-[#241F21]">Ações Rápidas</h2>
-          <p className="text-xs text-[#5C5C5C]">
+          <h2 className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
+            Ações Rápidas
+          </h2>
+          <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
             Atalhos diretos para as tarefas mais frequentes do seu papel.
           </p>
         </div>
@@ -332,19 +336,27 @@ async function AdminDashboardContent() {
                 href={action.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4 transition-colors hover:border-[#F58321] hover:bg-white"
+                className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4 transition-colors hover:border-[var(--theme-action,#F58321)] hover:bg-white"
               >
-                <p className="text-sm font-bold text-[#241F21]">{action.title} ↗</p>
-                <p className="mt-1 text-xs text-[#5C5C5C]">{action.description}</p>
+                <p className="text-sm font-bold text-[var(--theme-on-surface,#241F21)]">
+                  {action.title} ↗
+                </p>
+                <p className="mt-1 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                  {action.description}
+                </p>
               </a>
             ) : (
               <Link
                 key={action.href}
                 href={action.href}
-                className="rounded-md border border-[#D4D6D9] bg-[#F2F3F4] p-4 transition-colors hover:border-[#F58321] hover:bg-white"
+                className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] p-4 transition-colors hover:border-[var(--theme-action,#F58321)] hover:bg-white"
               >
-                <p className="text-sm font-bold text-[#241F21]">{action.title} →</p>
-                <p className="mt-1 text-xs text-[#5C5C5C]">{action.description}</p>
+                <p className="text-sm font-bold text-[var(--theme-on-surface,#241F21)]">
+                  {action.title} →
+                </p>
+                <p className="mt-1 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                  {action.description}
+                </p>
               </Link>
             ),
           )}
@@ -353,43 +365,47 @@ async function AdminDashboardContent() {
 
       {/* Recent Activity (Audit Log) */}
       {canAudit ? (
-        <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
+        <section className="space-y-4 rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-6">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-xl font-bold uppercase text-[#241F21]">
+              <h2 className="font-display text-xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
                 Atividades Recentes
               </h2>
-              <p className="text-xs text-[#5C5C5C]">
+              <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                 Últimas ações registradas na trilha de auditoria deste tenant.
               </p>
             </div>
             <Link
               href={withAdminPath(basePath, "/audit")}
-              className="text-xs font-semibold text-[#A34C00] hover:underline"
+              className="text-xs font-semibold text-[var(--theme-action,#A34C00)] hover:underline"
             >
               Ver auditoria completa →
             </Link>
           </div>
 
           {recentLogs.length === 0 ? (
-            <p className="text-xs text-[#5C5C5C]">Nenhuma atividade registrada ainda.</p>
+            <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+              Nenhuma atividade registrada ainda.
+            </p>
           ) : (
-            <ul className="divide-y divide-[#D4D6D9] text-xs">
+            <ul className="divide-y divide-[var(--theme-outline,#D4D6D9)] text-xs">
               {recentLogs.map((log) => (
                 <li
                   key={log.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#241F21] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+                    <span className="rounded bg-[var(--theme-primary,#241F21)] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                       {log.action}
                     </span>
-                    <span className="font-medium text-[#241F21]">
+                    <span className="font-medium text-[var(--theme-on-surface,#241F21)]">
                       {log.actorUser?.name ?? "Sistema"}
                     </span>
-                    <span className="text-[#5C5C5C]">em {log.resource}</span>
+                    <span className="text-[var(--theme-text-secondary,#5C5C5C)]">
+                      em {log.resource}
+                    </span>
                   </div>
-                  <span className="font-mono text-[11px] text-[#5C5C5C]">
+                  <span className="font-mono text-[11px] text-[var(--theme-text-secondary,#5C5C5C)]">
                     {log.createdAt.toLocaleString("pt-BR")}
                   </span>
                 </li>

@@ -131,12 +131,12 @@ export function UsersManager({
       {canManage ? (
         <form
           onSubmit={handleCreate}
-          className="rounded-lg border border-[#D4D6D9] bg-white p-5 shadow-2xs"
+          className="rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white p-5 shadow-2xs"
         >
-          <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+          <h2 className="font-display text-lg font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             Adicionar Usuário ao Tenant
           </h2>
-          <p className="mt-1 text-xs text-[#5C5C5C]">
+          <p className="mt-1 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
             Crie um novo operador ou vincule um usuário existente com papel RBAC específico.
           </p>
 
@@ -146,7 +146,7 @@ export function UsersManager({
               placeholder="Nome completo *"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
             />
             <input
               required
@@ -154,7 +154,7 @@ export function UsersManager({
               placeholder="E-mail corporativo *"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
             />
             <input
               required
@@ -163,13 +163,13 @@ export function UsersManager({
               placeholder="Senha inicial (min 8 chars) *"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
             />
             <select
               aria-label="Papel do usuário"
               value={roleId}
               onChange={(e) => setRoleId(e.target.value)}
-              className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm text-[#241F21]"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-white px-3 py-2 text-sm text-[var(--theme-on-surface,#241F21)]"
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -183,7 +183,7 @@ export function UsersManager({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+              className="rounded-md bg-[var(--theme-action,#F58321)] px-4 py-2 text-xs font-bold uppercase tracking-wide text-[var(--theme-on-action,#241F21)] hover:opacity-90 disabled:opacity-60"
             >
               {isSubmitting ? "Criando..." : "+ Adicionar usuário"}
             </button>
@@ -191,16 +191,16 @@ export function UsersManager({
         </form>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-[#D4D6D9] bg-white shadow-2xs">
-        <div className="border-b border-[#D4D6D9] bg-[#F2F3F4] px-5 py-3">
-          <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
+      <div className="overflow-hidden rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-white shadow-2xs">
+        <div className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-5 py-3">
+          <h2 className="font-display text-base font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             Equipe do Tenant ({members.length})
           </h2>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#D4D6D9] bg-[#F9F9FA] text-xs uppercase text-[#5C5C5C]">
+            <thead className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[#F9F9FA] text-xs uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
               <tr>
                 <th className="px-4 py-3">Usuário</th>
                 <th className="px-4 py-3">Papel</th>
@@ -209,21 +209,23 @@ export function UsersManager({
                 {canManage ? <th className="px-4 py-3 text-right">Ações</th> : null}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D4D6D9]">
+            <tbody className="divide-y divide-[var(--theme-outline,#D4D6D9)]">
               {members.map((member) => {
                 const isSelf = member.user.id === currentUserId;
                 return (
                   <tr key={member.id} className="hover:bg-[#F9F9FA]">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#241F21]">
+                      <p className="font-semibold text-[var(--theme-on-surface,#241F21)]">
                         {member.user.name}{" "}
                         {isSelf ? (
-                          <span className="ml-1 rounded bg-[#F2F3F4] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#5C5C5C]">
+                          <span className="ml-1 rounded bg-[var(--theme-surface-alt,#F2F3F4)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--theme-text-secondary,#5C5C5C)]">
                             Você
                           </span>
                         ) : null}
                       </p>
-                      <p className="text-xs text-[#5C5C5C]">{member.user.email}</p>
+                      <p className="text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                        {member.user.email}
+                      </p>
                     </td>
                     <td className="px-4 py-3">
                       {canManage ? (
@@ -233,7 +235,7 @@ export function UsersManager({
                           onChange={(e) =>
                             void handleUpdateMember(member.id, { roleId: e.target.value })
                           }
-                          className="rounded border border-[#D4D6D9] bg-white px-2.5 py-1 text-xs font-medium text-[#241F21]"
+                          className="rounded border border-[var(--theme-outline,#D4D6D9)] bg-white px-2.5 py-1 text-xs font-medium text-[var(--theme-on-surface,#241F21)]"
                         >
                           {roles.map((r) => (
                             <option key={r.id} value={r.id}>
@@ -242,7 +244,7 @@ export function UsersManager({
                           ))}
                         </select>
                       ) : (
-                        <span className="text-xs font-medium text-[#241F21]">
+                        <span className="text-xs font-medium text-[var(--theme-on-surface,#241F21)]">
                           {member.role.name}
                         </span>
                       )}
@@ -258,7 +260,7 @@ export function UsersManager({
                         {member.status === "ACTIVE" ? "Ativo" : member.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                    <td className="px-4 py-3 text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
                       {member.user.lastLoginAt
                         ? new Date(member.user.lastLoginAt).toLocaleString("pt-BR")
                         : "Nunca acessou"}

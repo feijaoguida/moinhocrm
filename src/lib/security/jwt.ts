@@ -1,8 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { getServerEnv } from "@/lib/env";
 
-const JWT_ISSUER = "moinhocms";
-const JWT_AUDIENCE = "moinhocms-admin";
+const JWT_ISSUER = "rkspace";
+const JWT_AUDIENCE = "rkspace-admin";
+const ACCEPTED_JWT_ISSUERS = ["rkspace", "moinhocms"];
+const ACCEPTED_JWT_AUDIENCES = ["rkspace-admin", "moinhocms-admin"];
 const ACCESS_TOKEN_EXPIRATION = "15m";
 
 export interface AccessTokenPayload {
@@ -58,8 +60,8 @@ export async function verifyAccessToken(
   try {
     const { payload } = await jwtVerify(token, key, {
       algorithms: ["HS256"],
-      issuer: JWT_ISSUER,
-      audience: JWT_AUDIENCE,
+      issuer: ACCEPTED_JWT_ISSUERS,
+      audience: ACCEPTED_JWT_AUDIENCES,
     });
 
     if (typeof payload.sub !== "string" || typeof payload.sid !== "string") {

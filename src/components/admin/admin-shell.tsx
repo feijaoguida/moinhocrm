@@ -1,10 +1,12 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { AdminSidebarNav } from "@/components/admin/admin-sidebar-nav";
 import { ExitSupportModeButton } from "@/components/admin/exit-support-mode-button";
 import { withTenantApiPath } from "@/lib/admin/paths";
 import type { AuthContext } from "@/modules/auth/types";
 import { getTenantSiteSettings } from "@/modules/seo/service";
 import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
+import { normalizeThemeKey, resolveTenantDefaultLogos } from "@/modules/themes/registry";
+import { buildThemeCssVars } from "@/modules/themes/tokens";
 
 interface AdminShellProps {
   auth: AuthContext;
@@ -28,12 +30,19 @@ export async function AdminShell({
 
   const resolvedBasePath = basePath ?? tenantCtx?.basePath ?? "";
   const siteHref = resolvedBasePath || "/";
+  const themeKey = normalizeThemeKey(settings.themeKey);
+  const themeCssVars = buildThemeCssVars(themeKey, settings.themeTokens);
+  const defaultLogos = resolveTenantDefaultLogos(themeKey, auth.tenantSlug);
   const logoUrl = settings.logoMediaId
     ? withTenantApiPath(resolvedBasePath, `/api/media/${settings.logoMediaId}`)
-    : null;
+    : defaultLogos.light;
 
   return (
-    <div className="flex min-h-screen bg-[#F2F3F4] text-[#241F21]">
+    <div
+      data-tenant-theme={themeKey}
+      style={themeCssVars as CSSProperties}
+      className="flex min-h-screen bg-[var(--theme-surface-alt,#F2F3F4)] text-[var(--theme-on-surface,#241F21)]"
+    >
       <AdminSidebarNav
         tenantName={auth.tenantName}
         userName={auth.name}
@@ -46,7 +55,7 @@ export async function AdminShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {auth.isImpersonating ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F58321] px-6 py-2 text-xs font-semibold text-[#241F21]">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-[var(--theme-action,#F58321)] px-6 py-2 text-xs font-semibold text-[var(--theme-on-action,#241F21)]">
             <span>
               Modo Suporte Super Admin — Operando no domínio <strong>{auth.tenantName}</strong> (
               {auth.tenantSlug})
@@ -55,23 +64,27 @@ export async function AdminShell({
           </div>
         ) : null}
 
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#D4D6D9] bg-white px-6 shadow-2xs">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] px-6 shadow-2xs">
           <div className="min-w-0">
-            <h1 className="truncate font-display text-xl font-bold uppercase tracking-tight text-[#241F21] md:text-2xl">
+            <h1 className="truncate font-display text-xl font-bold uppercase tracking-tight text-[var(--theme-on-surface,#241F21)] md:text-2xl">
               {title}
             </h1>
-            {description ? <p className="truncate text-xs text-[#5C5C5C]">{description}</p> : null}
+            {description ? (
+              <p className="truncate text-xs text-[var(--theme-text-secondary,#5C5C5C)]">
+                {description}
+              </p>
+            ) : null}
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden rounded-full border border-[#D4D6D9] bg-[#F2F3F4] px-2.5 py-1 text-xs font-medium text-[#5C5C5C] sm:inline-block">
+            <span className="hidden rounded-full border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)] px-2.5 py-1 text-xs font-medium text-[var(--theme-text-secondary,#5C5C5C)] sm:inline-block">
               {auth.tenantSlug}
             </span>
             <a
               href={siteHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-md border border-[#D4D6D9] bg-white px-3 py-1.5 text-xs font-semibold text-[#241F21] transition-colors hover:border-[#F58321] hover:bg-[#F2F3F4]"
+              className="rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] px-3 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] transition-colors hover:border-[var(--theme-action,#F58321)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
             >
               Ver site ↗
             </a>

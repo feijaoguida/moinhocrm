@@ -279,9 +279,9 @@ export function AdminSidebarNav({
   const logoutEndpoint = withTenantApiPath(basePath, "/api/auth/logout");
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[#241F21] text-white">
+    <div className="flex h-full flex-col justify-between bg-[var(--theme-primary,#241F21)] text-[var(--theme-on-primary,#FFFFFF)]">
       <div className="space-y-6 p-4">
-        <div className="flex items-center justify-between gap-3 border-b border-[#3E3739] pb-4">
+        <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
           <Link href={dashboardHref} className="flex items-center gap-3 min-w-0">
             {logoUrl ? (
               <div className="shrink-0 rounded bg-white p-1.5">
@@ -293,22 +293,24 @@ export function AdminSidebarNav({
                 />
               </div>
             ) : (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[#F58321] font-display text-sm font-extrabold text-[#241F21]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[var(--theme-action,#F58321)] font-display text-sm font-extrabold text-[var(--theme-on-action,#241F21)]">
                 {buildTenantMonogram(tenantName)}
               </span>
             )}
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[#F58321]">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[var(--theme-accent,#F58321)]">
                 {tenantName}
               </p>
-              <p className="text-xs font-semibold text-white">Painel CMS</p>
+              <p className="text-xs font-semibold text-[var(--theme-on-primary,#FFFFFF)]">
+                Painel Administrativo
+              </p>
             </div>
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded border border-[#3E3739] px-2 py-1 text-xs text-[#B8B5B7] lg:hidden"
+            className="rounded border border-white/20 px-2 py-1 text-xs text-white/80 lg:hidden"
             aria-label="Fechar menu"
           >
             ✕
@@ -318,7 +320,7 @@ export function AdminSidebarNav({
         <nav aria-label="Navegação administrativa" className="space-y-5">
           {visibleGroups.map((group) => (
             <div key={group.title} className="space-y-1.5">
-              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[#8C8789]">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-white/60">
                 {group.title}
               </p>
               <ul className="space-y-1">
@@ -331,11 +333,15 @@ export function AdminSidebarNav({
                         onClick={() => setMobileOpen(false)}
                         className={`flex items-center gap-2.5 rounded-md border-l-4 px-3 py-2 text-sm font-medium transition-colors ${
                           active
-                            ? "border-[#F58321] bg-[#2E282A] text-white"
-                            : "border-transparent text-[#D4D6D9] hover:bg-[#2E282A]/70 hover:text-white"
+                            ? "border-[var(--theme-accent,#F58321)] bg-white/15 text-[var(--theme-on-primary,#FFFFFF)]"
+                            : "border-transparent text-white/80 hover:bg-white/10 hover:text-white"
                         }`}
                       >
-                        <span className={active ? "text-[#F58321]" : "text-[#B8B5B7]"}>
+                        <span
+                          className={
+                            active ? "text-[var(--theme-accent,#F58321)]" : "text-white/70"
+                          }
+                        >
                           {item.icon}
                         </span>
                         <span>{item.label}</span>
@@ -349,12 +355,12 @@ export function AdminSidebarNav({
         </nav>
       </div>
 
-      <div className="space-y-2 border-t border-[#3E3739] p-4">
+      <div className="space-y-2 border-t border-white/15 p-4">
         <a
           href={siteHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex w-full items-center justify-between rounded-md border border-[#3E3739] bg-[#2E282A] px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[#F58321]"
+          className="flex w-full items-center justify-between rounded-md border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[var(--theme-accent,#F58321)]"
         >
           <span>Ver site público</span>
           <span aria-hidden="true">↗</span>
@@ -363,7 +369,7 @@ export function AdminSidebarNav({
         <div className="flex items-center justify-between gap-2 pt-1">
           <Link href={accountHref} className="min-w-0 hover:opacity-90" title="Minha conta">
             <p className="truncate text-xs font-semibold text-white">{userName}</p>
-            <p className="truncate text-[11px] text-[#B8B5B7]">{roleName} · Conta</p>
+            <p className="truncate text-[11px] text-white/70">{roleName} · Conta</p>
           </Link>
           <LogoutButton redirectTo={loginHref} logoutEndpoint={logoutEndpoint} />
         </div>
@@ -378,7 +384,7 @@ export function AdminSidebarNav({
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          className="inline-flex items-center gap-2 rounded-md border border-[#D4D6D9] bg-white px-3 py-1.5 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+          className="inline-flex items-center gap-2 rounded-md border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] px-3 py-1.5 text-xs font-semibold text-[var(--theme-on-surface,#241F21)] hover:bg-[var(--theme-surface-alt,#F2F3F4)]"
           aria-label="Abrir navegação administrativa"
         >
           <span aria-hidden="true">☰</span>
@@ -387,7 +393,7 @@ export function AdminSidebarNav({
       </div>
 
       {/* Desktop fixed left sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-[#3E3739] bg-[#241F21] lg:block">
+      <aside className="hidden w-64 shrink-0 border-r border-white/15 bg-[var(--theme-primary,#241F21)] lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">{navContent}</div>
       </aside>
 

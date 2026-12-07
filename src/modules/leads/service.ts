@@ -175,7 +175,7 @@ export async function submitPublicLead(
     if (recipient) {
       await sendLeadNotificationEmail({
         to: recipient,
-        brandName: settings?.brandName || "MoinhoCMS",
+        brandName: settings?.brandName || "RKSpace",
         leadName: data.name,
         leadEmail: data.email.toLowerCase(),
         leadPhone: data.phone,

@@ -126,53 +126,53 @@ export type SaasLandingContent = z.infer<typeof landingContentSchema>;
 export function getDefaultSaasLandingContent(): SaasLandingContent {
   return {
     hero: {
-      eyebrow: "Plataforma SaaS Multi-Tenant B2B",
-      title: "Seu site industrial e catálogo técnico B2B no ar com domínio próprio e SEO nativo",
+      eyebrow: "Criação e gestão de websites",
+      title: "Seu site profissional. Com autonomia para evoluir.",
       subtitle:
-        "Gerencie páginas com Page Builder visual, catálogo técnico sob consulta, cases, artigos, leads com LGPD e aceleração com IA — tudo em um painel multi-tenant seguro e rápido.",
-      primaryCtaLabel: "Agendar Demonstração",
-      secondaryCtaLabel: "Ver Demo ao Vivo",
+        "Crie, publique e gerencie o site da sua empresa em uma plataforma completa, com ferramentas visuais, gestão de conteúdos, catálogo de produtos, SEO técnico e inteligência artificial.",
+      primaryCtaLabel: "Solicitar demonstração",
+      secondaryCtaLabel: "Ver demo ao vivo",
       secondaryCtaHref: "/moinhomaquinas",
       pillars: [...SAAS_HERO_PILLARS],
     },
     featuresSection: {
-      eyebrow: "Recursos da Plataforma",
-      title: "Tudo o que sua operação B2B precisa para publicar, ranquear e gerar orçamentos",
+      eyebrow: "Sua empresa no controle",
+      title: "Sete pilares para construir e administrar sua presença digital",
       subtitle:
-        "Cada módulo do MoinhoCMS foi construído especificamente para empresas e indústrias que vendem soluções técnicas sob consulta — sem remendos de plugins nem dependência de terceiros para edições do dia a dia.",
+        "Com a RKSpace, você centraliza a criação e a administração do seu website em um único ambiente. Organize páginas, apresente produtos, publique conteúdos e receba oportunidades comerciais com autonomia.",
       items: SAAS_FEATURES.map((f) => ({ ...f, highlights: [...f.highlights] })),
     },
     showcaseSection: {
       eyebrow: "Vitrine Real em Produção",
-      title: "Navegue agora pelo site da Moinho Máquinas rodando dentro do MoinhoCMS",
+      title: "Explore sites reais operando com identidades próprias dentro da RKSpace",
       subtitle:
-        "Em vez de telas estáticas, teste uma operação industrial completa rodando na própria arquitetura multi-tenant da plataforma, com páginas do Page Builder, catálogo técnico, cases e formulário de orçamento.",
-      ctaLabel: "Abrir Site Demonstrativo →",
+        "Cada empresa possui seu próprio espaço digital, com cores, tipografia, páginas, catálogo e domínio independentes rodando na mesma infraestrutura gerenciada.",
+      ctaLabel: "Abrir demo ao vivo →",
       ctaHref: "/moinhomaquinas",
       links: SAAS_SHOWCASE_LINKS.map((l) => ({ ...l })),
-      routingEyebrow: "Roteamento Multi-Tenant Híbrido",
-      routingTitle: "Evolua do endereço imediato para o domínio próprio sem refazer o site",
+      routingEyebrow: "Seu espaço digital, sua identidade",
+      routingTitle: "Do espaço imediato na plataforma ao domínio próprio da sua marca",
       routingModes: SAAS_ROUTING_MODES.map((m) => ({ ...m })),
     },
     howItWorksSection: {
-      eyebrow: "Como Funciona",
-      title: "Do provisionamento ao domínio próprio em 3 passos diretos",
+      eyebrow: "Da criação à publicação",
+      title: "Como funciona a RKSpace em 4 passos diretos",
       steps: SAAS_ONBOARDING_STEPS.map((s) => ({ ...s })),
     },
     plansSection: {
-      eyebrow: "Formatos de Implantação",
-      title: "Planos estruturados sob consulta para cada estágio da operação",
+      eyebrow: "Planos e implantação",
+      title: "Formatos preparados para acompanhar o crescimento do seu negócio",
       subtitle:
-        "Sem checkout genérico ou surpresa de plugins. Cada formato é apresentado em demonstração técnica e provisionado no Backoffice sob medida para sua equipe.",
+        "Cada empresa recebe um espaço próprio configurado conforme o estágio da operação, com demonstração guiada e implantação assistida.",
     },
     faqSection: {
-      eyebrow: "Perguntas Frequentes",
-      title: "Dúvidas técnicas e comerciais sobre o MoinhoCMS",
+      eyebrow: "Perguntas frequentes",
+      title: "Dúvidas técnicas e comerciais sobre a RKSpace",
       items: SAAS_FAQ_ITEMS.map((item) => ({ ...item })),
     },
     footer: {
       description:
-        "Plataforma SaaS CMS multi-tenant desenvolvida para sites institucionais e catálogos técnicos B2B com domínio próprio, SEO técnico e governança editorial.",
+        "Seu negócio. Seu espaço digital. Plataforma SaaS completa para construir, administrar e evoluir a presença digital da sua empresa com autonomia.",
     },
   };
 }

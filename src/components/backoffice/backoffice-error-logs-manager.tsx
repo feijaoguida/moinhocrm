@@ -164,42 +164,53 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Abertos (Pendentes)</p>
-          <p className="mt-1 font-display text-3xl font-bold text-[#241F21]">
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+            Abertos (Pendentes)
+          </p>
+          <p className="mt-1 font-display text-3xl font-bold text-[var(--platform-on-surface,#11182E)]">
             {data.summary.openCount}
           </p>
         </div>
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
             Críticos / Erro Abertos
           </p>
           <p className="mt-1 font-display text-3xl font-bold text-red-700">
             {data.summary.fatalOpenCount}
           </p>
         </div>
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Últimas 24h</p>
-          <p className="mt-1 font-display text-3xl font-bold text-[#241F21]">
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+            Últimas 24h
+          </p>
+          <p className="mt-1 font-display text-3xl font-bold text-[var(--platform-on-surface,#11182E)]">
             {data.summary.last24hCount}
           </p>
         </div>
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Resolvidos</p>
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+            Resolvidos
+          </p>
           <p className="mt-1 font-display text-3xl font-bold text-emerald-700">
             {data.summary.resolvedCount}
           </p>
         </div>
       </div>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D6D9] bg-white p-4">
-        <div className="text-xs text-[#5C5C5C]">
-          <p className="font-semibold text-[#241F21]">Reciclagem &amp; Retenção de Logs</p>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+        <div className="text-xs text-[var(--platform-text-secondary,#475569)]">
+          <p className="font-semibold text-[var(--platform-on-surface,#11182E)]">
+            Reciclagem &amp; Retenção de Logs
+          </p>
           <p>
             Política atual: <strong>{data.summary.retentionDays} dias</strong> · Máx.{" "}
             <strong>{data.summary.maxRows}</strong> linhas · Cron automático:{" "}
             <strong>{data.summary.autoRecycleEnabled ? "Ativo" : "Pausado"}</strong> (
-            <Link href="/backoffice/settings" className="text-[#A34C00] underline">
+            <Link
+              href="/backoffice/settings"
+              className="text-[var(--platform-action,#2563EB)] underline"
+            >
               ajustar
             </Link>
             )
@@ -210,7 +221,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
             type="button"
             disabled={recycling}
             onClick={() => void handleRecycle("resolved")}
-            className="rounded border border-[#D4D6D9] px-3 py-1.5 text-xs font-semibold uppercase text-[#241F21] hover:bg-[#F2F3F4] disabled:opacity-50"
+            className="rounded border border-[var(--platform-outline,#DCE3F1)] px-3 py-1.5 text-xs font-semibold uppercase text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)] disabled:opacity-50"
           >
             Limpar resolvidos
           </button>
@@ -244,7 +255,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
         <select
           value={statusFilter}
           onChange={(e) => {
@@ -252,7 +263,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
             setStatusFilter(val);
             void refresh(val, levelFilter, sourceFilter, search);
           }}
-          className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+          className="rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
         >
           <option value="open">Abertos</option>
           <option value="resolved">Resolvidos</option>
@@ -265,7 +276,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
             setLevelFilter(e.target.value);
             void refresh(statusFilter, e.target.value, sourceFilter, search);
           }}
-          className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+          className="rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
         >
           <option value="">Todos os níveis</option>
           <option value="FATAL">FATAL</option>
@@ -279,7 +290,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
             setSourceFilter(e.target.value);
             void refresh(statusFilter, levelFilter, e.target.value, search);
           }}
-          className="rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+          className="rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
         >
           <option value="">Todas as origens</option>
           {data.sources.map((src) => (
@@ -294,19 +305,19 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar por mensagem, rota ou código..."
-          className="min-w-[220px] flex-1 rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+          className="min-w-[220px] flex-1 rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
         />
         <button
           type="button"
           onClick={() => void refresh()}
-          className="rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
+          className="rounded-md bg-[var(--platform-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-white"
         >
           Filtrar
         </button>
       </div>
 
       {data.items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#D4D6D9] bg-white p-10 text-center text-sm text-[#5C5C5C]">
+        <div className="rounded-lg border border-dashed border-[var(--platform-outline,#DCE3F1)] bg-white p-10 text-center text-sm text-[var(--platform-text-secondary,#475569)]">
           Nenhum log encontrado para os filtros atuais.
         </div>
       ) : (
@@ -316,7 +327,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
             return (
               <article
                 key={row.id}
-                className="rounded-lg border border-[#D4D6D9] bg-white p-4 shadow-xs"
+                className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4 shadow-xs"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
@@ -328,11 +339,13 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
                       >
                         {row.level}
                       </span>
-                      <span className="rounded bg-[#F2F3F4] px-2 py-0.5 font-mono font-semibold text-[#241F21]">
+                      <span className="rounded bg-[var(--platform-surface-alt,#F5F7FB)] px-2 py-0.5 font-mono font-semibold text-[var(--platform-on-surface,#11182E)]">
                         {row.source}
                       </span>
                       {row.code ? (
-                        <span className="font-mono text-[#5C5C5C]">{row.code}</span>
+                        <span className="font-mono text-[var(--platform-text-secondary,#475569)]">
+                          {row.code}
+                        </span>
                       ) : null}
                       {row.tenant ? (
                         <Link
@@ -342,17 +355,19 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
                           /{row.tenant.slug}
                         </Link>
                       ) : null}
-                      <span className="rounded bg-[#F2F3F4] px-2 py-0.5 font-semibold text-[#241F21]">
+                      <span className="rounded bg-[var(--platform-surface-alt,#F5F7FB)] px-2 py-0.5 font-semibold text-[var(--platform-on-surface,#11182E)]">
                         {row.occurrences}x
                       </span>
-                      <span className="text-[#5C5C5C]">
+                      <span className="text-[var(--platform-text-secondary,#475569)]">
                         Último: {new Date(row.lastSeenAt).toLocaleString("pt-BR")}
                       </span>
                     </div>
 
-                    <p className="text-sm font-semibold text-[#241F21]">{row.message}</p>
+                    <p className="text-sm font-semibold text-[var(--platform-on-surface,#11182E)]">
+                      {row.message}
+                    </p>
                     {row.path ? (
-                      <p className="font-mono text-xs text-[#5C5C5C]">
+                      <p className="font-mono text-xs text-[var(--platform-text-secondary,#475569)]">
                         {row.method ? `${row.method} ` : ""}
                         {row.path}
                         {row.statusCode ? ` · HTTP ${row.statusCode}` : ""}
@@ -364,7 +379,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
                     <button
                       type="button"
                       onClick={() => setExpandedId(expanded ? null : row.id)}
-                      className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                      className="rounded border border-[var(--platform-outline,#DCE3F1)] px-2.5 py-1 text-xs font-semibold text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
                     >
                       {expanded ? "Ocultar detalhes" : "Stack / Meta"}
                     </button>
@@ -374,7 +389,7 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
                       onClick={() => void handleToggleResolved(row)}
                       className={`rounded px-2.5 py-1 text-xs font-bold uppercase ${
                         row.resolvedAt
-                          ? "border border-[#D4D6D9] text-[#241F21] hover:bg-[#F2F3F4]"
+                          ? "border border-[var(--platform-outline,#DCE3F1)] text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
                           : "bg-emerald-600 text-white hover:bg-emerald-700"
                       }`}
                     >
@@ -392,16 +407,18 @@ export function BackofficeErrorLogsManager({ initialData }: { initialData: LogsL
                 </div>
 
                 {expanded ? (
-                  <div className="mt-3 space-y-2 border-t border-[#D4D6D9] pt-3">
+                  <div className="mt-3 space-y-2 border-t border-[var(--platform-outline,#DCE3F1)] pt-3">
                     {row.stack ? (
-                      <pre className="max-h-60 overflow-auto rounded bg-[#181416] p-3 font-mono text-[11px] text-white/90">
+                      <pre className="max-h-60 overflow-auto rounded bg-[var(--platform-primary,#11182E)] p-3 font-mono text-[11px] text-white/90">
                         {row.stack}
                       </pre>
                     ) : (
-                      <p className="text-xs text-[#5C5C5C]">Sem stack trace capturada.</p>
+                      <p className="text-xs text-[var(--platform-text-secondary,#475569)]">
+                        Sem stack trace capturada.
+                      </p>
                     )}
                     {row.metadata ? (
-                      <pre className="max-h-40 overflow-auto rounded border border-[#D4D6D9] bg-[#F8FAFC] p-3 font-mono text-[11px] text-[#241F21]">
+                      <pre className="max-h-40 overflow-auto rounded border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] p-3 font-mono text-[11px] text-[var(--platform-on-surface,#11182E)]">
                         {JSON.stringify(row.metadata, null, 2)}
                       </pre>
                     ) : null}

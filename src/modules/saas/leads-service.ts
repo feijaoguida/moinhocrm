@@ -103,7 +103,7 @@ export async function submitPlatformLead(
     if (notifyTo) {
       await sendSmtpMail({
         to: notifyTo,
-        subject: `[MoinhoCMS SaaS] Novo pedido de demonstração — ${lead.company || lead.name}`,
+        subject: `[RKSpace] Novo pedido de demonstração — ${lead.company || lead.name}`,
         text: [
           `Nome: ${lead.name}`,
           `E-mail: ${lead.email}`,
@@ -117,8 +117,8 @@ export async function submitPlatformLead(
           .filter(Boolean)
           .join("\n"),
         html: `
-          <div style="font-family: Arial, sans-serif; color: #241F21; max-width: 600px;">
-            <h2 style="margin: 0 0 12px;">Novo lead comercial — MoinhoCMS SaaS</h2>
+          <div style="font-family: Arial, sans-serif; color: #11182E; max-width: 600px;">
+            <h2 style="margin: 0 0 12px;">Novo lead comercial — RKSpace</h2>
             <p><strong>Nome:</strong> ${escapeHtml(lead.name)}</p>
             <p><strong>E-mail:</strong> ${escapeHtml(lead.email)}</p>
             ${lead.phone ? `<p><strong>Telefone / WhatsApp:</strong> ${escapeHtml(lead.phone)}</p>` : ""}

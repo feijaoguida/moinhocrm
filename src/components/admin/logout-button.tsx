@@ -31,7 +31,7 @@ export function LogoutButton({
       type="button"
       onClick={handleLogout}
       disabled={isLoading}
-      className="shrink-0 rounded-md border border-[#3E3739] bg-[#2E282A] px-2.5 py-1 text-xs font-semibold text-white transition hover:border-[#F58321] hover:text-[#F58321] disabled:opacity-60"
+      className="shrink-0 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition hover:border-[var(--platform-cyan,var(--theme-accent,#22C6D8))] hover:text-[var(--platform-cyan,var(--theme-accent,#22C6D8))] disabled:opacity-60"
     >
       {isLoading ? "Saindo..." : "Sair"}
     </button>

@@ -341,7 +341,7 @@ export function BackofficeTenantDetail({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/backoffice/tenants"
-          className="text-xs font-semibold uppercase tracking-wide text-[#5C5C5C] hover:text-[#241F21]"
+          className="text-xs font-semibold uppercase tracking-wide text-[var(--platform-text-secondary,#475569)] hover:text-[var(--platform-on-surface,#11182E)]"
         >
           ← Voltar para Tenants
         </Link>
@@ -349,7 +349,7 @@ export function BackofficeTenantDetail({
           <button
             type="button"
             onClick={() => void handleEnterAdmin()}
-            className="rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white hover:bg-[#3E3739]"
+            className="rounded-md bg-[var(--platform-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-white hover:opacity-90"
           >
             Acessar Admin em Modo Suporte →
           </button>
@@ -368,26 +368,32 @@ export function BackofficeTenantDetail({
       ) : null}
 
       <section className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">URL Path</p>
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+            URL Path
+          </p>
           <a
             href={tenant.accessUrls.pathUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 block break-all font-mono text-xs font-bold text-[#A34C00] underline"
+            className="mt-1 block break-all font-mono text-xs font-bold text-[var(--platform-action,#2563EB)] underline"
           >
             {tenant.accessUrls.pathUrl}
           </a>
         </div>
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Subdomínio SaaS</p>
-          <p className="mt-1 break-all font-mono text-xs font-semibold text-[#241F21]">
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+            Subdomínio SaaS
+          </p>
+          <p className="mt-1 break-all font-mono text-xs font-semibold text-[var(--platform-on-surface,#11182E)]">
             {tenant.accessUrls.subdomainUrl ?? "Indisponível em *.vercel.app"}
           </p>
         </div>
-        <div className="rounded-lg border border-[#D4D6D9] bg-white p-4">
-          <p className="text-[11px] font-semibold uppercase text-[#5C5C5C]">Uso de Conteúdo</p>
-          <p className="mt-1 text-xs font-semibold text-[#241F21]">
+        <div className="rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
+          <p className="text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+            Uso de Conteúdo
+          </p>
+          <p className="mt-1 text-xs font-semibold text-[var(--platform-on-surface,#11182E)]">
             {tenant._count.pages} páginas · {tenant._count.products} produtos ·{" "}
             {tenant._count.articles} artigos · {tenant._count.leads} leads
           </p>
@@ -396,50 +402,56 @@ export function BackofficeTenantDetail({
 
       <form
         onSubmit={handleSaveSettings}
-        className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6"
+        className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6"
       >
-        <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
+        <h2 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
           Configurações SaaS & Capacidades
         </h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Nome</label>
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Nome
+            </label>
             <input
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Slug</label>
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Slug
+            </label>
             <input
               required
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Status</label>
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Status
+            </label>
             <select
               value={status}
               disabled={tenant.id === activeTenantId}
               onChange={(e) => setStatus(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm disabled:opacity-60"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm disabled:opacity-60"
             >
               <option value="ACTIVE">ACTIVE (Ativo)</option>
               <option value="SUSPENDED">SUSPENDED (Suspenso)</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Plano SaaS
             </label>
             <select
               value={planKey}
               onChange={(e) => setPlanKey(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
             >
               {!hasCurrentPlan ? <option value={planKey}>{planKey} (atual)</option> : null}
               {effectivePlans.map((p) => (
@@ -450,31 +462,35 @@ export function BackofficeTenantDetail({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Locale</label>
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Locale
+            </label>
             <input
               required
               value={locale}
               onChange={(e) => setLocale(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">Timezone</label>
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Timezone
+            </label>
             <input
               required
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Tema Base do Site
             </label>
             <select
               value={themeKey}
               onChange={(e) => setThemeKey(e.target.value as ThemeKey)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
             >
               {Object.values(THEME_DEFINITIONS).map((def) => (
                 <option key={def.key} value={def.key}>
@@ -486,7 +502,7 @@ export function BackofficeTenantDetail({
         </div>
         <ThemeTokensEditor themeKey={themeKey} tokens={themeTokens} onChange={setThemeTokens} />
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#241F21]">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--platform-on-surface,#11182E)]">
             <input
               type="checkbox"
               checked={allowCustomDomains}
@@ -497,26 +513,26 @@ export function BackofficeTenantDetail({
           <button
             type="submit"
             disabled={savingSettings}
-            className="rounded-md bg-[#F58321] px-4 py-2 text-xs font-bold uppercase text-[#241F21] hover:opacity-90 disabled:opacity-60"
+            className="rounded-md bg-[var(--platform-action,#2563EB)] px-4 py-2 text-xs font-bold uppercase text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-60"
           >
             {savingSettings ? "Salvando..." : "Salvar Alterações"}
           </button>
         </div>
       </form>
 
-      <section className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6">
+      <section className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
+          <h2 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             Domínios do Tenant ({tenant.domains.length})
           </h2>
-          <span className="rounded-full bg-[#F2F3F4] px-2.5 py-0.5 text-[11px] font-semibold text-[#5C5C5C]">
+          <span className="rounded-full bg-[var(--platform-surface-alt,#F5F7FB)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--platform-text-secondary,#475569)]">
             Vercel DNS: {tenant.vercelMode === "live" ? "Live" : "Simulado"}
           </span>
         </div>
 
         <form onSubmit={handleAddDomain} className="flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] flex-1">
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Adicionar Domínio
             </label>
             <input
@@ -524,7 +540,7 @@ export function BackofficeTenantDetail({
               value={newHostname}
               onChange={(e) => setNewHostname(e.target.value)}
               placeholder="ex: empresa1.com.br"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <label className="flex cursor-pointer items-center gap-2 pb-2 text-xs font-semibold">
@@ -538,7 +554,7 @@ export function BackofficeTenantDetail({
           <button
             type="submit"
             disabled={addingDomain}
-            className="rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white hover:bg-[#3E3739] disabled:opacity-60"
+            className="rounded-md bg-[var(--platform-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-white hover:opacity-90 disabled:opacity-60"
           >
             {addingDomain ? "Registrando..." : "+ Adicionar"}
           </button>
@@ -548,17 +564,17 @@ export function BackofficeTenantDetail({
           {tenant.domains.map((d) => (
             <div
               key={d.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#D4D6D9] bg-[#F9F9FA] px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] px-4 py-3"
             >
               <div>
-                <p className="font-mono text-sm font-bold text-[#241F21]">
+                <p className="font-mono text-sm font-bold text-[var(--platform-on-surface,#11182E)]">
                   {d.hostname}{" "}
-                  <span className="ml-1 rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-[#5C5C5C]">
+                  <span className="ml-1 rounded bg-white px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--platform-text-secondary,#475569)]">
                     {d.status}
                   </span>
                 </p>
                 {d.verificationJson?.dnsRecords?.length ? (
-                  <p className="mt-1 font-mono text-[11px] text-[#5C5C5C]">
+                  <p className="mt-1 font-mono text-[11px] text-[var(--platform-text-secondary,#475569)]">
                     DNS:{" "}
                     {d.verificationJson.dnsRecords
                       .map((r) => `${r.type} ${r.name} → ${r.value}`)
@@ -571,7 +587,7 @@ export function BackofficeTenantDetail({
                   type="button"
                   disabled={verifyingDomainId === d.id}
                   onClick={() => void handleVerifyDomain(d.id)}
-                  className="rounded border border-[#F58321] bg-[#F58321]/15 px-3 py-1 text-xs font-bold text-[#241F21]"
+                  className="rounded border border-[var(--platform-action,#2563EB)] bg-[var(--platform-action,#2563EB)]/10 px-3 py-1 text-xs font-bold text-[var(--platform-action,#2563EB)]"
                 >
                   {verifyingDomainId === d.id ? "Verificando..." : "Verificar DNS"}
                 </button>
@@ -588,32 +604,34 @@ export function BackofficeTenantDetail({
         </div>
       </section>
 
-      <section className="space-y-4 overflow-hidden rounded-lg border border-[#D4D6D9] bg-white p-6">
+      <section className="space-y-4 overflow-hidden rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base font-bold uppercase text-[#241F21]">
+          <h2 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             Usuários do Tenant ({tenant.memberships.length})
           </h2>
-          <span className="text-xs text-[#5C5C5C]">
+          <span className="text-xs text-[var(--platform-text-secondary,#475569)]">
             Super Admins globais da plataforma não pertencem a tenants.
           </span>
         </div>
 
         <form
           onSubmit={handleCreateUser}
-          className="grid gap-3 rounded-md border border-[#D4D6D9] bg-[#F9F9FA] p-4 sm:grid-cols-5"
+          className="grid gap-3 rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] p-4 sm:grid-cols-5"
         >
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">Nome</label>
+            <label className="block text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
+              Nome
+            </label>
             <input
               required
               value={newUserName}
               onChange={(e) => setNewUserName(e.target.value)}
               placeholder="Nome completo"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-2.5 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               E-mail
             </label>
             <input
@@ -622,11 +640,11 @@ export function BackofficeTenantDetail({
               value={newUserEmail}
               onChange={(e) => setNewUserEmail(e.target.value)}
               placeholder="usuario@empresa.com.br"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-2.5 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Senha Inicial
             </label>
             <input
@@ -636,18 +654,18 @@ export function BackofficeTenantDetail({
               value={newUserPassword}
               onChange={(e) => setNewUserPassword(e.target.value)}
               placeholder="Mínimo 8 caracteres"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-2.5 py-1.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-[11px] font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Papel
             </label>
             <select
               required
               value={newUserRoleId}
               onChange={(e) => setNewUserRoleId(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-2.5 py-1.5 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-2.5 py-1.5 text-sm"
             >
               {tenant.roles.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -660,16 +678,16 @@ export function BackofficeTenantDetail({
             <button
               type="submit"
               disabled={creatingUser || !newUserRoleId}
-              className="w-full rounded-md bg-[#241F21] px-3 py-2 text-xs font-bold uppercase text-white hover:bg-[#3E3739] disabled:opacity-60"
+              className="w-full rounded-md bg-[var(--platform-primary,#11182E)] px-3 py-2 text-xs font-bold uppercase text-white hover:opacity-90 disabled:opacity-60"
             >
               {creatingUser ? "Criando..." : "+ Adicionar Usuário"}
             </button>
           </div>
         </form>
 
-        <div className="overflow-x-auto rounded-md border border-[#D4D6D9]">
+        <div className="overflow-x-auto rounded-md border border-[var(--platform-outline,#DCE3F1)]">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#D4D6D9] bg-[#F2F3F4] text-xs uppercase text-[#5C5C5C]">
+            <thead className="border-b border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] text-xs uppercase text-[var(--platform-text-secondary,#475569)]">
               <tr>
                 <th className="px-4 py-2.5">Nome</th>
                 <th className="px-4 py-2.5">E-mail</th>
@@ -678,7 +696,7 @@ export function BackofficeTenantDetail({
                 <th className="px-4 py-2.5 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D4D6D9]">
+            <tbody className="divide-y divide-[var(--platform-outline,#DCE3F1)]">
               {tenant.memberships.map((m) => (
                 <tr key={m.id}>
                   <td className="px-4 py-2.5 font-medium">{m.user.name}</td>
@@ -691,7 +709,7 @@ export function BackofficeTenantDetail({
                       onChange={(e) =>
                         void handleUpdateMembership(m.id, { roleId: e.target.value })
                       }
-                      className="rounded border border-[#D4D6D9] bg-white px-2 py-1 text-xs"
+                      className="rounded border border-[var(--platform-outline,#DCE3F1)] bg-white px-2 py-1 text-xs"
                     >
                       {tenant.roles.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -721,7 +739,7 @@ export function BackofficeTenantDetail({
                             status: m.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE",
                           })
                         }
-                        className="rounded border border-[#D4D6D9] px-2 py-1 font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                        className="rounded border border-[var(--platform-outline,#DCE3F1)] px-2 py-1 font-semibold text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
                       >
                         {m.status === "ACTIVE" ? "Suspender" : "Reativar"}
                       </button>
@@ -733,7 +751,7 @@ export function BackofficeTenantDetail({
                             value={passwordEditValue}
                             onChange={(e) => setPasswordEditValue(e.target.value)}
                             placeholder="Nova senha"
-                            className="w-28 rounded border border-[#D4D6D9] px-2 py-1 text-xs"
+                            className="w-28 rounded border border-[var(--platform-outline,#DCE3F1)] px-2 py-1 text-xs"
                           />
                           <button
                             type="button"
@@ -741,7 +759,7 @@ export function BackofficeTenantDetail({
                             onClick={() =>
                               void handleUpdateMembership(m.id, { password: passwordEditValue })
                             }
-                            className="rounded bg-[#241F21] px-2 py-1 font-semibold text-white disabled:opacity-50"
+                            className="rounded bg-[var(--platform-primary,#11182E)] px-2 py-1 font-semibold text-white disabled:opacity-50"
                           >
                             Salvar
                           </button>
@@ -751,7 +769,7 @@ export function BackofficeTenantDetail({
                               setPasswordEditMembershipId(null);
                               setPasswordEditValue("");
                             }}
-                            className="rounded border border-[#D4D6D9] px-2 py-1"
+                            className="rounded border border-[var(--platform-outline,#DCE3F1)] px-2 py-1"
                           >
                             Cancelar
                           </button>
@@ -763,7 +781,7 @@ export function BackofficeTenantDetail({
                             setPasswordEditMembershipId(m.id);
                             setPasswordEditValue("");
                           }}
-                          className="rounded border border-[#D4D6D9] px-2 py-1 font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                          className="rounded border border-[var(--platform-outline,#DCE3F1)] px-2 py-1 font-semibold text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
                         >
                           Nova Senha
                         </button>
@@ -782,7 +800,10 @@ export function BackofficeTenantDetail({
               ))}
               {tenant.memberships.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-xs text-[#5C5C5C]">
+                  <td
+                    colSpan={5}
+                    className="px-4 py-6 text-center text-xs text-[var(--platform-text-secondary,#475569)]"
+                  >
                     Nenhum usuário vinculado a este tenant.
                   </td>
                 </tr>

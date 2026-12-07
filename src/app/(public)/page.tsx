@@ -32,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       return buildSaasRootMetadata(baseOrigin, {
         brandName: platform.brandName,
         tagline: platform.tagline,
+        faviconUrl: platform.faviconUrl,
       });
     }
     return { title: "Domínio não configurado" };
@@ -46,6 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: homePage?.seoDescription || homePage?.summary || ctx.settings.tagline,
     canonicalUrl: homePage?.canonicalUrl,
     ogImageUrl: homePage?.ogImageUrl,
+    faviconUrl: ctx.faviconUrl,
     robotsIndex: ctx.settings.allowSearchIndexing && (homePage?.robotsIndex ?? true),
     robotsFollow: homePage?.robotsFollow ?? true,
     brandName: ctx.brandName,
@@ -122,7 +124,7 @@ async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ pla
   return (
     <PublicSiteShell {...shellPropsFromContext(ctx)}>
       {topBanners.length > 0 ? (
-        <div className="bg-[#F58321] px-4 py-2.5 text-center text-sm font-semibold text-[#241F21]">
+        <div className="bg-[var(--theme-action,#F58321)] px-4 py-2.5 text-center text-sm font-semibold text-[var(--theme-on-action,#241F21)]">
           {topBanners[0].title}
           {topBanners[0].ctaLabel && topBanners[0].ctaHref ? (
             <>
@@ -143,7 +145,7 @@ async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ pla
             basePath={ctx.basePath}
           />
           {midBanners.length > 0 ? (
-            <section className="border-b border-[#D4D6D9] bg-[#241F21] px-4 py-8 text-white lg:px-6">
+            <section className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-primary,#241F21)] px-4 py-8 text-[var(--theme-on-primary,#FFFFFF)] lg:px-6">
               <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
                 <div className="flex items-center gap-4">
                   {midBanners[0].desktopImageId || midBanners[0].mobileImageId ? (
@@ -172,7 +174,7 @@ async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ pla
                 {midBanners[0].ctaLabel && midBanners[0].ctaHref ? (
                   <Link
                     href={withBasePath(ctx.basePath, midBanners[0].ctaHref)}
-                    className="rounded bg-[#F58321] px-5 py-2.5 text-sm font-semibold text-[#241F21] hover:opacity-90"
+                    className="rounded bg-[var(--theme-action,#F58321)] px-5 py-2.5 text-sm font-semibold text-[var(--theme-on-action,#241F21)] hover:opacity-90"
                   >
                     {midBanners[0].ctaLabel}
                   </Link>
@@ -188,22 +190,22 @@ async function PublicHomeContent({ searchParams }: { searchParams: Promise<{ pla
         </>
       ) : (
         <section className="mx-auto max-w-4xl space-y-4 px-6 py-20 text-center">
-          <h1 className="font-display text-4xl font-bold uppercase text-[#241F21]">
+          <h1 className="font-display text-4xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
             {ctx.brandName}
           </h1>
-          <p className="text-base text-[#5C5C5C]">
+          <p className="text-base text-[var(--theme-text-secondary,#5C5C5C)]">
             Configure os blocos da página inicial no Page Builder em /admin/pages.
           </p>
           <div className="flex justify-center gap-3 pt-2">
             <Link
               href={withBasePath(ctx.basePath, "/equipamentos")}
-              className="rounded bg-[#F58321] px-5 py-2.5 text-sm font-semibold text-[#241F21]"
+              className="rounded bg-[var(--theme-action,#F58321)] px-5 py-2.5 text-sm font-semibold text-[var(--theme-on-action,#241F21)]"
             >
               Ver Equipamentos
             </Link>
             <Link
               href={withBasePath(ctx.basePath, "/contato")}
-              className="rounded border border-[#241F21] px-5 py-2.5 text-sm font-semibold text-[#241F21]"
+              className="rounded border border-[var(--theme-primary,#241F21)] px-5 py-2.5 text-sm font-semibold text-[var(--theme-on-surface,#241F21)]"
             >
               Solicitar Orçamento
             </Link>

@@ -236,13 +236,13 @@ export function BackofficeTenantsManager({
 
       <form
         onSubmit={handleProvision}
-        className="space-y-4 rounded-lg border border-[#D4D6D9] bg-white p-6"
+        className="space-y-4 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6"
       >
-        <div className="border-b border-[#D4D6D9] pb-3">
-          <h2 className="font-display text-lg font-bold uppercase text-[#241F21]">
+        <div className="border-b border-[var(--platform-outline,#DCE3F1)] pb-3">
+          <h2 className="font-display text-lg font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
             Cadastrar Novo Tenant (Empresa / Cliente)
           </h2>
-          <p className="text-xs text-[#5C5C5C]">
+          <p className="text-xs text-[var(--platform-text-secondary,#475569)]">
             O site já nasce acessível imediatamente via URL por path (ex.: /empresa1) ou subdomínio,
             sem exigir domínio próprio no cadastro inicial.
           </p>
@@ -250,7 +250,7 @@ export function BackofficeTenantsManager({
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Nome da Empresa *
             </label>
             <input
@@ -259,11 +259,11 @@ export function BackofficeTenantsManager({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="ex: Indústria Alpha Ltda"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Slug (URL /empresa)
             </label>
             <input
@@ -271,11 +271,11 @@ export function BackofficeTenantsManager({
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="ex: empresa1 (vazio = automático)"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Domínio Próprio (opcional)
             </label>
             <input
@@ -283,11 +283,11 @@ export function BackofficeTenantsManager({
               value={primaryHostname}
               onChange={(e) => setPrimaryHostname(e.target.value)}
               placeholder="ex: empresa1.com.br"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 font-mono text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 font-mono text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Nome do Admin do Cliente *
             </label>
             <input
@@ -296,11 +296,11 @@ export function BackofficeTenantsManager({
               value={adminName}
               onChange={(e) => setAdminName(e.target.value)}
               placeholder="ex: João Silva"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               E-mail do Admin do Cliente *
             </label>
             <input
@@ -310,11 +310,11 @@ export function BackofficeTenantsManager({
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
               placeholder="admin@empresa1.com.br"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Senha Inicial (opcional)
             </label>
             <input
@@ -323,18 +323,18 @@ export function BackofficeTenantsManager({
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
               placeholder="Vazio = gera senha temporária"
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+            <label className="block text-xs font-semibold uppercase text-[var(--platform-text-secondary,#475569)]">
               Plano SaaS *
             </label>
             <select
               name="planKey"
               value={planKey}
               onChange={(e) => setPlanKey(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D4D6D9] bg-white px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-2 text-sm"
             >
               {effectivePlans.map((p) => (
                 <option key={p.key} value={p.key}>
@@ -346,7 +346,7 @@ export function BackofficeTenantsManager({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-          <div className="flex flex-wrap gap-5 text-xs font-semibold text-[#241F21]">
+          <div className="flex flex-wrap gap-5 text-xs font-semibold text-[var(--platform-on-surface,#11182E)]">
             <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
@@ -368,20 +368,20 @@ export function BackofficeTenantsManager({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-[#F58321] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[#241F21] hover:opacity-90 disabled:opacity-60"
+            className="rounded-md bg-[var(--platform-action,#2563EB)] px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-[var(--platform-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-60"
           >
             {isSubmitting ? "Provisionando..." : "+ Criar Tenant e Admin"}
           </button>
         </div>
       </form>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#D4D6D9] bg-white p-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-4">
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar por nome, slug ou domínio..."
-          className="min-w-[240px] flex-1 rounded-md border border-[#D4D6D9] px-3 py-1.5 text-sm"
+          className="min-w-[240px] flex-1 rounded-md border border-[var(--platform-outline,#DCE3F1)] px-3 py-1.5 text-sm"
         />
         <select
           value={statusFilter}
@@ -390,7 +390,7 @@ export function BackofficeTenantsManager({
             setStatusFilter(next);
             void refresh(search, next);
           }}
-          className="rounded-md border border-[#D4D6D9] bg-white px-3 py-1.5 text-sm"
+          className="rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-white px-3 py-1.5 text-sm"
         >
           <option value="">Todos os status</option>
           <option value="ACTIVE">Somente Ativos</option>
@@ -399,15 +399,15 @@ export function BackofficeTenantsManager({
         <button
           type="button"
           onClick={() => void refresh(search, statusFilter)}
-          className="rounded-md border border-[#241F21] px-4 py-1.5 text-xs font-bold uppercase text-[#241F21] hover:bg-[#F2F3F4]"
+          className="rounded-md border border-[var(--platform-primary,#11182E)] px-4 py-1.5 text-xs font-bold uppercase text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
         >
           Filtrar
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[#D4D6D9] bg-white">
+      <div className="overflow-x-auto rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[#D4D6D9] bg-[#F9F9FA] text-xs uppercase text-[#5C5C5C]">
+          <thead className="border-b border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] text-xs uppercase text-[var(--platform-text-secondary,#475569)]">
             <tr>
               <th className="px-4 py-3">Empresa / Admin</th>
               <th className="px-4 py-3">URLs de Acesso</th>
@@ -416,20 +416,26 @@ export function BackofficeTenantsManager({
               <th className="px-4 py-3 text-right">Ações</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#D4D6D9]">
+          <tbody className="divide-y divide-[var(--platform-outline,#DCE3F1)]">
             {tenants.map((t) => (
               <tr key={t.id}>
                 <td className="px-4 py-3">
-                  <p className="font-semibold text-[#241F21]">{t.name}</p>
-                  <p className="font-mono text-xs text-[#5C5C5C]">/{t.slug}</p>
+                  <p className="font-semibold text-[var(--platform-on-surface,#11182E)]">
+                    {t.name}
+                  </p>
+                  <p className="font-mono text-xs text-[var(--platform-text-secondary,#475569)]">
+                    /{t.slug}
+                  </p>
                   {t.admins[0] ? (
-                    <p className="mt-0.5 text-[11px] text-[#5C5C5C]">{t.admins[0].email}</p>
+                    <p className="mt-0.5 text-[11px] text-[var(--platform-text-secondary,#475569)]">
+                      {t.admins[0].email}
+                    </p>
                   ) : null}
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-[#5C5C5C]">
+                <td className="px-4 py-3 font-mono text-xs text-[var(--platform-text-secondary,#475569)]">
                   <p>{t.accessUrls.pathUrl}</p>
                   {t.domains.map((d) => (
-                    <p key={d.id} className="text-[#241F21]">
+                    <p key={d.id} className="text-[var(--platform-on-surface,#11182E)]">
                       {d.hostname} ({d.status})
                     </p>
                   ))}
@@ -445,14 +451,14 @@ export function BackofficeTenantsManager({
                     {t.status}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-xs text-[#5C5C5C]">
+                <td className="px-4 py-3 text-xs text-[var(--platform-text-secondary,#475569)]">
                   {t._count.pages} pág. · {t._count.products} prod. · {t._count.memberships} usr.
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex flex-wrap justify-end gap-1.5">
                     <Link
                       href={`/backoffice/tenants/${t.id}`}
-                      className="rounded border border-[#D4D6D9] px-2.5 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4]"
+                      className="rounded border border-[var(--platform-outline,#DCE3F1)] px-2.5 py-1 text-xs font-semibold text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)]"
                     >
                       Detalhes
                     </Link>
@@ -461,7 +467,7 @@ export function BackofficeTenantsManager({
                         type="button"
                         disabled={busyTenantId === t.id}
                         onClick={() => void handleEnterAdmin(t.id)}
-                        className="rounded border border-[#241F21] px-2.5 py-1 text-xs font-semibold text-[#241F21] hover:bg-[#F2F3F4] disabled:opacity-60"
+                        className="rounded border border-[var(--platform-primary,#11182E)] px-2.5 py-1 text-xs font-semibold text-[var(--platform-on-surface,#11182E)] hover:bg-[var(--platform-surface-alt,#F5F7FB)] disabled:opacity-60"
                       >
                         Entrar no Admin
                       </button>

@@ -46,13 +46,13 @@ function ResetPasswordForm() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#241F21] p-6">
-      <div className="w-full max-w-md space-y-5 rounded-lg border border-[#3E3739] bg-white p-8 shadow-2xl">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--theme-primary,#11182E)] p-6">
+      <div className="w-full max-w-md space-y-5 rounded-xl border border-[var(--theme-outline,#DCE3F1)] bg-white p-8 shadow-2xl">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#A34C00]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-action,#2563EB)]">
             Redefinição de Senha
           </p>
-          <h1 className="font-display text-2xl font-bold uppercase text-[#241F21]">
+          <h1 className="font-display text-2xl font-bold uppercase text-[var(--theme-on-surface,#11182E)]">
             Definir nova senha
           </h1>
         </div>
@@ -64,7 +64,7 @@ function ResetPasswordForm() {
             </p>
             <Link
               href={withAdminPath(resolveClientTenantBasePath(), "/login")}
-              className="block w-full rounded-md bg-[#F58321] py-2.5 text-center text-xs font-bold uppercase text-[#241F21]"
+              className="block w-full rounded-md bg-[var(--theme-action,#2563EB)] py-2.5 text-center text-xs font-bold uppercase text-[var(--theme-on-action,#FFFFFF)]"
             >
               Ir para o login
             </Link>
@@ -77,7 +77,7 @@ function ResetPasswordForm() {
               </p>
             ) : null}
             <div>
-              <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+              <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#475569)]">
                 Nova senha (mínimo 8 caracteres) *
               </label>
               <input
@@ -86,11 +86,11 @@ function ResetPasswordForm() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+                className="mt-1 w-full rounded-md border border-[var(--theme-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--theme-on-surface,#11182E)]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase text-[#5C5C5C]">
+              <label className="block text-xs font-semibold uppercase text-[var(--theme-text-secondary,#475569)]">
                 Confirmar nova senha *
               </label>
               <input
@@ -99,13 +99,13 @@ function ResetPasswordForm() {
                 minLength={8}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="mt-1 w-full rounded-md border border-[#D4D6D9] px-3 py-2 text-sm text-[#241F21]"
+                className="mt-1 w-full rounded-md border border-[var(--theme-outline,#DCE3F1)] px-3 py-2 text-sm text-[var(--theme-on-surface,#11182E)]"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-md bg-[#F58321] py-2.5 text-xs font-bold uppercase text-[#241F21] hover:opacity-90 disabled:opacity-60"
+              className="w-full rounded-md bg-[var(--theme-action,#2563EB)] py-2.5 text-xs font-bold uppercase text-[var(--theme-on-action,#FFFFFF)] hover:opacity-90 disabled:opacity-60"
             >
               {loading ? "Salvando..." : "Redefinir senha"}
             </button>

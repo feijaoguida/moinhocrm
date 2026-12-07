@@ -14,12 +14,12 @@ async function BackofficeLeadsContent() {
           <h1 className="font-display text-2xl font-bold uppercase text-red-700">
             Acesso Restrito
           </h1>
-          <p className="text-sm text-[#5C5C5C]">
+          <p className="text-sm text-[var(--platform-text-secondary,#475569)]">
             Somente administradores da plataforma podem visualizar leads comerciais do SaaS.
           </p>
           <Link
             href="/"
-            className="inline-block rounded-md bg-[#241F21] px-4 py-2 text-xs font-bold uppercase text-white"
+            className="inline-block rounded-md bg-[var(--platform-primary,#11182E)] px-4 py-2 text-xs font-bold uppercase text-[var(--platform-on-primary,#FFFFFF)]"
           >
             Voltar ao início
           </Link>
@@ -36,7 +36,7 @@ async function BackofficeLeadsContent() {
       userName={auth.name}
       userEmail={auth.email}
       title="Leads Comerciais do SaaS"
-      description="Solicitações de demonstração captadas na página raiz do MoinhoCMS, isoladas dos leads dos clientes."
+      description="Solicitações de demonstração captadas na página raiz da RKSpace, isoladas dos leads dos clientes."
     >
       <BackofficeLeadsManager initialLeads={leads} />
     </BackofficeShell>
@@ -47,7 +47,9 @@ export default function BackofficeLeadsPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[#5C5C5C]">Carregando...</div>
+        <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[var(--platform-text-secondary,#475569)]">
+          Carregando...
+        </div>
       }
     >
       <BackofficeLeadsContent />

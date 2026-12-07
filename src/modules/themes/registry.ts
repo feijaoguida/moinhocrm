@@ -1,4 +1,4 @@
-export const THEME_KEYS = ["industrial-default", "aqua-clean"] as const;
+export const THEME_KEYS = ["rkspace-saas", "industrial-default", "aqua-clean"] as const;
 
 export type ThemeKey = (typeof THEME_KEYS)[number];
 
@@ -11,6 +11,14 @@ export interface ThemeDefinition {
 }
 
 export const THEME_DEFINITIONS: Record<ThemeKey, ThemeDefinition> = {
+  "rkspace-saas": {
+    key: "rkspace-saas",
+    label: "RKSpace SaaS (Midnight, Electric Blue & Indigo)",
+    description:
+      "Identidade tecnológica corporativa com Sora + Inter, Midnight (#11182E), Electric Blue (#2563EB), Indigo (#6657E8) e Cyan (#22C6D8).",
+    defaultLightLogo: "/brand/rkspace-logo.svg",
+    defaultDarkLogo: "/brand/rkspace-logo-dark.svg",
+  },
   "industrial-default": {
     key: "industrial-default",
     label: "Industrial Default (Grafite & Laranja)",
@@ -43,6 +51,13 @@ export function resolveTenantDefaultLogos(
     return {
       light: "/images/jcbebedouros/logo-jc-bebedouros-claro.svg",
       dark: "/images/jcbebedouros/logo-jc-bebedouros-escuro.svg",
+    };
+  }
+
+  if (themeKey === "rkspace-saas") {
+    return {
+      light: "/brand/rkspace-logo.svg",
+      dark: "/brand/rkspace-logo-dark.svg",
     };
   }
 

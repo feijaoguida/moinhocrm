@@ -9,31 +9,41 @@ export function SaasHowItWorks({ section }: { section?: SaasLandingContent["howI
   return (
     <section
       id="como-funciona"
-      className="border-b border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface,#FFFFFF)] py-16 lg:py-24"
+      className="border-b border-[var(--theme-outline,#DCE3F1)] bg-[var(--theme-surface,#FFFFFF)] py-16 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
         <div className="max-w-3xl space-y-3">
-          <p className="text-xs font-bold uppercase tracking-widest text-[var(--theme-accent,#A34C00)]">
+          <p className="text-xs font-bold uppercase tracking-widest text-[var(--theme-action,#2563EB)]">
             {data.eyebrow}
           </p>
-          <h2 className="font-display text-3xl font-bold uppercase tracking-tight text-[var(--theme-on-surface,#241F21)] sm:text-4xl">
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--theme-on-surface,#11182E)] sm:text-4xl">
             {data.title}
           </h2>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div
+          className={`mt-10 grid gap-6 sm:grid-cols-2 ${
+            data.steps.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+          }`}
+        >
           {data.steps.map((item) => (
             <div
               key={`${item.step}-${item.title}`}
-              className="relative rounded-lg border border-[var(--theme-outline,#D4D6D9)] bg-[var(--theme-surface-alt,#F2F3F4)]/50 p-6"
+              className="relative rounded-2xl border border-[var(--theme-outline,#DCE3F1)] bg-[var(--theme-surface-alt,#F5F7FB)]/70 p-6 transition-colors hover:border-[var(--theme-action,#2563EB)]"
             >
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded bg-[var(--theme-primary,#241F21)] font-display text-xl font-bold text-[var(--theme-action,#F58321)]">
+              <span
+                style={{
+                  backgroundImage:
+                    "var(--theme-gradient, linear-gradient(135deg, #2563EB 0%, #6657E8 100%))",
+                }}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--theme-action,#2563EB)] font-display text-base font-bold text-white shadow-sm"
+              >
                 {item.step}
               </span>
-              <h3 className="mt-4 font-display text-2xl font-bold uppercase text-[var(--theme-on-surface,#241F21)]">
+              <h3 className="mt-4 font-display text-xl font-bold text-[var(--theme-on-surface,#11182E)]">
                 {item.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--theme-text-secondary,#5C5C5C)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--theme-text-secondary,#475569)]">
                 {item.description}
               </p>
             </div>

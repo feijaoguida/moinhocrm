@@ -63,7 +63,9 @@ export default function AdminCampaignsPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[#5C5C5C]">Carregando...</div>
+        <div className="mx-auto max-w-6xl px-6 py-10 text-sm text-[var(--theme-text-secondary,#5C5C5C)]">
+          Carregando...
+        </div>
       }
     >
       <AdminCampaignsContent />
