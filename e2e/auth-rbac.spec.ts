@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@moinho.local";
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "Admin@Moinho2026!";
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "MC123456";
 
 test.describe("Auth & RBAC navigation", () => {
   test("redirects unauthenticated users to /admin/login and allows admin login", async ({

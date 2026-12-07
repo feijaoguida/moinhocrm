@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@moinho.local";
-const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "Admin@Moinho2026!";
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "MC123456";
 
 test.describe("Page Builder draft vs published & revisions", () => {
   test("loads page builder with viewport switcher, revisions drawer and publish flow", async ({
