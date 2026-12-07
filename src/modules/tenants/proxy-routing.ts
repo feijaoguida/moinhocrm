@@ -14,7 +14,14 @@ const SLUG_FORMAT_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 export type ProxyRoutingEnv = Pick<
   ServerEnv,
-  "NODE_ENV" | "APP_ENV" | "APP_URL" | "APP_ROOT_DOMAIN" | "DEFAULT_TENANT_HOST"
+  | "NODE_ENV"
+  | "APP_ENV"
+  | "APP_URL"
+  | "APP_ROOT_DOMAIN"
+  | "DEFAULT_TENANT_HOST"
+  | "VERCEL_URL"
+  | "VERCEL_BRANCH_URL"
+  | "VERCEL_PROJECT_PRODUCTION_URL"
 >;
 
 export type ProxyRoutingDecision =
@@ -68,6 +75,22 @@ export function isRootPlatformHost(hostname: string | null, env: ProxyRoutingEnv
   const defaultHost = normalizeHostname(env.DEFAULT_TENANT_HOST);
   if (defaultHost && normalized === defaultHost) {
     return true;
+  }
+
+  // All *.vercel.app hosts belong to the platform (no wildcard/custom tenant domains on .vercel.app)
+  if (normalized.endsWith(".vercel.app")) {
+    return true;
+  }
+
+  for (const vercelHost of [
+    env.VERCEL_PROJECT_PRODUCTION_URL,
+    env.VERCEL_BRANCH_URL,
+    env.VERCEL_URL,
+  ]) {
+    const normalizedVercelHost = normalizeHostname(vercelHost);
+    if (normalizedVercelHost && normalized === normalizedVercelHost) {
+      return true;
+    }
   }
 
   if (env.NODE_ENV !== "production" || env.APP_ENV === "local") {

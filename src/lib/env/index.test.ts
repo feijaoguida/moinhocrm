@@ -4,6 +4,7 @@ import {
   parseServerEnv,
   resolveDatabaseUrl,
   resolveDirectDatabaseUrl,
+  resolveEffectiveAppUrl,
 } from "@/lib/env";
 
 describe("parseServerEnv", () => {
@@ -136,5 +137,22 @@ describe("resolveDatabaseUrl & resolveDirectDatabaseUrl", () => {
 
     expect(resolveDatabaseUrl(env)).toBe(prodDirectUrl);
     expect(resolveDirectDatabaseUrl(env)).toBe(prodDirectUrl);
+  });
+});
+
+describe("resolveEffectiveAppUrl", () => {
+  it("falls back to VERCEL_PROJECT_PRODUCTION_URL when APP_URL is localhost default", () => {
+    const env = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_PROJECT_PRODUCTION_URL: "moinhocrm.vercel.app",
+    });
+    expect(resolveEffectiveAppUrl(env)).toBe("https://moinhocrm.vercel.app");
+
+    const explicit = parseServerEnv({
+      NODE_ENV: "production",
+      APP_URL: "https://sistemasaas.com.br",
+      VERCEL_PROJECT_PRODUCTION_URL: "moinhocrm.vercel.app",
+    });
+    expect(resolveEffectiveAppUrl(explicit)).toBe("https://sistemasaas.com.br");
   });
 });

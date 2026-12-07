@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { ContentStatus, MembershipStatus, Prisma, TenantStatus } from "@prisma/client";
 import { z } from "zod";
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv, resolveEffectiveAppUrl } from "@/lib/env";
 import { AppDomainError } from "@/lib/http/route-errors";
 import { prisma } from "@/lib/prisma";
 import { signAccessToken } from "@/lib/security/jwt";
@@ -78,7 +78,7 @@ function computeAccessUrlsForTenant(
   const primaryActive = domains.find((d) => d.isPrimary && d.status === "ACTIVE")?.hostname ?? null;
   return buildTenantAccessUrls({
     slug,
-    appUrl: env.APP_URL,
+    appUrl: resolveEffectiveAppUrl(env),
     rootDomain: env.APP_ROOT_DOMAIN,
     primaryCustomDomain: primaryActive,
   });

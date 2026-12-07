@@ -31,7 +31,8 @@ export async function proxy(request: NextRequest) {
           select: { id: true },
         });
         return Boolean(tenant);
-      } catch {
+      } catch (error) {
+        console.error("[proxy] tenant lookup error:", error);
         return false;
       }
     },

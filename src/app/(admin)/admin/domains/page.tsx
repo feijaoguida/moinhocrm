@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { DomainsManager, type DomainVerificationPayload } from "@/components/admin/domains-manager";
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv, resolveEffectiveAppUrl } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 import { getCurrentAuthContext } from "@/modules/auth/service";
 import { listTenantDomains } from "@/modules/domains/service";
@@ -35,7 +35,7 @@ async function AdminDomainsContent() {
   const primaryDomain = domains.find((d) => d.isPrimary && d.status === "ACTIVE")?.hostname ?? null;
   const accessUrls = buildTenantAccessUrls({
     slug: auth.tenantSlug,
-    appUrl: env.APP_URL,
+    appUrl: resolveEffectiveAppUrl(env),
     rootDomain: env.APP_ROOT_DOMAIN,
     primaryCustomDomain: primaryDomain,
   });

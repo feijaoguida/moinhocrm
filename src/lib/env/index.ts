@@ -16,6 +16,9 @@ export const serverEnvSchema = z.object({
   VERCEL_API_TOKEN: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   VERCEL_PROJECT_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   VERCEL_TEAM_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  VERCEL_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  VERCEL_BRANCH_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  VERCEL_PROJECT_PRODUCTION_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   DATABASE_URL: optionalUrl,
   STORAGE_PRISMA_DATABASE_URL: optionalUrl,
   STORAGE_POSTGRES_URL: optionalUrl,
@@ -113,6 +116,34 @@ export function resolveDirectDatabaseUrl(env: DatabaseUrlEnv = getServerEnv()): 
     env.STORAGE_PRISMA_DATABASE_URL ??
     env.STORAGE_DATABASE_URL_POOLED
   );
+}
+
+/**
+ * Resolves the effective public base URL for links/UI, automatically falling back to Vercel
+ * deployment URLs when APP_URL is still at the localhost default.
+ */
+export function resolveEffectiveAppUrl(
+  env: Pick<ServerEnv, "APP_URL" | "VERCEL_PROJECT_PRODUCTION_URL" | "VERCEL_URL">,
+): string {
+  try {
+    const parsed = new URL(env.APP_URL);
+    const host = parsed.hostname.toLowerCase();
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return env.APP_URL;
+    }
+  } catch {
+    // Fallback to Vercel system host below
+  }
+
+  const vercelHost = (env.VERCEL_PROJECT_PRODUCTION_URL ?? env.VERCEL_URL)
+    ?.trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/.*$/, "");
+  if (vercelHost) {
+    return `https://${vercelHost}`;
+  }
+
+  return env.APP_URL;
 }
 
 /**

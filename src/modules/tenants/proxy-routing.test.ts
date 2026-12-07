@@ -52,6 +52,17 @@ describe("proxy-routing and reserved-slugs", () => {
 
     expect(isRootPlatformHost("moinhocrm.vercel.app", PROD_VERCEL_ENV)).toBe(true);
     expect(isRootPlatformHost("empresa1.com.br", PROD_VERCEL_ENV)).toBe(false);
+
+    // Works on *.vercel.app even when APP_URL/DEFAULT_TENANT_HOST still hold localhost defaults
+    const defaultProdEnv: ProxyRoutingEnv = {
+      NODE_ENV: "production",
+      APP_ENV: "local",
+      APP_URL: "http://localhost:3000",
+      APP_ROOT_DOMAIN: undefined,
+      DEFAULT_TENANT_HOST: "localhost",
+    };
+    expect(isRootPlatformHost("moinhocrm.vercel.app", defaultProdEnv)).toBe(true);
+    expect(isRootPlatformHost("moinhocrm-homolog.vercel.app", defaultProdEnv)).toBe(true);
   });
 
   it("extracts subdomain slugs for .localhost and custom SaaS root domains, ignoring .vercel.app and reserved names", () => {
