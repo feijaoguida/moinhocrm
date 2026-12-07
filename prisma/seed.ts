@@ -31,8 +31,8 @@ function resolveSeedPrimaryHost(env: ServerEnv): string {
   ];
 
   return (
-    candidates.find(
-      (host): host is string => Boolean(host && host !== "localhost" && host !== "127.0.0.1"),
+    candidates.find((host): host is string =>
+      Boolean(host && host !== "localhost" && host !== "127.0.0.1"),
     ) ?? "moinhocrm.vercel.app"
   );
 }
@@ -968,15 +968,13 @@ async function main() {
     where: { tenantId: companyTenant.id },
     update: {
       brandName: "Moinho Máquinas",
-      tagline:
-        "Soluções em fábricas e máquinas para ração, sal mineral e proteinado.",
+      tagline: "Soluções em fábricas e máquinas para ração, sal mineral e proteinado.",
       contactEmail: "moinhomaquinas@gmail.com",
     },
     create: {
       tenantId: companyTenant.id,
       brandName: "Moinho Máquinas",
-      tagline:
-        "Soluções em fábricas e máquinas para ração, sal mineral e proteinado.",
+      tagline: "Soluções em fábricas e máquinas para ração, sal mineral e proteinado.",
       contactEmail: "moinhomaquinas@gmail.com",
     },
   });
