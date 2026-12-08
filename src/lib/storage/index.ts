@@ -7,6 +7,14 @@ import { VercelBlobStorageAdapter } from "@/lib/storage/vercel-blob";
 
 let defaultAdapter: StorageAdapter | null = null;
 
+function resolveVercelBlobStoreId(env: ServerEnv): string | undefined {
+  return env.BLOB_STORE_ID ?? env.BLOB_READ_WRITE_TOKEN_STORE_ID;
+}
+
+function hasVercelBlobCredentials(env: ServerEnv): boolean {
+  return Boolean(env.BLOB_READ_WRITE_TOKEN || resolveVercelBlobStoreId(env));
+}
+
 function createS3Adapter(env: ServerEnv): S3StorageAdapter {
   if (!env.S3_BUCKET) {
     throw new AppDomainError(
@@ -27,16 +35,18 @@ function createS3Adapter(env: ServerEnv): S3StorageAdapter {
 }
 
 function createVercelBlobAdapter(env: ServerEnv): VercelBlobStorageAdapter {
-  if (!env.BLOB_READ_WRITE_TOKEN) {
+  const storeId = resolveVercelBlobStoreId(env);
+  if (!hasVercelBlobCredentials(env)) {
     throw new AppDomainError(
       "STORAGE_MISCONFIGURED",
-      "MEDIA_STORAGE_DRIVER=vercel-blob exige a variável BLOB_READ_WRITE_TOKEN configurada.",
+      "MEDIA_STORAGE_DRIVER=vercel-blob exige BLOB_READ_WRITE_TOKEN ou BLOB_STORE_ID/BLOB_READ_WRITE_TOKEN_STORE_ID configurado.",
       503,
     );
   }
 
   return new VercelBlobStorageAdapter({
     token: env.BLOB_READ_WRITE_TOKEN,
+    storeId,
     access: env.VERCEL_BLOB_ACCESS,
   });
 }
@@ -67,7 +77,7 @@ export function createStorageAdapter(env: ServerEnv = getServerEnv()): StorageAd
   // MEDIA_STORAGE_DRIVER === "auto"
   const isServerlessOrProd = env.NODE_ENV === "production" || env.VERCEL === "1";
   if (isServerlessOrProd) {
-    if (env.BLOB_READ_WRITE_TOKEN) {
+    if (hasVercelBlobCredentials(env)) {
       return createVercelBlobAdapter(env);
     }
     if (env.S3_BUCKET) {

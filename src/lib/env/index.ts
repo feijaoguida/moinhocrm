@@ -39,6 +39,8 @@ export const serverEnvSchema = z.object({
     z.enum(["auto", "local", "s3", "vercel-blob"]).default("auto"),
   ),
   BLOB_READ_WRITE_TOKEN: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  BLOB_STORE_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  BLOB_READ_WRITE_TOKEN_STORE_ID: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   VERCEL_BLOB_ACCESS: z.preprocess(emptyToUndefined, z.enum(["private", "public"]).optional()),
   S3_BUCKET: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
   S3_REGION: z.preprocess(emptyToUndefined, z.string().min(1).optional()),

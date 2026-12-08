@@ -7,18 +7,37 @@ import { S3StorageAdapter } from "@/lib/storage/s3";
 import { VercelBlobStorageAdapter } from "@/lib/storage/vercel-blob";
 
 describe("createStorageAdapter", () => {
-  it("uses LocalDiskStorageAdapter in development/test auto mode even when BLOB_READ_WRITE_TOKEN is present", () => {
+  it("uses LocalDiskStorageAdapter in development/test auto mode even when BLOB_READ_WRITE_TOKEN or BLOB_READ_WRITE_TOKEN_STORE_ID is present", () => {
     const devEnv = parseServerEnv({
       NODE_ENV: "development",
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_dev",
+      BLOB_READ_WRITE_TOKEN_STORE_ID: "store_dev123",
     });
     expect(createStorageAdapter(devEnv)).toBeInstanceOf(LocalDiskStorageAdapter);
 
     const testEnv = parseServerEnv({
       NODE_ENV: "test",
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_test",
+      BLOB_READ_WRITE_TOKEN_STORE_ID: "store_test123",
     });
     expect(createStorageAdapter(testEnv)).toBeInstanceOf(LocalDiskStorageAdapter);
+  });
+
+  it("uses VercelBlobStorageAdapter in auto mode locally when NODE_ENV=production and BLOB_READ_WRITE_TOKEN is set", () => {
+    const env = parseServerEnv({
+      NODE_ENV: "production",
+      BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_prod",
+    });
+    expect(createStorageAdapter(env)).toBeInstanceOf(VercelBlobStorageAdapter);
+  });
+
+  it("uses VercelBlobStorageAdapter in auto mode on Vercel when only BLOB_READ_WRITE_TOKEN_STORE_ID is set", () => {
+    const env = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL: "1",
+      BLOB_READ_WRITE_TOKEN_STORE_ID: "store_oidc123",
+    });
+    expect(createStorageAdapter(env)).toBeInstanceOf(VercelBlobStorageAdapter);
   });
 
   it("uses VercelBlobStorageAdapter in auto mode on Vercel when BLOB_READ_WRITE_TOKEN is set", () => {

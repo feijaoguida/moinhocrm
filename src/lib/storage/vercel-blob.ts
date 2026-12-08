@@ -3,6 +3,7 @@ import type { StorageAdapter } from "@/lib/storage/types";
 
 export interface VercelBlobStorageConfig {
   token?: string;
+  storeId?: string;
   access?: "private" | "public";
 }
 
@@ -36,13 +37,25 @@ function isNotFoundError(error: unknown): boolean {
  */
 export class VercelBlobStorageAdapter implements StorageAdapter {
   private readonly token?: string;
+  private readonly storeId?: string;
   private resolvedAccess: "private" | "public";
   private readonly strictAccess: boolean;
 
   constructor(config: VercelBlobStorageConfig = {}) {
     this.token = config.token;
+    this.storeId = config.storeId;
     this.resolvedAccess = config.access ?? "private";
     this.strictAccess = Boolean(config.access);
+  }
+
+  private getAuthOptions(): { token?: string; storeId?: string } {
+    if (this.token) {
+      return { token: this.token };
+    }
+    if (this.storeId) {
+      return { storeId: this.storeId };
+    }
+    return {};
   }
 
   private flipAccess(): "private" | "public" {
@@ -52,13 +65,14 @@ export class VercelBlobStorageAdapter implements StorageAdapter {
 
   async put(key: string, data: Buffer, contentType?: string): Promise<void> {
     const cleanKey = normalizeBlobKey(key);
+    const authOptions = this.getAuthOptions();
     const upload = (access: "private" | "public") =>
       put(cleanKey, data, {
         access,
         addRandomSuffix: false,
         allowOverwrite: true,
         ...(contentType ? { contentType } : {}),
-        ...(this.token ? { token: this.token } : {}),
+        ...authOptions,
       });
 
     try {
@@ -74,10 +88,11 @@ export class VercelBlobStorageAdapter implements StorageAdapter {
 
   async get(key: string): Promise<Buffer | null> {
     const cleanKey = normalizeBlobKey(key);
+    const authOptions = this.getAuthOptions();
     const fetchBlob = (access: "private" | "public") =>
       get(cleanKey, {
         access,
-        ...(this.token ? { token: this.token } : {}),
+        ...authOptions,
       });
 
     let result;
@@ -110,8 +125,9 @@ export class VercelBlobStorageAdapter implements StorageAdapter {
 
   async delete(key: string): Promise<void> {
     const cleanKey = normalizeBlobKey(key);
+    const authOptions = this.getAuthOptions();
     try {
-      await del(cleanKey, this.token ? { token: this.token } : undefined);
+      await del(cleanKey, Object.keys(authOptions).length > 0 ? authOptions : undefined);
     } catch (error) {
       if (isNotFoundError(error)) {
         return;

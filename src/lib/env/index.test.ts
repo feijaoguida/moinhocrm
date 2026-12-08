@@ -25,6 +25,8 @@ describe("parseServerEnv", () => {
     expect(env.AI_ENCRYPTION_KEY).toBeUndefined();
     expect(env.MEDIA_STORAGE_DRIVER).toBe("auto");
     expect(env.BLOB_READ_WRITE_TOKEN).toBeUndefined();
+    expect(env.BLOB_STORE_ID).toBeUndefined();
+    expect(env.BLOB_READ_WRITE_TOKEN_STORE_ID).toBeUndefined();
     expect(env.VERCEL_BLOB_ACCESS).toBeUndefined();
     expect(env.VERCEL).toBeUndefined();
   });
@@ -34,12 +36,16 @@ describe("parseServerEnv", () => {
       VERCEL: "1",
       MEDIA_STORAGE_DRIVER: "vercel-blob",
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_token_123",
+      BLOB_STORE_ID: "store_direct_123",
+      BLOB_READ_WRITE_TOKEN_STORE_ID: "store_rw_123",
       VERCEL_BLOB_ACCESS: "public",
     });
 
     expect(env.VERCEL).toBe("1");
     expect(env.MEDIA_STORAGE_DRIVER).toBe("vercel-blob");
     expect(env.BLOB_READ_WRITE_TOKEN).toBe("vercel_blob_rw_token_123");
+    expect(env.BLOB_STORE_ID).toBe("store_direct_123");
+    expect(env.BLOB_READ_WRITE_TOKEN_STORE_ID).toBe("store_rw_123");
     expect(env.VERCEL_BLOB_ACCESS).toBe("public");
   });
 
@@ -63,6 +69,8 @@ describe("parseServerEnv", () => {
     expect(env.AI_ENCRYPTION_KEY).toBeUndefined();
     expect(env.MEDIA_STORAGE_DRIVER).toBe("auto");
     expect(env.BLOB_READ_WRITE_TOKEN).toBeUndefined();
+    expect(env.BLOB_STORE_ID).toBeUndefined();
+    expect(env.BLOB_READ_WRITE_TOKEN_STORE_ID).toBeUndefined();
     expect(env.VERCEL_BLOB_ACCESS).toBeUndefined();
     expect(env.VERCEL).toBeUndefined();
   });
@@ -72,12 +80,16 @@ describe("parseServerEnv", () => {
       VERCEL: "1",
       MEDIA_STORAGE_DRIVER: "vercel-blob",
       BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_token_123",
+      BLOB_STORE_ID: "store_direct_123",
+      BLOB_READ_WRITE_TOKEN_STORE_ID: "store_rw_123",
       VERCEL_BLOB_ACCESS: "public",
     });
 
     expect(env.VERCEL).toBe("1");
     expect(env.MEDIA_STORAGE_DRIVER).toBe("vercel-blob");
     expect(env.BLOB_READ_WRITE_TOKEN).toBe("vercel_blob_rw_token_123");
+    expect(env.BLOB_STORE_ID).toBe("store_direct_123");
+    expect(env.BLOB_READ_WRITE_TOKEN_STORE_ID).toBe("store_rw_123");
     expect(env.VERCEL_BLOB_ACCESS).toBe("public");
   });
 

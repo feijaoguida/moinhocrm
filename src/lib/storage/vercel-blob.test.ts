@@ -153,4 +153,33 @@ describe("VercelBlobStorageAdapter", () => {
     expect(mockGet).not.toHaveBeenCalled();
     expect(mockDel).not.toHaveBeenCalled();
   });
+
+  it("forwards storeId for OIDC auth when only storeId is provided", async () => {
+    const bytes = Buffer.from("oidc-blob");
+    mockPut.mockResolvedValueOnce({ url: "https://blob.vercel-storage.com/t1/oidc.png" });
+    mockGet.mockResolvedValueOnce({
+      statusCode: 200,
+      stream: makeStream(bytes),
+    });
+    mockDel.mockResolvedValueOnce(undefined);
+
+    const adapter = new VercelBlobStorageAdapter({ storeId: "store_abc123" });
+    await adapter.put("t1/oidc.png", bytes, "image/png");
+    const fetched = await adapter.get("t1/oidc.png");
+    await adapter.delete("t1/oidc.png");
+
+    expect(fetched?.equals(bytes)).toBe(true);
+    expect(mockPut).toHaveBeenCalledWith("t1/oidc.png", bytes, {
+      access: "private",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "image/png",
+      storeId: "store_abc123",
+    });
+    expect(mockGet).toHaveBeenCalledWith("t1/oidc.png", {
+      access: "private",
+      storeId: "store_abc123",
+    });
+    expect(mockDel).toHaveBeenCalledWith("t1/oidc.png", { storeId: "store_abc123" });
+  });
 });
