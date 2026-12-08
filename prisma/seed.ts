@@ -118,7 +118,7 @@ async function main() {
     }
   }
 
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@moinho.local").trim().toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@rkspace.local").trim().toLowerCase();
   const defaultPassword = process.env.SEED_ADMIN_PASSWORD || "MC123456";
   const defaultPasswordHash = hashPassword(defaultPassword);
   const adminRoleId = roleRecords.get("TENANT_ADMIN");
@@ -128,17 +128,29 @@ async function main() {
     throw new Error("System roles were not seeded properly.");
   }
 
+  if (adminEmail !== "admin@moinho.local") {
+    const [legacyAdmin, targetAdmin] = await Promise.all([
+      prisma.user.findUnique({ where: { email: "admin@moinho.local" }, select: { id: true } }),
+      prisma.user.findUnique({ where: { email: adminEmail }, select: { id: true } }),
+    ]);
+    if (legacyAdmin && !targetAdmin) {
+      await prisma.user.update({
+        where: { id: legacyAdmin.id },
+        data: { email: adminEmail },
+      });
+    }
+  }
+
   const adminUser = await prisma.user.upsert({
     where: { email: adminEmail },
     update: {
-      name: "Super Admin Moinho",
-      passwordHash: defaultPasswordHash,
+      name: "Super Admin RKSpace",
       isActive: true,
       isPlatformAdmin: true,
     },
     create: {
       email: adminEmail,
-      name: "Super Admin Moinho",
+      name: "Super Admin RKSpace",
       passwordHash: defaultPasswordHash,
       isActive: true,
       isPlatformAdmin: true,
@@ -158,7 +170,6 @@ async function main() {
       where: { email: item.email },
       update: {
         name: item.name,
-        passwordHash: defaultPasswordHash,
         isActive: true,
         isPlatformAdmin: false,
       },

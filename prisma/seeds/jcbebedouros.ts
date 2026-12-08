@@ -119,7 +119,6 @@ export async function seedJcBebedouros(prisma: PrismaClient) {
       where: { email: item.email },
       update: {
         name: item.name,
-        passwordHash: defaultPasswordHash,
         isActive: true,
         isPlatformAdmin: false,
       },

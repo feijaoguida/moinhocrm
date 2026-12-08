@@ -116,6 +116,13 @@
 - 17-04 . Migração visual completa de `/backoffice/**`, `/backoffice/login` e `AdminTenantRequired` para a paleta RKSpace com `--platform-*`.
 - 17-05 . Injeção dinâmica de CSS tokens por tenant no `AdminLayout` (`<Suspense>`), `AdminShell`, `AdminSidebarNav`, `AdminLoginPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `LoginForm` e `PublicSiteShell`, garantindo que cada tenant siga seu próprio esquema de cores.
 - 17-06 . Atualização dos testes Vitest e Playwright E2E, guia de cutover Vercel em `docs/ambientes-e-deploy-vercel.md` e aprovação completa no gate (`pnpm check`, `pnpm build`, `pnpm test:e2e`).
+- Planejamento da Fase 18 documentado em SpecKit `specs/008-security-hardening-and-rkspace-cleanup/` (`spec.md`, `plan.md`, `tasks.md`) e Harness `harness/tasks/phase-18-security-hardening-and-rkspace-cleanup/` (`18-01`..`18-06`).
+- 18-01 . Proteção anti-zip-bomb pré-descompressão (`unzipSync` `filter`) em `src/modules/importer/zip-security.ts` + testes em `src/modules/importer/zip-security.test.ts`.
+- 18-02 . Hardening do rate limiter (`MAX_TRACKED_KEYS = 10_000`, `prune`, `getClientIp` com prioridade de borda) e rate limiting em `/api/auth/{reset-password,change-password,refresh}`.
+- 18-03 . Mitigação de timing oracle no login (Argon2id dummy), origem segura em `/api/auth/forgot-password` (`resolveEffectiveAppUrl`), e remoção de sobrescrita de `passwordHash` no `update` dos seeds (mantendo fallback `MC123456`).
+- 18-04 . Substituição do sanitizador regex por `sanitize-html` (`src/lib/security/sanitize.ts`) e restrição `http(s)://` em `socialLinks` (`src/modules/seo/service.ts`).
+- 18-05 . Header `Strict-Transport-Security` em produção (`src/lib/security/headers.ts`) e `ContentType` + `ServerSideEncryption: "AES256"` em `S3StorageAdapter.put()`.
+- 18-06 . Migração do Super Admin padrão para `admin@rkspace.local` (com renomeação automática de `admin@moinho.local` no `seed.ts`) e remoção dos últimos rótulos `Moinho CMS` da plataforma, mantendo `moinhomaquinas` intacto.
 
 ## Em andamento
 - Nenhuma tarefa em execução.

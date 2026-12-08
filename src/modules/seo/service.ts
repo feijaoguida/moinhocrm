@@ -31,7 +31,15 @@ export const updateSiteSettingsSchema = z.object({
     .or(z.literal("").transform(() => null)),
   address: z.string().trim().max(300).nullable().optional(),
   socialLinks: z
-    .record(z.string().trim().min(1).max(40), z.string().trim().url().max(300))
+    .record(
+      z.string().trim().min(1).max(40),
+      z
+        .string()
+        .trim()
+        .url()
+        .max(300)
+        .refine((u) => /^https?:\/\//i.test(u), "URL social deve usar http:// ou https://."),
+    )
     .nullable()
     .optional(),
   allowSearchIndexing: z.boolean().optional(),

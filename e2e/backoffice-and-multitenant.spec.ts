@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@moinho.local";
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@rkspace.local";
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "MC123456";
 
 test.describe("Backoffice Super Admin & Hybrid Multi-Tenant Flow", () => {

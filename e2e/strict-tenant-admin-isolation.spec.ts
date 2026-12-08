@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const SUPER_ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@moinho.local";
+const SUPER_ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL || "admin@rkspace.local";
 const SUPER_ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || "MC123456";
 
 test.describe("Strict tenant admin & independent backoffice isolation", () => {

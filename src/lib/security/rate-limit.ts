@@ -12,16 +12,43 @@ export interface RateLimiter {
 export interface InMemoryRateLimiterOptions {
   windowMs: number;
   maxRequests: number;
+  maxTrackedKeys?: number;
 }
 
+const DEFAULT_MAX_TRACKED_KEYS = 10_000;
+
 /**
- * Creates a sliding-window in-memory rate limiter for single-instance protection.
+ * Creates a bounded sliding-window in-memory rate limiter for single-instance protection.
  */
 export function createInMemoryRateLimiter(options: InMemoryRateLimiterOptions): RateLimiter {
   const hits = new Map<string, number[]>();
+  const maxTrackedKeys = Math.max(1, options.maxTrackedKeys ?? DEFAULT_MAX_TRACKED_KEYS);
+
+  function pruneExpired(nowMs: number) {
+    const windowStart = nowMs - options.windowMs;
+    for (const [entryKey, timestamps] of hits) {
+      const active = timestamps.filter((timestamp) => timestamp > windowStart);
+      if (active.length === 0) {
+        hits.delete(entryKey);
+      } else {
+        hits.set(entryKey, active);
+      }
+    }
+  }
 
   return {
     consume(key: string, nowMs = Date.now()): RateLimitResult {
+      if (!hits.has(key) && hits.size >= maxTrackedKeys) {
+        pruneExpired(nowMs);
+        while (hits.size >= maxTrackedKeys) {
+          const oldestKey = hits.keys().next().value;
+          if (!oldestKey) {
+            break;
+          }
+          hits.delete(oldestKey);
+        }
+      }
+
       const windowStart = nowMs - options.windowMs;
       const existing = hits.get(key) ?? [];
       const active = existing.filter((timestamp) => timestamp > windowStart);
@@ -53,19 +80,22 @@ export function createInMemoryRateLimiter(options: InMemoryRateLimiterOptions): 
 }
 
 /**
- * Extracts a normalized client IP label from standard proxy headers without trusting spoofed arrays.
+ * Extracts a normalized client IP label, prioritizing trusted edge headers before X-Forwarded-For.
  */
 export function getClientIp(request: Request): string {
+  const trustedIp =
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("cf-connecting-ip")?.trim() ||
+    request.headers.get("x-real-ip")?.trim();
+  if (trustedIp) {
+    return trustedIp.slice(0, 64);
+  }
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
     if (first) {
       return first.slice(0, 64);
     }
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) {
-    return realIp.slice(0, 64);
   }
   return "unknown";
 }

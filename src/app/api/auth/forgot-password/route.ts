@@ -1,8 +1,10 @@
+import { getServerEnv, resolveEffectiveAppUrl } from "@/lib/env";
 import { errorJson, okJson } from "@/lib/http/responses";
 import { handleRouteError } from "@/lib/http/route-errors";
 import { verifyCsrfOrigin } from "@/lib/security/csrf";
 import { createInMemoryRateLimiter, getClientIp } from "@/lib/security/rate-limit";
 import { requestPasswordReset } from "@/modules/auth/password-service";
+import { resolveTenantFromHeaders } from "@/modules/tenants/resolve-tenant";
 
 const forgotPasswordLimiter = createInMemoryRateLimiter({
   windowMs: 15 * 60 * 1000,
@@ -17,7 +19,13 @@ export async function POST(request: Request) {
   const ip = getClientIp(request);
   const rl = forgotPasswordLimiter.consume(`forgot-password:${ip}`);
   if (!rl.allowed) {
-    return errorJson("RATE_LIMITED", "Muitas solicitações. Tente novamente mais tarde.", 429);
+    const response = errorJson(
+      "RATE_LIMITED",
+      "Muitas solicitações. Tente novamente mais tarde.",
+      429,
+    );
+    response.headers.set("Retry-After", String(rl.retryAfterSeconds));
+    return response;
   }
 
   try {
@@ -25,8 +33,10 @@ export async function POST(request: Request) {
     if (!body?.email) {
       return errorJson("VALIDATION_ERROR", "Informe seu e-mail.", 400);
     }
-    const origin = new URL(request.url).origin;
-    await requestPasswordReset(body.email, origin, ip);
+    const tenant = await resolveTenantFromHeaders(request.headers);
+    const safeBaseOrigin = resolveEffectiveAppUrl(getServerEnv()).replace(/\/$/, "");
+    const resetBase = tenant?.basePath ? `${safeBaseOrigin}${tenant.basePath}` : safeBaseOrigin;
+    await requestPasswordReset(body.email, resetBase, ip);
     return okJson(
       {
         message:

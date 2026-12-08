@@ -17,6 +17,8 @@ import type {
 import { getPublicTenantContext } from "@/modules/tenants/resolve-tenant";
 
 const GENERIC_LOGIN_ERROR = "Credenciais inválidas.";
+const DUMMY_PASSWORD_HASH =
+  "$argon2id$v=19$m=19456,t=2,p=1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
 function hashRefreshToken(rawToken: string): string {
   return createHash("sha256").update(rawToken).digest("hex");
@@ -155,12 +157,9 @@ export async function loginPlatformAdmin(input: {
     },
   });
 
-  if (
-    !user ||
-    !user.isActive ||
-    !user.isPlatformAdmin ||
-    !verifyPassword(input.password, user.passwordHash)
-  ) {
+  const passwordValid = verifyPassword(input.password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+
+  if (!user || !user.isActive || !user.isPlatformAdmin || !passwordValid) {
     await recordAuditLog({
       actorUserId: user?.id ?? null,
       action: "auth.platform_login_failed",
@@ -274,7 +273,9 @@ export async function loginWithPassword(input: {
     },
   });
 
-  if (!user || !user.isActive || !verifyPassword(input.password, user.passwordHash)) {
+  const passwordValid = verifyPassword(input.password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+
+  if (!user || !user.isActive || !passwordValid) {
     await recordAuditLog({
       tenantId: input.requiredTenantId ?? null,
       actorUserId: user?.id ?? null,

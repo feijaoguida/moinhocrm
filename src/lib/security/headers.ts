@@ -15,25 +15,45 @@ export const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join("; ");
 
-export const BASE_SECURITY_HEADERS: SecurityHeader[] = [
-  {
-    key: "Content-Security-Policy",
-    value: CONTENT_SECURITY_POLICY,
-  },
-  {
-    key: "X-Content-Type-Options",
-    value: "nosniff",
-  },
-  {
-    key: "Referrer-Policy",
-    value: "strict-origin-when-cross-origin",
-  },
-  {
-    key: "X-Frame-Options",
-    value: "DENY",
-  },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=()",
-  },
-];
+export const STRICT_TRANSPORT_SECURITY_HEADER: SecurityHeader = {
+  key: "Strict-Transport-Security",
+  value: "max-age=63072000; includeSubDomains; preload",
+};
+
+/**
+ * Builds the security response headers list, enabling HSTS in production.
+ */
+export function getSecurityHeaders(
+  isProduction = process.env.NODE_ENV === "production",
+): SecurityHeader[] {
+  const headers: SecurityHeader[] = [
+    {
+      key: "Content-Security-Policy",
+      value: CONTENT_SECURITY_POLICY,
+    },
+    {
+      key: "X-Content-Type-Options",
+      value: "nosniff",
+    },
+    {
+      key: "Referrer-Policy",
+      value: "strict-origin-when-cross-origin",
+    },
+    {
+      key: "X-Frame-Options",
+      value: "DENY",
+    },
+    {
+      key: "Permissions-Policy",
+      value: "camera=(), microphone=(), geolocation=()",
+    },
+  ];
+
+  if (isProduction) {
+    headers.push(STRICT_TRANSPORT_SECURITY_HEADER);
+  }
+
+  return headers;
+}
+
+export const BASE_SECURITY_HEADERS: SecurityHeader[] = getSecurityHeaders();

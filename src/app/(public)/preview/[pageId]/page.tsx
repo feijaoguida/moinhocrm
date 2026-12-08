@@ -9,7 +9,7 @@ import { getTenantSiteSettings } from "@/modules/seo/service";
 import { normalizeThemeKey } from "@/modules/themes/registry";
 
 export const metadata: Metadata = {
-  title: "Pré-visualização · Moinho CMS",
+  title: "Pré-visualização · RKSpace",
   robots: {
     index: false,
     follow: false,

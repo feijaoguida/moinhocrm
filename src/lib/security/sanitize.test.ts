@@ -24,6 +24,26 @@ describe("HTML sanitizer and href validation", () => {
     expect(output).toContain("<p>Oi</p>");
   });
 
+  it("neutralizes nested/obfuscated XSS, entity-encoded javascript URLs, and protocol-relative links", () => {
+    const tricky = [
+      '<p title=">"><img src=x onerror=alert(1)></p>',
+      '<a href="&#106;&#97;&#118;&#97;&#115;&#99;&#114;&#105;&#112;&#116;:alert(1)">Click</a>',
+      '<a href="//evil.test/phish" target="_blank">Phish</a>',
+      "<svg><script>alert(3)</script></svg>",
+      "<scr<script>ipt>alert(4)</scr</script>ipt>",
+    ].join("");
+
+    const output = sanitizeRichHtml(tricky);
+    expect(output).not.toContain("<img");
+    expect(output).not.toContain("onerror");
+    expect(output).not.toContain("javascript:");
+    expect(output).not.toContain("//evil.test");
+    expect(output).not.toContain("<svg");
+    expect(output).not.toContain("<script");
+    expect(output).not.toContain("alert(3)");
+    expect(output).toContain("<a>Click</a>");
+  });
+
   it("validates safe and unsafe href values", () => {
     expect(isSafeHref("/equipamentos")).toBe(true);
     expect(isSafeHref("https://example.com/a")).toBe(true);

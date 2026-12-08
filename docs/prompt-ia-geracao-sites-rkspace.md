@@ -1,6 +1,6 @@
-# Guia de Prompt para IA — Geração de Sites Compatíveis com o MoinhoCMS
+# Guia de Prompt para IA — Geração de Sites Compatíveis com o RKSpace
 
-Use os blocos abaixo para **complementar o prompt da sua IA** sempre que for gerar um novo site de cliente para importar no `/backoffice/importer` do MoinhoCMS.
+Use os blocos abaixo para **complementar o prompt da sua IA** sempre que for gerar um novo site de cliente para importar no `/backoffice/importer` do RKSpace.
 
 - Use a **Opção A** se quiser o `.zip` já pronto para importação direta (**Cenário 1 — 100% fiel**).
 - Use a **Opção B** se você ainda quiser os arquivos HTML estáticos para visualizar localmente no navegador **e** também o `site.json` dentro do mesmo `.zip` para importar em 1 clique no Super Admin.
@@ -12,7 +12,7 @@ Use os blocos abaixo para **complementar o prompt da sua IA** sempre que for ger
 Copie e cole o bloco abaixo no final do seu prompt:
 
 ```text
-=== ESPECIFICAÇÃO OBRIGATÓRIA DE SAÍDA PARA IMPORTAÇÃO NO MOINHOCMS ===
+=== ESPECIFICAÇÃO OBRIGATÓRIA DE SAÍDA PARA IMPORTAÇÃO NO RKSPACE ===
 
 Entregue o projeto como um arquivo .zip (ou pasta pronta para compactar) seguindo EXATAMENTE esta estrutura:
 
@@ -128,7 +128,7 @@ REGRAS ESTRITAS:
 7. Use SOMENTE estes `themeKey`: `"aqua-clean"` (layout corporativo claro) ou `"industrial-default"` (layout industrial contrastado).
 8. Use SOMENTE estes `fontPreset`: `"clean-modern"`, `"industrial-condensed"`, `"editorial-sans"`, `"tech-mono"`.
 9. Use SOMENTE estes `radiusPreset`: `"sharp"`, `"rounded"`, `"pill"`.
-10. Cada seção em `pages[].sections` DEVE usar um dos `type` e `variant` do catálogo oficial do MoinhoCMS:
+10. Cada seção em `pages[].sections` DEVE usar um dos `type` e `variant` do catálogo oficial do RKSpace:
 - `hero` (`"default"` | `"centered"` | `"split"`): `{ sectionId?, eyebrow?, headline, subheadline?, primaryCta?: { label, href }, secondaryCta?: { label, href }, imageUrl?, imageAlt? }`
 - `metrics` (`"default"` | `"dark"`): `{ heading, showHeading?, items: [{ value, label, note?, icon? }] }`
 - `segments_showcase` (`"default"` | `"grid"` | `"tabs"`): `{ sectionId?, breadcrumbLabel?, heading, subheading?, items: [{ key, label, badge?, title, summary, description?, imageUrl?, imageAlt?, icon?, ctaLabel?, segmentValue?, highlights?: [{ title, description }] }] }`
@@ -157,15 +157,15 @@ REGRAS ESTRITAS:
 Use este bloco se quiser continuar recebendo o site estático HTML/Tailwind (para abrir direto no navegador) **já acompanhado do `site.json` e marcações semânticas compatíveis com o Cenário 2**:
 
 ```text
-=== ESPECIFICAÇÃO HÍBRIDA MOINHOCMS (HTML ESTÁTICO + MANIFESTO DE IMPORTAÇÃO) ===
+=== ESPECIFICAÇÃO HÍBRIDA RKSPACE (HTML ESTÁTICO + MANIFESTO DE IMPORTAÇÃO) ===
 
 Gere um pacote .zip contendo:
 1. As páginas HTML estáticas (`index.html`, `segmentos.html`, `produtos.html`, `sobre-contato.html`), `css/styles.css`, `js/tailwind-config.js`, `js/main.js` e todas as imagens em `assets/img/`.
-2. OBRIGATÓRIO na raiz do .zip: um arquivo `site.json` (schemaVersion "1.0") representando 100% do conteúdo, paleta (`themeTokens`), menus, categorias, produtos, páginas e caminhos relativos `assets/img/...` no formato oficial do MoinhoCMS.
+2. OBRIGATÓRIO na raiz do .zip: um arquivo `site.json` (schemaVersion "1.0") representando 100% do conteúdo, paleta (`themeTokens`), menus, categorias, produtos, páginas e caminhos relativos `assets/img/...` no formato oficial do RKSpace.
 
 CONVENÇÕES PARA OS ARQUIVOS HTML:
 - Em `js/tailwind-config.js`, defina todas as cores semânticas em `theme.extend.colors` (`primary`, `on-primary`, `primary-container`, `on-primary-container`, `action`, `on-action`, `surface`, `on-surface`, `surface-alt`, `outline`, `outline-subtle`, `text-secondary`, `text-muted`, `whatsapp`, `on-whatsapp`) em hex `#RRGGBB`.
-- Em cada `<section>` do HTML, adicione os atributos `data-section-type="..."` e `data-section-variant="..."` usando exclusivamente os 17 tipos do MoinhoCMS (`hero`, `metrics`, `segments_showcase`, `products_grid`, `categories_grid`, `features_grid`, `image_text`, `process_steps`, `rich_text`, `gallery`, `cta`, `faq`, `quote_form`, `project_cases`, `articles_grid`, `client_logos`, `video`).
+- Em cada `<section>` do HTML, adicione os atributos `data-section-type="..."` e `data-section-variant="..."` usando exclusivamente os 17 tipos do RKSpace (`hero`, `metrics`, `segments_showcase`, `products_grid`, `categories_grid`, `features_grid`, `image_text`, `process_steps`, `rich_text`, `gallery`, `cta`, `faq`, `quote_form`, `project_cases`, `articles_grid`, `client_logos`, `video`).
 - Se houver catálogo em JS, inclua também os dados em JSON puro dentro de `<script id="cms-catalog-data" type="application/json">...</script>`.
 - Nunca invente telefone, WhatsApp, e-mail, endereço completo ou métricas não confirmadas; deixe como `null` no `site.json` e claramente configurável no painel.
 - Todas as imagens devem ser arquivos reais locais em `assets/img/` (`.jpg`, `.png` ou `.webp`).

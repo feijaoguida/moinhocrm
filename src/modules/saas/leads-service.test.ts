@@ -60,7 +60,7 @@ describe("SaaS platform leads service (isolation, LGPD & RBAC)", () => {
         company: `Indústria ${suffix}`,
         segment: "Equipamentos Industriais",
         desiredPlan: "professional",
-        message: "Queremos migrar nosso site institucional e catálogo técnico para o MoinhoCMS.",
+        message: "Queremos migrar nosso site institucional e catálogo técnico para o RKSpace.",
         consentAccepted: true,
       },
       "127.0.0.1",

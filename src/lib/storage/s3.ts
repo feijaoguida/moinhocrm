@@ -39,12 +39,14 @@ export class S3StorageAdapter implements StorageAdapter {
     });
   }
 
-  async put(key: string, data: Buffer): Promise<void> {
+  async put(key: string, data: Buffer, contentType?: string): Promise<void> {
     await this.client.send(
       new PutObjectCommand({
         Bucket: this.bucket,
         Key: key,
         Body: data,
+        ...(contentType ? { ContentType: contentType } : {}),
+        ServerSideEncryption: "AES256",
       }),
     );
   }

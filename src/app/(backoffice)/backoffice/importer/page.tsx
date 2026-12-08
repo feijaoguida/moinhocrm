@@ -14,8 +14,8 @@ async function loadImporterDocs() {
       .readFile(path.join(docsDir, "importador-sites-especificacao.md"), "utf8")
       .catch(() => "Especificação não encontrada em docs/importador-sites-especificacao.md."),
     fs
-      .readFile(path.join(docsDir, "prompt-ia-geracao-sites-moinhocms.md"), "utf8")
-      .catch(() => "Guia de prompt não encontrado em docs/prompt-ia-geracao-sites-moinhocms.md."),
+      .readFile(path.join(docsDir, "prompt-ia-geracao-sites-rkspace.md"), "utf8")
+      .catch(() => "Guia de prompt não encontrado em docs/prompt-ia-geracao-sites-rkspace.md."),
   ]);
 
   // Extract Option A fenced block so one-click copy grabs clean prompt text

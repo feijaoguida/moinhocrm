@@ -557,7 +557,7 @@ export function BackofficeSiteImporter({
 
           <section className="space-y-3 rounded-lg border border-[var(--platform-outline,#DCE3F1)] bg-white p-6">
             <h3 className="font-display text-base font-bold uppercase text-[var(--platform-on-surface,#11182E)]">
-              Guia de Prompt para IA (`docs/prompt-ia-geracao-sites-moinhocms.md`)
+              Guia de Prompt para IA (`docs/prompt-ia-geracao-sites-rkspace.md`)
             </h3>
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-md border border-[var(--platform-outline,#DCE3F1)] bg-[var(--platform-surface-alt,#F5F7FB)] p-4 font-mono text-xs text-[var(--platform-on-surface,#11182E)]">
               {promptMarkdown}

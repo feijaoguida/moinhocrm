@@ -42,7 +42,7 @@ export async function uploadMediaAsset(
   const optimized = await optimizeUploadedImage(input.buffer, validated.mimeType);
   const storageKey = buildTenantStorageKey(ctx.tenantId, validated.extension);
   const storage = getStorageAdapter();
-  await storage.put(storageKey, optimized.buffer);
+  await storage.put(storageKey, optimized.buffer, validated.mimeType);
 
   try {
     const asset = await prisma.mediaAsset.create({

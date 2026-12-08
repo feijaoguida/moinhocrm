@@ -131,9 +131,9 @@ export async function requestPasswordReset(
 
   await sendSmtpMail({
     to: user.email,
-    subject: "Redefinição de senha — Painel CMS",
+    subject: "Redefinição de senha — RKSpace",
     text: `Olá ${user.name},\n\nRecebemos uma solicitação para redefinir sua senha.\nAcesse o link abaixo (válido por 1 hora):\n${resetUrl}\n\nSe não foi você, ignore este e-mail.`,
-    html: `<p>Olá <strong>${escapeHtml(user.name)}</strong>,</p><p>Recebemos uma solicitação para redefinir sua senha no painel CMS.</p><p><a href="${escapeHtml(resetUrl)}">Clique aqui para redefinir sua senha</a> (válido por 1 hora).</p><p>Se não foi você, ignore este e-mail.</p>`,
+    html: `<p>Olá <strong>${escapeHtml(user.name)}</strong>,</p><p>Recebemos uma solicitação para redefinir sua senha no painel RKSpace.</p><p><a href="${escapeHtml(resetUrl)}">Clique aqui para redefinir sua senha</a> (válido por 1 hora).</p><p>Se não foi você, ignore este e-mail.</p>`,
   }).catch(() => undefined);
 
   await recordAuditLog({

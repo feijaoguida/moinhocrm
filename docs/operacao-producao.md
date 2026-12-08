@@ -7,16 +7,18 @@ Consulte `.env.example` para a lista completa e [`docs/ambientes-e-deploy-vercel
 - **Obrigatórias:** `DATABASE_URL`, `APP_URL`, `DEFAULT_TENANT_HOST`, `JWT_SECRET` (mín. 32 chars), `AI_ENCRYPTION_KEY` (mín. 32 chars).
 - **SMTP (Notificação de Leads + Recuperação de Senha):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`.
 - **Agendamento de Publicações:** `CRON_SECRET` (mín. 32 chars).
-- **Storage S3/R2 (Stateless / Multi-réplica):**
-  ```env
-  MEDIA_STORAGE_DRIVER="s3"
-  S3_BUCKET="moinho-cms-media"
-  S3_REGION="auto"
-  S3_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com"
-  S3_ACCESS_KEY_ID="..."
-  S3_SECRET_ACCESS_KEY="..."
-  S3_FORCE_PATH_STYLE="false"
-  ```
+- **Storage de Mídia na Vercel — Vercel Blob (Recomendado) ou S3/R2:**
+  - **Opção A — Vercel Blob:** conecte um **Blob Store** em *Vercel Dashboard → Storage → Blob → Connect Project* (injeta `BLOB_READ_WRITE_TOKEN`). Mantenha `MEDIA_STORAGE_DRIVER="auto"` (ou `"vercel-blob"`). Opcionalmente defina `VERCEL_BLOB_ACCESS="private"` ou `"public"` (se omitido, detecta automaticamente).
+  - **Opção B — S3 / Cloudflare R2 (Stateless / Multi-réplica):**
+    ```env
+    MEDIA_STORAGE_DRIVER="s3"
+    S3_BUCKET="moinho-cms-media"
+    S3_REGION="auto"
+    S3_ENDPOINT="https://<account-id>.r2.cloudflarestorage.com"
+    S3_ACCESS_KEY_ID="..."
+    S3_SECRET_ACCESS_KEY="..."
+    S3_FORCE_PATH_STYLE="false"
+    ```
 
 ---
 
@@ -82,6 +84,6 @@ A raiz da plataforma (`https://moinhocrm.vercel.app/` ou `APP_ROOT_DOMAIN`) é r
 - **Planos SaaS (`/backoffice/plans`):** crie, edite, reordene e desative planos (`PlatformPlan`). Planos vinculados a tenants não podem ser excluídos (`409 PLAN_IN_USE`) — desative-os (`isActive = false`) ou migre os clientes antes.
 - **Landing Page da Plataforma (`/backoffice/landing`):** edite textos do Hero, módulos, vitrine, passos, planos e FAQ publicados na raiz `/` com botão **"Restaurar Padrões"** quando necessário.
 - **Logs de Erros & Reciclagem (`/backoffice/logs`):** visualize falhas sanitizadas (com deduplicação 24h por `fingerprint`), marque como resolvidas ou execute reciclagem manual (`Limpar resolvidos`, `Aplicar retenção`, `Reciclar tudo`). Para limpeza automática em produção, configure um cron chamando `POST /api/internal/cron/recycle-error-logs` com `Authorization: Bearer <CRON_SECRET>`.
-- **Importador Controlado de Sites (`/backoffice/importer`):** importe pacotes `.zip` estruturados (`site.json` + `assets/`) com Dry-Run obrigatório (Cenário 1), converta pacotes HTML estáticos para manifesto revisável sem executar JS (Cenário 2), ou consulte a aba **"Guia do ZIP & Prompt para IA"** (`docs/importador-sites-especificacao.md` e `docs/prompt-ia-geracao-sites-moinhocms.md`).
+- **Importador Controlado de Sites (`/backoffice/importer`):** importe pacotes `.zip` estruturados (`site.json` + `assets/`) com Dry-Run obrigatório (Cenário 1), converta pacotes HTML estáticos para manifesto revisável sem executar JS (Cenário 2), ou consulte a aba **"Guia do ZIP & Prompt para IA"** (`docs/importador-sites-especificacao.md` e `docs/prompt-ia-geracao-sites-rkspace.md`).
 
 

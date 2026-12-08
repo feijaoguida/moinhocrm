@@ -36,8 +36,8 @@ pnpm dev
 
 Credenciais iniciais de desenvolvimento (sobrescrevíveis via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`):
 
-- E-mail: `admin@moinho.local`
-- Senha: `Admin@Moinho2026!`
+- E-mail: `admin@rkspace.local`
+- Senha: `MC123456`
 
 ## Comandos
 

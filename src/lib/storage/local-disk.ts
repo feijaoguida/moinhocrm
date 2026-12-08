@@ -27,7 +27,8 @@ export class LocalDiskStorageAdapter implements StorageAdapter {
     return target;
   }
 
-  async put(key: string, data: Buffer): Promise<void> {
+  async put(key: string, data: Buffer, _contentType?: string): Promise<void> {
+    void _contentType;
     const filePath = this.resolveSafePath(key);
     await mkdir(path.dirname(filePath), { recursive: true });
     await writeFile(filePath, data);

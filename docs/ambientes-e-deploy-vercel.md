@@ -51,7 +51,8 @@ Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `
 1. **Git & Domínio fixo na Vercel:**
    - Em **Project Settings → Domains**, vincule um domínio fixo à branch `staging` (ex.: `rkspace-homolog.vercel.app`).
 2. **Banco e Storage isolados (NUNCA compartilhar com Produção):**
-   - Crie uma branch separada no **Neon Postgres** (`staging`) e um bucket S3/R2 exclusivo de homologação.
+   - Crie uma branch separada no **Neon Postgres** (`staging`).
+   - Conecte um **Vercel Blob Store** dedicado de homologação ao Environment `Preview` (recomendado — injeta `BLOB_READ_WRITE_TOKEN` automaticamente; mantenha `MEDIA_STORAGE_DRIVER=auto` ou omitido, ou `vercel-blob`) ou configure um bucket S3/R2 exclusivo (`MEDIA_STORAGE_DRIVER=s3`).
 3. **Variáveis no Environment `Preview` (ou Custom Environment `Staging`) da Vercel:**
    ```env
    APP_ENV=staging
@@ -63,8 +64,12 @@ Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `
    JWT_SECRET=<segredo-32+-chars-homolog>
    AI_ENCRYPTION_KEY=<segredo-32+-chars-homolog>
    CRON_SECRET=<segredo-32+-chars-homolog>
-   MEDIA_STORAGE_DRIVER=s3
-   S3_BUCKET=<bucket-homolog>
+   # Recomendado na Vercel (injetado ao conectar um Blob Store ao projeto):
+   MEDIA_STORAGE_DRIVER=auto
+   BLOB_READ_WRITE_TOKEN=<injetado-pela-vercel-blob-store>
+   # Ou alternativa S3/R2:
+   # MEDIA_STORAGE_DRIVER=s3
+   # S3_BUCKET=<bucket-homolog>
    ```
    > **Importante:** mantenha `VERCEL_DOMAINS_MODE=mock` em Homologação para testar o fluxo de cadastro/verificação de DNS no painel sem registrar domínios reais no projeto da Vercel.
 
@@ -84,8 +89,14 @@ Mantenha um único projeto na Vercel com uma branch dedicada **`staging`** (ou `
    VERCEL_PROJECT_ID=<id-do-projeto-vercel>
    VERCEL_TEAM_ID=<id-do-time-se-houver>
    DATABASE_URL=<connection-string-neon-producao>
-   MEDIA_STORAGE_DRIVER=s3
-   S3_BUCKET=<bucket-producao>
+   # Storage de mídia (recomendado: Vercel Dashboard -> Storage -> Blob -> Connect Project)
+   # Com BLOB_READ_WRITE_TOKEN conectado, MEDIA_STORAGE_DRIVER=auto (ou omitido) ativa Vercel Blob automaticamente.
+   # NUNCA defina MEDIA_STORAGE_DRIVER=local na Vercel.
+   MEDIA_STORAGE_DRIVER=auto
+   BLOB_READ_WRITE_TOKEN=<injetado-pela-vercel-blob-store>
+   # Alternativa S3/R2:
+   # MEDIA_STORAGE_DRIVER=s3
+   # S3_BUCKET=<bucket-producao>
    ```
 2. Os clientes criados via `/backoffice` já entram no ar imediatamente em:
    - `https://rkspace.vercel.app/empresa1`

@@ -102,11 +102,86 @@ export function extractSafeZipEntries(zipBytes: Uint8Array): Map<string, Uint8Ar
     );
   }
 
+  let entryCount = 0;
+  let declaredTotalBytes = 0;
+  let filterError: AppDomainError | null = null;
+
   let unzipped: Record<string, Uint8Array>;
   try {
-    unzipped = unzipSync(zipBytes);
+    unzipped = unzipSync(zipBytes, {
+      filter(file) {
+        if (filterError) {
+          return false;
+        }
+        if (isIgnoredSystemEntry(file.name)) {
+          return false;
+        }
+
+        entryCount += 1;
+        if (entryCount > IMPORTER_LIMITS.maxEntries) {
+          filterError = new AppDomainError(
+            "ZIP_TOO_MANY_ENTRIES",
+            `O pacote .zip possui mais arquivos que o limite de ${IMPORTER_LIMITS.maxEntries}.`,
+            400,
+          );
+          return false;
+        }
+
+        try {
+          const clean = validateRelativeZipPath(file.name);
+          if (!clean || file.name.endsWith("/")) {
+            return false;
+          }
+        } catch (err) {
+          filterError =
+            err instanceof AppDomainError
+              ? err
+              : new AppDomainError("UNSAFE_ZIP_PATH", "Caminho inseguro no .zip.", 400);
+          return false;
+        }
+
+        if (file.originalSize > IMPORTER_LIMITS.maxEntryBytes) {
+          filterError = new AppDomainError(
+            "ZIP_ENTRY_TOO_LARGE",
+            `O arquivo "${file.name}" excede o limite individual de 10 MB.`,
+            400,
+          );
+          return false;
+        }
+
+        declaredTotalBytes += file.originalSize;
+        if (declaredTotalBytes > IMPORTER_LIMITS.maxTotalUncompressedBytes) {
+          filterError = new AppDomainError(
+            "ZIP_BOMB_DETECTED",
+            "O tamanho descomprimido excede o limite de segurança de 120 MB.",
+            400,
+          );
+          return false;
+        }
+
+        const declaredRatio =
+          zipBytes.byteLength > 0 ? declaredTotalBytes / zipBytes.byteLength : 0;
+        if (
+          declaredTotalBytes > 1024 * 1024 &&
+          declaredRatio > IMPORTER_LIMITS.maxCompressionRatio
+        ) {
+          filterError = new AppDomainError(
+            "ZIP_BOMB_DETECTED",
+            "Taxa de compressão suspeita detectada no pacote .zip.",
+            400,
+          );
+          return false;
+        }
+
+        return true;
+      },
+    });
   } catch {
     throw new AppDomainError("INVALID_ZIP", "Não foi possível ler o arquivo .zip enviado.", 400);
+  }
+
+  if (filterError) {
+    throw filterError;
   }
 
   const keys = Object.keys(unzipped);
